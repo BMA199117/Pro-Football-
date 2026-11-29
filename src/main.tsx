@@ -8,13 +8,15 @@ import { initAccess } from './premium/access'
 import { initTelegram, inTelegram, tgLang, tgLink, tgSignIn } from './telegram'
 import { TgWelcome } from './components/TgWelcome'
 import { prefsSaved, setPrefs } from './store'
+import { initOffline, markOfflineReady } from './offline'
 import './styles.css'
 
 async function start() {
   // Opened from the Telegram bot: load Telegram's script first (nothing changes in a normal browser).
   await initTelegram()
   if (inTelegram() && !prefsSaved()) { const l = tgLang(); if (l) setPrefs({ lang: l }) }
-  registerSW({ immediate: true })
+  initOffline()
+  registerSW({ immediate: true, onOfflineReady: markOfflineReady })
   initSync()
   initContent()
   initAccess()

@@ -34,6 +34,25 @@ export interface Player {
   num: number
   pos: 'GK' | 'DF' | 'MF' | 'FW'
   group: string
+  /** year of birth (e.g. 2014) */
+  born?: number
+  foot?: 'R' | 'L' | 'B'
+  /** parent's name / phone, for the coach only */
+  parent?: string
+  note?: string
+}
+
+/** why a player was late or missed a session (absent without a reason = no entry) */
+export type AttWhy = 'late' | 'ill' | 'inj' | 'exc'
+
+/** One assessment of a player on one day: test results, 1–5 marks and the coach's comment. */
+export interface Eval {
+  id: string
+  pid: string
+  date: string // YYYY-MM-DD
+  tests?: Record<string, number>
+  marks?: Record<string, number>
+  note?: string
 }
 
 export interface Session {
@@ -45,6 +64,8 @@ export interface Session {
   notes?: string
   phases: Record<Phase, string[]>
   att: Record<string, boolean>
+  /** late (with att = true) or the reason of an absence (att = false) */
+  attWhy?: Record<string, AttWhy>
 }
 
 /** Everything that is synced between devices. */
@@ -58,6 +79,8 @@ export interface AppData {
   favorites?: string[]
   /** the coach's season plans (programme + start date) */
   seasons?: SeasonPlan[]
+  /** player assessments (tests, marks, comments) for the development card */
+  evals?: Eval[]
 }
 
 export const PHASES: Phase[] = ['warm', 'main', 'cool']

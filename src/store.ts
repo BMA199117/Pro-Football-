@@ -47,7 +47,7 @@ export const useData = () => useSyncExternalStore(subscribe, getData)
 
 /* ---------- per-device preferences ---------- */
 export type Tab = 'home' | 'plan' | 'drills' | 'team' | 'cal' | 'know'
-export interface Prefs { lang: Lang; tab: Tab; selected: string | null; theme?: 'light' | 'dark' }
+export interface Prefs { lang: Lang; tab: Tab; selected: string | null; theme?: 'light' | 'dark'; teamGroup?: string; teamView?: 'att' | 'log' | 'dev' }
 let prefs: Prefs = { lang: 'uz', tab: 'home', selected: null, ...(read<Prefs>(PREFS_KEY) ?? {}) }
 const prefListeners = new Set<() => void>()
 export const getPrefs = () => prefs
