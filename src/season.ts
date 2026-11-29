@@ -76,28 +76,28 @@ const blocks = (pfx: string, weeks: number, list: [string, string][]): SeasonUni
 
 /* ---------- adidas 10–14 ---------- */
 const A14_RULES = [
-  T("Blok — bitta asosiy vazifa va ikkita qo'shimcha vazifa, 8 dan 14 tagacha mashg'ulot.", 'Блок — 1 главная задача + 2 дополнительные, от 8 до 14 тренировок.'),
-  T("Yil — 6–8 blok. Har bir blok yil davomida kamida bir marta o'tiladi, bloklar istalgan tartibda keladi.", 'Год — 6–8 блоков. Каждый блок отрабатывается не менее 1 раза за год, блоки идут друг за другом в произвольном порядке.'),
+  T("Har bir blokda bitta asosiy va ikkita qo'shimcha vazifa bor, u 8 dan 14 tagacha mashg'ulotdan iborat.", 'В каждом блоке одна главная и две дополнительные задачи, он включает от 8 до 14 тренировок.'),
+  T("Yil 6–8 blokdan iborat. Har bir blok yil davomida kamida bir marta o'tiladi, bloklar istalgan tartibda keladi.", 'Год состоит из 6–8 блоков. Каждый блок проходят хотя бы раз за год, порядок блоков произвольный.'),
   T("Barcha bloklar yil tugashidan oldin o'tilsa, takrorlash mumkin, lekin ko'pi bilan ikki marta va ketma-ket emas.", 'Если все блоки пройдены до окончания года, возможны повторения (но не более двух раз и не подряд).'),
-  T("Kitobdagi misol (10–11 yosh): 1-sentabr — 3-oktabr — 1-blok; dushanba, chorshanba, juma mashg'ulot, shanba — mini-turnir (4×4, 8×8), yakshanba — dam.", 'Пример из книги (10–11 лет): 1 сентября — 3 октября — Блок 1; тренировки пн, ср, пт, в субботу мини-турниры (4×4, 8×8), воскресенье — отдых.'),
+  T("Kitobdagi misol (10–11 yosh): 1-blok 1-sentabrdan 3-oktabrgacha davom etadi. Dushanba, chorshanba va juma kunlari mashg'ulot, shanba kuni mini-turnir (4×4, 8×8), yakshanba dam olish kuni.", 'Пример из книги (10–11 лет): Блок 1 идёт с 1 сентября по 3 октября. Тренировки в пн, ср и пт, в субботу мини-турниры (4×4, 8×8), воскресенье выходной.'),
 ]
 const A14_WEEKS = [3, 4, 5]
 
 /* ---------- adidas 15–17 ---------- */
 const A17_LIST: [string, string][] = [
-  ["Hujum — 1-zona: hujumni boshlash va rivojlantirish + o'tish hujum→himoya", 'Атака — зона 1: начало и развитие атак + переход атака→оборона'],
-  ["Hujum — 2-zona: hujumni boshlash va rivojlantirish + o'tish hujum→himoya", 'Атака — зона 2: начало и развитие атак + переход атака→оборона'],
-  ["Hujum — 3-zona: boshlash, rivojlantirish va yakunlash + o'tish hujum→himoya", 'Атака — зона 3: начало, развитие и завершение атак + переход атака→оборона'],
-  ["Himoya — 1-zona: hujumni boshlash, rivojlantirish va yakunlashga qarshi + o'tish himoya→hujum", 'Оборона — зона 1: противодействие началу, развитию и завершению атак + переход оборона→атака'],
-  ["Himoya — 2-zona: hujumni boshlash va rivojlantirishga qarshi + o'tish himoya→hujum", 'Оборона — зона 2: противодействие началу и развитию атак + переход оборона→атака'],
-  ["Himoya — 3-zona: hujumni boshlash va rivojlantirishga qarshi + o'tish himoya→hujum", 'Оборона — зона 3: противодействие началу и развитию атак + переход оборона→атака'],
+  ["Hujum, 1-zona: hujumni boshlash va rivojlantirish + o'tish hujum→himoya", 'Атака, зона 1: начало и развитие атак + переход атака→оборона'],
+  ["Hujum, 2-zona: hujumni boshlash va rivojlantirish + o'tish hujum→himoya", 'Атака, зона 2: начало и развитие атак + переход атака→оборона'],
+  ["Hujum, 3-zona: boshlash, rivojlantirish va yakunlash + o'tish hujum→himoya", 'Атака, зона 3: начало, развитие и завершение атак + переход атака→оборона'],
+  ["Himoya, 1-zona: hujumni boshlash, rivojlantirish va yakunlashga qarshi + o'tish himoya→hujum", 'Оборона, зона 1: противодействие началу, развитию и завершению атак + переход оборона→атака'],
+  ["Himoya, 2-zona: hujumni boshlash va rivojlantirishga qarshi + o'tish himoya→hujum", 'Оборона, зона 2: противодействие началу и развитию атак + переход оборона→атака'],
+  ["Himoya, 3-zona: hujumni boshlash va rivojlantirishga qarshi + o'tish himoya→hujum", 'Оборона, зона 3: противодействие началу и развитию атак + переход оборона→атака'],
 ]
 const A17_RULES = [
-  T("Blok — bitta asosiy vazifa, uchta qo'shimcha vazifa, 7 ta mashq namunasi va 12 va undan ko'p mashg'ulot.", 'Блок — 1 главная задача + 3 дополнительные, 7 примеров упражнений, 12 тренировок и более.'),
-  T("Kitobdagi misol: bitta blok — uchta haftalik mikrosikl.", 'Пример из книги: один блок — три недельных микроцикла.'),
+  T("Har bir blokda bitta asosiy va uchta qo'shimcha vazifa, 7 ta mashq namunasi bor, u 12 va undan ko'p mashg'ulotdan iborat.", 'В каждом блоке одна главная и три дополнительные задачи и 7 примеров упражнений, он включает 12 тренировок и более.'),
+  T("Kitobdagi misolda bitta blok uchta haftalik mikrosikldan iborat.", 'В примере из книги один блок состоит из трёх недельных микроциклов.'),
   T("Haftada: mavzuli mashg'ulot kamida 3 ta (eng yaxshisi 4 ta), jismoniy tayyorgarlik 1 ta, o'yin 1 ta, dam olish kuni kamida 1 ta.", 'В микроцикле: тематических тренировок не менее 3 (оптимально 4), 1 тренировка по физподготовке, 1 игра, не менее 1 дня отдыха.'),
-  T("Jismoniy tayyorgarlik mashg'uloti o'yindan kamida 72 soat oldin va o'yindan kamida 72 soat keyin.", 'Тренировка по физподготовке — не позднее чем за 72 часа до игры и не раньше чем через 72 часа после игры.'),
-  T("Mashg'ulotning asosiy qismida 4 tadan ko'p mashq bo'lmaydi.", 'Основная часть тренировочного занятия — не более 4 упражнений.'),
+  T("Jismoniy tayyorgarlik mashg'uloti o'yindan kamida 72 soat oldin va o'yindan kamida 72 soat keyin o'tkaziladi.", 'Тренировку по физподготовке проводят не позднее чем за 72 часа до игры и не раньше чем через 72 часа после неё.'),
+  T("Mashg'ulotning asosiy qismida 4 tadan ko'p mashq bo'lmaydi.", 'В основной части занятия не больше 4 упражнений.'),
 ]
 
 /* ---------- NOI 12–17 ---------- */
@@ -114,7 +114,7 @@ const year = (tech: number, tact: number, gen: number, spec: number, theory: num
   { label: T("O'yinlar", 'Игры'), v: games },
 ]
 const NOI_RULES = (n: number, min: number, [a, b, c, d]: number[]) => [
-  T(`Mavsum avgustdan boshlanadi: 45 mikrosikl (hafta). Dekabrdan keyin qishki ta'til, iyul — ta'til. Haftasiga ${n} ta mashg'ulot, har biri ${min} daqiqa.`, `Сезон начинается в августе: 45 микроциклов (недель). После декабря — зимние каникулы, июль — каникулы. Тренировок в неделю: ${n}, по ${min} мин.`),
+  T(`Mavsum avgustdan boshlanadi: 45 mikrosikl (hafta). Dekabrdan keyin qishki ta'til, iyulda ham ta'til. Haftasiga ${n} ta mashg'ulot, har biri ${min} daqiqa.`, `Сезон начинается в августе: 45 микроциклов (недель). После декабря зимние каникулы, в июле тоже каникулы. Тренировок в неделю: ${n}, по ${min} мин.`),
   T(`Mashg'ulot tuzilishi (daqiqa): tayyorlov qismi ${a}, asosiy qism ${b}, o'quv o'yini ${c}, yakuniy qism ${d}.`, `Структура тренировки (мин): подготовительная часть ${a}, основная ${b}, учебная игра ${c}, заключительная ${d}.`),
   T("Kitobda 8 haftalik sikl №1 namuna sifatida berilgan: haftalar hujum va himoya mavzulari bilan almashadi. Keyingi sikllarni murabbiy shu tartibda tuzadi.", 'В книге дан 8-недельный цикл №1 как образец: недели чередуют темы атаки и обороны. Следующие циклы тренер строит так же.'),
 ]
@@ -201,7 +201,7 @@ const FIFA_UNITS: SeasonUnit[] = [
   { id: 'fp-5', kind: 'comp', weeks: 14, title: T("Musobaqa davri, 2-yarim", 'Период соревнований, 2-я половина'),
     focus: T("Yosh o'yinchilar uchun 12–15 hafta. Yoshlar bilan ishlashda mezosiklga tiklanish sikllari qo'shiladi.", 'Для молодых игроков 12–15 недель. При работе с молодыми игроками в мезоцикл вносятся циклы восстановления.') },
   { id: 'fp-6', kind: 'trans', weeks: 4, title: T("O'tish davri", 'Переходный период'),
-    focus: T("4–8 hafta. To'liq dam 2–3 haftadan oshsa, ish qobiliyati 20–25% ga tushadi, shuning uchun bosqichma-bosqich yuklama: 1-bosqich 7–14 kun (boshqa sport turlari), 2-bosqich 10–20 kun (haftasiga 3–4 mashg'ulot, 45–60 daqiqa, 60–70% intensivlik).", '4–8 недель. 2–3 недели полного отдыха снижают результативность на 20–25 %, поэтому нагрузка прогрессивная: этап 1 — 7–14 дней (другие виды спорта), этап 2 — 10–20 дней (3–4 тренировки в неделю по 45–60 минут, интенсивность 60–70 %).') },
+    focus: T("4–8 hafta. To'liq dam 2–3 haftadan oshsa, ish qobiliyati 20–25% ga tushadi, shuning uchun bosqichma-bosqich yuklama: 1-bosqich 7–14 kun (boshqa sport turlari), 2-bosqich 10–20 kun (haftasiga 3–4 mashg'ulot, 45–60 daqiqa, 60–70% intensivlik).", '4–8 недель. 2–3 недели полного отдыха снижают результативность на 20–25 %, поэтому нагрузка прогрессивная: этап 1 длится 7–14 дней (другие виды спорта), этап 2 длится 10–20 дней (3–4 тренировки в неделю по 45–60 минут, интенсивность 60–70 %).') },
 ]
 
 /* ---------- FIFA 8.1: strength through the year (table 14) and the weekly cycle, adult players ---------- */
@@ -215,7 +215,7 @@ const PRO_UNITS: SeasonUnit[] = [
   { id: 'pr-4', kind: 'prep', weeks: 1, title: T("Tayyorgarlik: yengillashtirilgan hafta", 'Подготовка: разгрузочная неделя'),
     focus: T("Kuch: 1 mashg'ulot, 2–3 seriya (yuklama kamaytirilgan sikl).", 'Сила: 1 тренировка, 2–3 подхода (цикл со сниженной нагрузкой).'), tpl: ['pro7', 'pro1'] },
   { id: 'pr-5', kind: 'prep', weeks: 2, title: T("Musobaqa oldi (intensiv bosqich)", 'Перед соревнованиями (интенсивная стадия)'),
-    focus: T("2 hafta: kuch 1–2 mashg'ulot, 2–3 seriya, yuklama oshadi; maksimal va kontrast kuch, tezlik. Laktat ish faqat 4–5 haftalik tayyorgarlikdan keyin.", '2 недели: сила 1–2 тренировки, 2–3 подхода, нагрузка растёт; максимальная и контрастная сила, скорость. Лактатная работа — только после 4–5 недель подготовки.'), tpl: ['pro5', 'pro3', 'pro2'] },
+    focus: T("2 hafta: kuch 1–2 mashg'ulot, 2–3 seriya, yuklama oshadi; maksimal va kontrast kuch, tezlik. Laktat ish faqat 4–5 haftalik tayyorgarlikdan keyin.", '2 недели: сила 1–2 тренировки, 2–3 подхода, нагрузка растёт; максимальная и контрастная сила, скорость. Лактатную работу начинают только после 4–5 недель подготовки.'), tpl: ['pro5', 'pro3', 'pro2'] },
   { id: 'pr-6', kind: 'prep', weeks: 1, title: T("Musobaqa oldi: yengillashtirilgan hafta", 'Перед соревнованиями: разгрузочная неделя'),
     focus: T("Kuch: 1 mashg'ulot, 2 seriya. O'rtoqlik o'yinlari.", 'Сила: 1 тренировка, 2 подхода. Товарищеские матчи.'), tpl: ['pro6'] },
   { id: 'pr-7', kind: 'comp', weeks: 30, title: T("Musobaqa davri (maxsus bosqich)", 'Период соревнований (специальная стадия)'),
@@ -248,36 +248,36 @@ export const SEASON_PROGRAMS: SeasonProgram[] = [
   // ---- EPYSA ----
   { id: 'epysa6', source: 'epysa6', ages: '5–6', startMonth: 8, title: T('EPYSA U6: haftalik reja', 'EPYSA U6: план по неделям'),
     summary: T("Kitobdagi haftalik reja: har hafta texnik isinish, kichik o'yinlar va oxirida 3×3 o'yini.", 'Недельный план из книги: техническая разминка, игры в малых группах и игра 3×3 в конце.'),
-    units: epysa(5, 'u6'), rules: [T("Har bir hafta — kitobdagi tayyor mashg'ulot, uni bir bosishda rejaga qo'shish mumkin.", 'Каждая неделя — готовое занятие из книги, его можно добавить в план одним нажатием.')] },
+    units: epysa(5, 'u6'), rules: [T("Har bir hafta kitobdagi tayyor mashg'ulotdan iborat, uni bir bosishda rejaga qo'shish mumkin.", 'Каждая неделя содержит готовое занятие из книги, его можно добавить в план одним нажатием.')] },
   { id: 'epysa8', source: 'epysa8', ages: '7–8', startMonth: 8, title: T('EPYSA U8: 8 haftalik reja', 'EPYSA U8: план на 8 недель'),
     summary: T("Kitobdagi haftalik reja: har hafta oxirida 4×4 o'yini.", 'Недельный план из книги: в конце каждой недели игра 4×4.'),
-    units: epysa(8, 'u8'), rules: [T("Har bir hafta — kitobdagi tayyor mashg'ulot.", 'Каждая неделя — готовое занятие из книги.')] },
+    units: epysa(8, 'u8'), rules: [T("Har bir hafta kitobdagi tayyor mashg'ulotdan iborat.", 'Каждая неделя содержит готовое занятие из книги.')] },
   { id: 'epysa10', source: 'epysa10', ages: '9–10', startMonth: 8, title: T('EPYSA U10: 10 haftalik reja', 'EPYSA U10: план на 10 недель'),
     summary: T("Kitobdagi haftalik reja: har hafta oxirida 7×7 o'yini.", 'Недельный план из книги: в конце каждой недели игра 7×7.'),
-    units: epysa(10, 'u10'), rules: [T("Har bir hafta — kitobdagi tayyor mashg'ulot.", 'Каждая неделя — готовое занятие из книги.')] },
+    units: epysa(10, 'u10'), rules: [T("Har bir hafta kitobdagi tayyor mashg'ulotdan iborat.", 'Каждая неделя содержит готовое занятие из книги.')] },
   { id: 'epysa12', source: 'epysa12', ages: '11–12', startMonth: 8, title: T('EPYSA U12: 10 haftalik reja', 'EPYSA U12: план на 10 недель'),
     summary: T("Kitobdagi haftalik reja: har hafta oxirida 8×8 / 9×9 o'yini.", 'Недельный план из книги: в конце каждой недели игра 8×8 / 9×9.'),
-    units: epysa(10, 'u12'), rules: [T("Har bir hafta — kitobdagi tayyor mashg'ulot.", 'Каждая неделя — готовое занятие из книги.')] },
+    units: epysa(10, 'u12'), rules: [T("Har bir hafta kitobdagi tayyor mashg'ulotdan iborat.", 'Каждая неделя содержит готовое занятие из книги.')] },
   // ---- RFS 6–9 ----
   { id: 'rfs6', source: 'rfs69', ages: '5–6', startMonth: 8, perWeek: '2 + o\'yin / 2 + игра', minutes: '45–60',
     title: T("RFS 6 yosh: «To'p» bosqichi", 'РФС 6 лет: этап «Мяч»'),
-    summary: T("Yil davomida bitta bosqich. Mashg'ulot oxirida futbol o'yini kamida 15 daqiqa, bitta mashq 10 daqiqadan oshmaydi; 1×1, 2×2, 3×3 darvozabonsiz.", 'Весь год — один этап. Игра в футбол в конце основной части не менее 15 минут, одно упражнение не более 10 минут; составы 1×1, 2×2, 3×3 без вратарей.'),
+    summary: T("Yil davomida bitta bosqich o'tiladi. Mashg'ulot oxirida futbol o'yini kamida 15 daqiqa, bitta mashq 10 daqiqadan oshmaydi; 1×1, 2×2, 3×3 darvozabonsiz.", 'Весь год идёт один этап. Игра в футбол в конце основной части длится не менее 15 минут, одно упражнение не более 10 минут; составы 1×1, 2×2, 3×3 без вратарей.'),
     units: [rfs('rfs6-1', "«To'p» bosqichi", 'Этап «Мяч»', ['r69p1', 'r69p2'])], rules: [] },
   { id: 'rfs7', source: 'rfs69', ages: '7–8', startMonth: 8, perWeek: '2–3 + o\'yin / 2–3 + игра', minutes: '60–75',
     title: T("RFS 7 yosh: «To'p + darvoza» bosqichi", 'РФС 7 лет: этап «Мяч + ворота»'),
-    summary: T("Yil davomida bitta bosqich. Mashg'ulot oxirida futbol o'yini kamida 20 daqiqa; 1×1, 2×2, 3×3 darvozabonsiz.", 'Весь год — один этап. Игра в футбол в конце основной части не менее 20 минут; составы 1×1, 2×2, 3×3 без вратарей.'),
+    summary: T("Yil davomida bitta bosqich o'tiladi. Mashg'ulot oxirida futbol o'yini kamida 20 daqiqa; 1×1, 2×2, 3×3 darvozabonsiz.", 'Весь год идёт один этап. Игра в футбол в конце основной части длится не менее 20 минут; составы 1×1, 2×2, 3×3 без вратарей.'),
     units: [rfs('rfs7-1', "«To'p + darvoza» bosqichi", 'Этап «Мяч + ворота»', ['r69p3', 'r69p4'])], rules: [] },
   { id: 'rfs8', source: 'rfs69', ages: '7–8', startMonth: 8, perWeek: '3 + o\'yin / 3 + игра', minutes: '75–90',
     title: T("RFS 8 yosh: «To'p + darvoza + raqib» bosqichi", 'РФС 8 лет: этап «Мяч + ворота + соперник»'),
-    summary: T("Yil davomida bitta bosqich. Mashg'ulot oxirida futbol o'yini kamida 25 daqiqa; 1×1 dan 4×4 gacha, darvozabon bilan yoki darvozabonsiz.", 'Весь год — один этап. Игра в футбол в конце основной части не менее 25 минут; составы от 1×1 до 4×4, с вратарём или без.'),
+    summary: T("Yil davomida bitta bosqich o'tiladi. Mashg'ulot oxirida futbol o'yini kamida 25 daqiqa; 1×1 dan 4×4 gacha, darvozabon bilan yoki darvozabonsiz.", 'Весь год идёт один этап. Игра в футбол в конце основной части длится не менее 25 минут; составы от 1×1 до 4×4, с вратарём или без.'),
     units: [rfs('rfs8-1', "«To'p + darvoza + raqib» bosqichi", 'Этап «Мяч + ворота + соперник»', ['r69p5', 'r69p6'])], rules: [] },
   { id: 'rfs9', source: 'rfs69', ages: '9–10', startMonth: 8, perWeek: '3 + o\'yin / 3 + игра', minutes: '90',
     title: T("RFS 9 yosh: «To'p + darvoza + raqib + sherik» bosqichi", 'РФС 9 лет: этап «Мяч + ворота + соперник + партнёр»'),
-    summary: T("Yil davomida bitta bosqich. Mashg'ulot oxirida futbol o'yini kamida 30 daqiqa; 1×1 dan 4×4 gacha, darvozabon bilan yoki darvozabonsiz.", 'Весь год — один этап. Игра в футбол в конце основной части не менее 30 минут; составы от 1×1 до 4×4, с вратарём или без.'),
+    summary: T("Yil davomida bitta bosqich o'tiladi. Mashg'ulot oxirida futbol o'yini kamida 30 daqiqa; 1×1 dan 4×4 gacha, darvozabon bilan yoki darvozabonsiz.", 'Весь год идёт один этап. Игра в футбол в конце основной части длится не менее 30 минут; составы от 1×1 до 4×4, с вратарём или без.'),
     units: [rfs('rfs9-1', "«To'p + darvoza + raqib + sherik» bosqichi", 'Этап «Мяч + ворота + соперник + партнёр»', ['r69p7', 'r69p8'])], rules: [] },
   // ---- adidas 10–14 ----
   { id: 'a14-1011', source: 'adidas1014', ages: '9–10', startMonth: 8, perWeek: '3 + o\'yin / 3 + игра', title: T('adidas 10–11 yosh: 8 blok', 'adidas 10–11 лет: 8 блоков'),
-    summary: T("Texnika bloklari. Kitobdagi yillik reja sentabrdan avgustgacha.", 'Блоки по технике. Годичный план в книге — с сентября по август.'),
+    summary: T("Texnika bloklari. Kitobdagi yillik reja sentabrdan avgustgacha.", 'Блоки по технике. Годичный план в книге рассчитан с сентября по август.'),
     blockWeeks: A14_WEEKS, canRepeat: true, rules: A14_RULES,
     units: blocks('a1011', 5, [
       ["Texnika. Olib yurish va to'pni olib qo'yish", 'Техника. Ведение и отбор мяча'],
@@ -334,7 +334,7 @@ export const SEASON_PROGRAMS: SeasonProgram[] = [
   // ---- NOI 12–17 ----
   { id: 'noi-u11', source: 'noi1217', ages: '9–10', startMonth: 7, perWeek: '3', minutes: '80',
     title: T('NOI: U11 yillik reja', 'NOI: годовой план U11'),
-    summary: T("O'yin 8×8, sxema 1-3-1-3, o'yin 3×20 daqiqa. Asosiy mavzu — koordinatsiya, barcha mashqlar to'p bilan.", 'Матчи 8×8, схема 1-3-1-3, матч 3×20 мин. Центральная тема — координация, все упражнения с мячом.'),
+    summary: T("O'yin 8×8, sxema 1-3-1-3, o'yin 3×20 daqiqa. Asosiy mavzu koordinatsiya, barcha mashqlar to'p bilan bajariladi.", 'Матчи 8×8, схема 1-3-1-3, матч 3×20 мин. Центральная тема координация, все упражнения выполняются с мячом.'),
     units: NOI_U11, rules: NOI_RULES(3, 80, [15, 40, 20, 5]),
     months: months([5, 7, 7, 7, 5, 6, 7, 7, 7, 7, 5], [2, 4, 4, 4, 2, 2, 3, 4, 3, 4, 2], [2, 3, 3, 2, 1, 1, 2, 2, 2, 3, 2], [0.5, 1, 1, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 0.5], [14, 16.5, 16.5, 15, 9.5, 14, 14, 15.5, 14.5, 16.5, 13]),
     year: year(70, 34, 10, 23, 8, 5, 9, 159, 27) },
@@ -362,20 +362,20 @@ export const SEASON_PROGRAMS: SeasonProgram[] = [
     summary: T("Kuch tayyorgarligi jadvali (14-jadval) va musobaqa davridagi haftalik sikl. Haftalar oxirida tayyor mashg'ulot rejalari bor.", 'График силовой подготовки (таблица 14) и недельный цикл в период соревнований. К неделям привязаны готовые тренировки.'),
     units: PRO_UNITS, rules: [
       T("Kuch: ekstensiv bosqich (mushak asosi, aylanma 15–30 s yoki 3 × 10 marta 50–70% bilan) → intensiv bosqich (maksimal kuch) → maxsus bosqich (kontrast kuch, pliometrika).", 'Сила: экстенсивная стадия (мышечная база, круг 15–30 с или 3 × 10 при 50–70%) → интенсивная (максимальная сила) → специальная (контрастная сила, плиометрика).'),
-      T("Musobaqa davrida kuch mashg'uloti haftada kamida 1 marta, hafta boshida; og'ir-yengil almashinuvi hafta boshida, quvvat va reaktiv kuch haftaning ikkinchi yarmida.", 'В период соревнований силовая тренировка не реже раза в неделю, в начале недели; чередование тяжёлой и лёгкой нагрузки — в начале недели, мощность и реактивная сила — во второй половине.'),
-      T("Tezlik haftasiga 2 marta: hafta boshida bajarish tezligi, oxirida reaksiya va chaqqonlik. Tezlik mashg'ulotning boshida, dam olgandan keyin.", 'Скорость 2 раза в неделю: в начале недели скорость выполнения, в конце — реакция и живость. Скорость — в начале тренировки, после отдыха.'),
+      T("Musobaqa davrida kuch mashg'uloti haftada kamida 1 marta, hafta boshida; og'ir-yengil almashinuvi hafta boshida, quvvat va reaktiv kuch haftaning ikkinchi yarmida.", 'В период соревнований силовая тренировка не реже раза в неделю, в начале недели; чередование тяжёлой и лёгкой нагрузки тоже в начале недели, а мощность и реактивная сила во второй половине.'),
+      T("Tezlik haftasiga 2 marta: hafta boshida bajarish tezligi, oxirida reaksiya va chaqqonlik. Tezlik mashg'ulotning boshida, dam olgandan keyin.", 'Скорость 2 раза в неделю: в начале недели скорость выполнения, в конце реакция и живость. Скорость тренируют в начале занятия, после отдыха.'),
       T("Laktat ish 4–5 haftalik tayyorgarlikdan keyin boshlanadi va o'yindan 3 kun oldin o'tkazilmaydi; uglevodga boy ovqat kerak.", 'Лактатная работа начинается после 4–5 недель подготовки и не проводится за 3 дня до матча; нужна богатая углеводами диета.'),
       T("Kuch mashqidan keyin texnik ish ayniqsa samarali.", 'Техническая работа особенно эффективна после силовой.'),
     ] },
   // ---- Verheijen, football periodisation (adult teams; one league match a week) ----
   { id: 'verheijen', source: 'verheijen', ages: 'Pro', startMonth: 6, perWeek: "3 + o'yin / 3 + игра",
     title: T("Verheyen: futbol periodizatsiyasi (6 haftalik sikllar)", 'Верхейен: футбольная периодизация (6-недельные циклы)'),
-    summary: T("Jismoniy tayyorgarlik futbolning o'zi orqali: haftada bitta kondision mashg'ulot (seshanba). 1–2-haftalar katta o'yinlar, 3–4 o'rta, 5–6 kichik o'yinlar; har haftada yuklama bir pog'ona oshadi. Kitobdagi 1-sikl (tayyorgarlik) va 2-sikl (liga) jadvali.", 'Физическая подготовка через сам футбол: одна кондиционная тренировка в неделю (вторник). Недели 1–2 — большие игры, 3–4 — средние, 5–6 — малые; каждую неделю нагрузка растёт на одну ступень. Расписание цикла 1 (подготовка) и цикла 2 (лига) из книги.'),
+    summary: T("Jismoniy tayyorgarlik futbolning o'zi orqali: haftada bitta kondision mashg'ulot (seshanba). 1–2-haftalar katta o'yinlar, 3–4 o'rta, 5–6 kichik o'yinlar; har haftada yuklama bir pog'ona oshadi. Kitobdagi 1-sikl (tayyorgarlik) va 2-sikl (liga) jadvali.", 'Физическая подготовка через сам футбол: одна кондиционная тренировка в неделю (вторник). В неделях 1–2 большие игры, в 3–4 средние, в 5–6 малые; каждую неделю нагрузка растёт на одну ступень. Расписание цикла 1 (подготовка) и цикла 2 (лига) из книги.'),
     units: VH_UNITS, rules: [
-      T("Fitnes — futbol tilida: «chidamlilik» emas, «90 daqiqa davomida yuqori sur'atda harakatni takrorlay olish». Har bir yuklama futbol harakati orqali beriladi.", 'Фитнес — футбольным языком: не «выносливость», а «умение повторять высокоинтенсивные действия все 90 минут». Любая нагрузка даётся через футбольное действие.'),
-      T("6 haftalik sikl: 1–2-haftalar 11×11/8×8 (o'yin uzunligi oshadi), 3–4-haftalar 7×7/5×5, 5–6-haftalar 4×4/3×3 (dam qisqaradi). Keyingi sikl yuqoriroq pog'onadan boshlanadi (kitobdagi 21 pog'onali jadval).", '6-недельный цикл: недели 1–2 — 11×11/8×8 (растёт длина игры), 3–4 — 7×7/5×5, 5–6 — 4×4/3×3 (сокращается отдых). Следующий цикл начинается со ступени выше (таблица из 21 ступени).'),
-      T("Sprintlar ham bosqichma-bosqich: 1–2-haftalar portlovchi tayyorlov mashqlari (6 × 60 m 60% dan 10 × 20 m 100% gacha), 3–4-haftalar dam kam qisqa sprintlar (15 m), 5–6-haftalar dam ko'p start va tezlanish (5/15/25 m).", 'Спринты тоже по ступеням: недели 1–2 — взрывные подготовительные упражнения (от 6 × 60 м на 60 % до 10 × 20 м на 100 %), 3–4 — короткие спринты (15 м) с минимальным отдыхом, 5–6 — старт и ускорение (5/15/25 м) с максимальным отдыхом.'),
-      T("Haftada bitta o'yin bo'lsa: kondision mashg'ulot seshanba kuni. Haftada ikki o'yin bo'lsa: kondision kun o'yinlar orasidagi eng uzun tanaffusga qo'yiladi, qolgan kunlar tiklanish va yuklamasi kam o'yinlar (masalan, 7×7/5×5: 4 × 2 daqiqa).", 'При одной игре в неделю кондиционная тренировка — во вторник. При двух играх кондиционный день ставят в самый длинный промежуток между матчами, остальные дни — восстановление и игры с недогрузкой (например, 7×7/5×5: 4 × 2 мин).'),
+      T("Fitnesni futbol tilida aytamiz: «chidamlilik» emas, «90 daqiqa davomida yuqori sur'atda harakatni takrorlay olish». Har bir yuklama futbol harakati orqali beriladi.", 'О фитнесе говорим футбольным языком: не «выносливость», а «умение повторять высокоинтенсивные действия все 90 минут». Любая нагрузка даётся через футбольное действие.'),
+      T("6 haftalik sikl: 1–2-haftalar 11×11/8×8 (o'yin uzunligi oshadi), 3–4-haftalar 7×7/5×5, 5–6-haftalar 4×4/3×3 (dam qisqaradi). Keyingi sikl yuqoriroq pog'onadan boshlanadi (kitobdagi 21 pog'onali jadval).", '6-недельный цикл: в неделях 1–2 игры 11×11/8×8 (растёт длина игры), в 3–4 игры 7×7/5×5, в 5–6 игры 4×4/3×3 (сокращается отдых). Следующий цикл начинается со ступени выше (таблица из 21 ступени).'),
+      T("Sprintlar ham bosqichma-bosqich: 1–2-haftalar portlovchi tayyorlov mashqlari (6 × 60 m 60% dan 10 × 20 m 100% gacha), 3–4-haftalar dam kam qisqa sprintlar (15 m), 5–6-haftalar dam ko'p start va tezlanish (5/15/25 m).", 'Спринты тоже по ступеням: в неделях 1–2 взрывные подготовительные упражнения (от 6 × 60 м на 60 % до 10 × 20 м на 100 %), в 3–4 короткие спринты (15 м) с минимальным отдыхом, в 5–6 старт и ускорение (5/15/25 м) с максимальным отдыхом.'),
+      T("Haftada bitta o'yin bo'lsa, kondision mashg'ulot seshanba kuni o'tkaziladi. Haftada ikki o'yin bo'lsa, kondision kun o'yinlar orasidagi eng uzun tanaffusga qo'yiladi, qolgan kunlarda tiklanish va yuklamasi kam o'yinlar bo'ladi (masalan, 7×7/5×5: 4 × 2 daqiqa).", 'При одной игре в неделю кондиционную тренировку проводят во вторник. При двух играх кондиционный день ставят в самый длинный промежуток между матчами, в остальные дни восстановление и игры с недогрузкой (например, 7×7/5×5: 4 × 2 мин).'),
       T("Yuklamani birdan oshirmang: bir pog'onadan sakrab o'tish jarohat va charchoq xavfini oshiradi.", 'Не повышайте нагрузку скачком: пропуск ступеней повышает риск травм и переутомления.'),
     ] },
   // ---- FIFA ----
