@@ -8,6 +8,8 @@ import { SessionForm } from './SessionForm'
 import { KNOWLEDGE } from '../knowledge'
 import { PHASES, type Drill } from '../types'
 import { dict } from '../i18n'
+import { firstName, useProfile } from '../profile'
+import { CoachAvatar } from '../components/ProfileForm'
 
 const DAYS_UZ = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba']
 const DAYS_RU = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье']
@@ -26,6 +28,7 @@ const I = {
 export function Home() {
   const { t, L, days, months, lang } = useT()
   const data = useData()
+  const me = useProfile()
   const drills = useDrills()
   const byId = new Map(drills.map((d) => [d.id, d]))
   const [running, setRunning] = useState(false)
@@ -88,7 +91,8 @@ export function Home() {
   return (
     <>
       <div className="head">
-        <div><p className="hm-date">{fullDate}</p><h1>{t('hello')}</h1></div>
+        <div><p className="hm-date">{fullDate}</p><h1>{me.name ? t('helloName').replace('{n}', firstName(me.name)) : t('hello')}</h1></div>
+        <button className="hm-me" onClick={() => setPrefs({ tab: 'me' })} aria-label={t('meTitle')} title={t('meTitle')}><CoachAvatar p={me} size={48} /></button>
       </div>
       <div className="hm-grid">
         <div className="hm-col">

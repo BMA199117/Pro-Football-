@@ -86,6 +86,31 @@ export interface Session {
   att: Record<string, boolean>
   /** late (with att = true) or the reason of an absence (att = false) */
   attWhy?: Record<string, AttWhy>
+  /** konspekt fields: the session's tasks (educational, developmental…), place and equipment */
+  tasks?: string
+  place?: string
+  equip?: string
+}
+
+export type CoachRole = 'head' | 'assist' | 'gk' | 'fit' | 'youth' | 'other'
+
+/** The coach's own profile (one record, id 'me'); synced like everything else, the photo is a small data URL. */
+export interface CoachProfile {
+  id: 'me'
+  name?: string
+  /** small square JPEG (data URL), so it syncs and works offline */
+  photo?: string
+  role?: CoachRole
+  club?: string
+  city?: string
+  licence?: string
+  /** year the coach started coaching */
+  since?: number
+  /** age groups the coach works with, free text (e.g. "U8–U12") */
+  ages?: string
+  phone?: string
+  telegram?: string
+  about?: string
 }
 
 /** Everything that is synced between devices. */
@@ -101,6 +126,8 @@ export interface AppData {
   seasons?: SeasonPlan[]
   /** player assessments (tests, marks, comments) for the development card */
   evals?: Eval[]
+  /** the coach's own profile: an array with one item so it syncs item by item like the rest */
+  profile?: CoachProfile[]
 }
 
 export const PHASES: Phase[] = ['warm', 'main', 'cool']

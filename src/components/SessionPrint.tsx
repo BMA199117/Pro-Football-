@@ -7,6 +7,8 @@ import { useT } from '../hooks'
 import { SOURCES } from '../sources'
 import { weekdayIndex } from '../dates'
 import { PHASES, type Drill, type Session } from '../types'
+import { useProfile } from '../profile'
+import { ROLE_KEY } from './ProfileForm'
 
 /** "Konspekt PDF" button: the whole session on A4 (header, the three parts with every drill's drawing and text, notes). */
 export function SessionPrintButton({ session, byId }: { session: Session; byId: Map<string, Drill> }) {
@@ -34,6 +36,8 @@ export function SessionPrintButton({ session, byId }: { session: Session; byId: 
 
 function SessionSheet({ session: s, byId, sheetRef }: { session: Session; byId: Map<string, Drill>; sheetRef: RefObject<HTMLDivElement | null> }) {
   const { t, L, days, months } = useT()
+  const me = useProfile()
+  const coach = [me.name, me.role ? t(ROLE_KEY[me.role]) : ''].filter(Boolean).join(', ')
   const [y, m, d] = s.date.split('-').map(Number)
   const date = new Date(y, m - 1, d)
   const mins = (ids: string[]) => ids.reduce((a, id) => a + (byId.get(id)?.min ?? 0), 0)
@@ -42,14 +46,18 @@ function SessionSheet({ session: s, byId, sheetRef }: { session: Session; byId: 
   let n = 0
   return (
     <div className="print-sheet konspekt pdf-render" ref={sheetRef}>
-      <header className="ps-head">
-        <div className="ps-small">{t('konspektTitle')}</div>
+      <header className={'ps-head' + (me.photo ? ' ks-with-photo' : '')}>
+        {me.photo && <img className="ks-photo" src={me.photo} alt="" />}
+        <div className="ps-small">{t('konspektTitle')}{me.club ? ` · ${me.club}` : ''}</div>
         <h1>{s.goal}</h1>
         <table className="ks-meta"><tbody>
           <tr><th>{t('date')}</th><td>{days[weekdayIndex(date)]}, {d} {months[m - 1]} {y}</td><th>{t('time')}</th><td>{s.time}</td></tr>
           <tr><th>{t('group')}</th><td>{s.group}</td><th>{t('total')}</th><td>{total} {t('min')}</td></tr>
           <tr><th>{t('warm')}</th><td>{mins(s.phases.warm)} {t('min')}</td><th>{t('main')} / {t('cool')}</th><td>{mins(s.phases.main)} / {mins(s.phases.cool)} {t('min')}</td></tr>
+          {(coach || me.licence) && <tr><th>{t('coach')}</th><td>{coach || '—'}</td><th>{t('meLicence')}</th><td>{me.licence || '—'}</td></tr>}
+          {(s.place || s.equip) && <tr><th>{t('kPlace')}</th><td>{s.place || '—'}</td><th>{t('kEquip')}</th><td>{s.equip || '—'}</td></tr>}
         </tbody></table>
+        {s.tasks && <div className="ks-tasks"><b>{t('kTasks')}</b><p>{s.tasks}</p></div>}
         {s.notes && <p className="ps-desc">{s.notes}</p>}
       </header>
       {PHASES.map((p) => (
@@ -79,6 +87,7 @@ function SessionSheet({ session: s, byId, sheetRef }: { session: Session; byId: 
         {Array.from({ length: 5 }, (_, i) => <div key={i} className="ks-line" />)}
       </section>
       {srcs.length > 0 && <p className="ps-small"><Ic n="book" /> {t('source')}: {srcs.map((k) => `${SOURCES[k].author}, «${SOURCES[k].title}»`).join('; ')}</p>}
+      {coach && <p className="ks-sign">{t('kSign')}: ______________ <span>{me.name}</span></p>}
       <footer className="ps-foot">{t('printedFrom')}</footer>
     </div>
   )
