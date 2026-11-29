@@ -33,7 +33,21 @@ export default defineConfig(({ command, mode }) => {
     VitePWA({
       registerType: 'autoUpdate',
       // let robots.txt / sitemap.xml / og.png load as files, not as the app
-      workbox: { navigateFallbackDenylist: [/\.(xml|txt|png)$/, /^\/api\//] },
+      workbox: {
+        navigateFallbackDenylist: [/\.(xml|txt|png)$/, /^\/api\//],
+        // offline on the pitch: the whole app (drills, drawings, animations, PDF tools) is precached
+        globPatterns: ['**/*.{js,css,html,svg,webmanifest}'],
+        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+        cleanupOutdatedCaches: true,
+        runtimeCaching: [
+          { urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/, handler: 'StaleWhileRevalidate', options: { cacheName: 'google-fonts-css' } },
+          { urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/, handler: 'CacheFirst',
+            options: { cacheName: 'google-fonts', expiration: { maxEntries: 30, maxAgeSeconds: 365 * 24 * 3600 }, cacheableResponse: { statuses: [0, 200] } } },
+          // pictures uploaded by the admin (Supabase Storage); videos stay online-only
+          { urlPattern: /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/.*\.(png|jpe?g|webp|gif|svg)$/i, handler: 'CacheFirst',
+            options: { cacheName: 'media-images', expiration: { maxEntries: 200, maxAgeSeconds: 90 * 24 * 3600 }, cacheableResponse: { statuses: [0, 200] } } },
+        ],
+      },
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Pro Football',

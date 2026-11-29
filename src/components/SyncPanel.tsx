@@ -6,6 +6,7 @@ import { useSync, signIn, signUp, sendCode, verifyCode, setPassword, signOut, sy
 import { inTelegram, tgSignIn, useTgAuth } from '../telegram'
 import { TgIcon } from './TgWelcome'
 import { useEffect, useState } from 'react'
+import { useOffline } from '../offline'
 
 const STATUS_KEY: Record<SyncState, Key> = {
   disabled: 'syncOff', signedOut: 'syncOff', syncing: 'syncing', synced: 'syncOn', offline: 'syncOffline', error: 'syncErr',
@@ -82,6 +83,7 @@ export function SyncPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal title={status === 'disabled' || email ? t('sync') : t('signUp') + ' / ' + t('signIn')} onClose={onClose}>
+      <OfflineLine />
       {status === 'disabled' ? <p>{t('syncNotSet')}</p> : email ? (
         <div className="sync-in">
           <p>{t('signedAs')} <b>{email}</b></p>
@@ -166,4 +168,24 @@ export function SyncPanel({ onClose }: { onClose: () => void }) {
       <div className="row"><button className="btn ghost" onClick={onClose}>{t('close')}</button></div>
     </Modal>
   )
+}
+
+/** Whether the app is stored on this device for use without internet. */
+function OfflineLine() {
+  const { t } = useT()
+  const { ready } = useOffline()
+  return (
+    <div className={'off-line' + (ready ? ' ok' : '')}>
+      <b>{ready ? '✓ ' + t('offReady') : t('offPreparing')}</b>
+      <span className="muted small">{t('offReadyHint')}</span>
+    </div>
+  )
+}
+
+/** Thin bar on top of every page while there is no internet. */
+export function OfflineBar() {
+  const { t } = useT()
+  const { online } = useOffline()
+  if (online) return null
+  return <div className="off-bar" role="status">{t('offBar')}</div>
 }

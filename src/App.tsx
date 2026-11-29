@@ -9,7 +9,7 @@ import { Drills } from './pages/Drills'
 import { Team } from './pages/Team'
 import { Calendar } from './pages/Calendar'
 import { Knowledge } from './pages/Knowledge'
-import { SyncBadge, SyncPanel } from './components/SyncPanel'
+import { SyncBadge, SyncPanel, OfflineBar } from './components/SyncPanel'
 import { useIsAdmin } from './admin/api'
 
 const AdminApp = lazy(() => import('./admin/Admin'))
@@ -71,7 +71,7 @@ function CoachApp() {
           </div>
         </div>
       </aside>
-      <main><div className="wrap"><Page /></div></main>
+      <main><OfflineBar /><div className="wrap"><Page /></div></main>
       {sync && <SyncPanel onClose={() => setSync(false)} />}
       <SharedDrill />
     </div>

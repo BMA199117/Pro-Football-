@@ -34,6 +34,45 @@ export interface Player {
   num: number
   pos: 'GK' | 'DF' | 'MF' | 'FW'
   group: string
+  /** year of birth (e.g. 2014); kept in step with `birth` */
+  born?: number
+  /** full date of birth YYYY-MM-DD */
+  birth?: string
+  foot?: 'R' | 'L' | 'B'
+  /** second position */
+  pos2?: 'GK' | 'DF' | 'MF' | 'FW'
+  /** small square JPEG (data URL, ~20 KB), so it syncs and works offline */
+  photo?: string
+  /** in the team since YYYY-MM-DD */
+  joined?: string
+  phone?: string
+  /** older field: parent's name and phone in one line */
+  parent?: string
+  parentName?: string
+  parentPhone?: string
+  school?: string
+  /** allergies, past injuries, things the coach must know */
+  medical?: string
+  /** who to call in an emergency (name, relation, phone) */
+  emergency?: string
+  /** personal development goals, e.g. "pass with the left foot" */
+  goals?: { id: string; text: string; done?: boolean; date: string }[]
+  /** achievements and awards */
+  awards?: { id: string; text: string; date: string }[]
+  note?: string
+}
+
+/** why a player was late or missed a session (absent without a reason = no entry) */
+export type AttWhy = 'late' | 'ill' | 'inj' | 'exc'
+
+/** One assessment of a player on one day: test results, 1–5 marks and the coach's comment. */
+export interface Eval {
+  id: string
+  pid: string
+  date: string // YYYY-MM-DD
+  tests?: Record<string, number>
+  marks?: Record<string, number>
+  note?: string
 }
 
 export interface Session {
@@ -45,6 +84,8 @@ export interface Session {
   notes?: string
   phases: Record<Phase, string[]>
   att: Record<string, boolean>
+  /** late (with att = true) or the reason of an absence (att = false) */
+  attWhy?: Record<string, AttWhy>
 }
 
 /** Everything that is synced between devices. */
@@ -58,6 +99,8 @@ export interface AppData {
   favorites?: string[]
   /** the coach's season plans (programme + start date) */
   seasons?: SeasonPlan[]
+  /** player assessments (tests, marks, comments) for the development card */
+  evals?: Eval[]
 }
 
 export const PHASES: Phase[] = ['warm', 'main', 'cool']

@@ -95,7 +95,7 @@ export function Home() {
           {card}
           <div className="hm-quick">
             <button onClick={() => { setIntent('templates'); setPrefs({ tab: 'plan' }) }}>{I.plan}<span>{t('fromTemplate')}</span></button>
-            <button onClick={() => setPrefs({ tab: 'team' })}>{I.att}<span>{t('attendance')}</span></button>
+            <button onClick={() => setPrefs({ tab: 'team', teamView: 'att', ...(next ? { teamGroup: next.group } : {}) })}>{I.att}<span>{t('attendance')}</span></button>
             <button onClick={() => setDrawing(true)}>{I.board}<span>{t('board')}</span></button>
           </div>
         </div>
