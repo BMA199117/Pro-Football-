@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useT } from '../hooks'
 import { update, useData, usePrefs, setPrefs } from '../store'
-import { Modal, ConfirmButton } from '../components/Modal'
+import { Modal } from '../components/Modal'
 import { EmptyState, Ic } from '../components/Icon'
 import { PlayerCard } from '../components/PlayerCard'
+import { PlayerForm } from '../components/PlayerForm'
+import { Avatar } from '../components/Avatar'
 import { TestDay } from '../components/TestDay'
 import { iso, parse, uid, addDays } from '../dates'
 import { allGroups } from '../groups'
@@ -58,9 +60,9 @@ export function Team() {
       ) : view === 'att' ? <Attendance group={group} players={players} open={setCard} />
         : view === 'log' ? <AttLog group={group} players={players} open={setCard} />
         : <Development group={group} players={players} open={setCard} />}
-      {(adding || editing) && <PlayerForm player={editing ?? undefined} group={group} onClose={() => { setAdding(false); setEditing(null) }} />}
       {newGroup && <GroupForm groups={own} onClose={() => setNewGroup(false)} />}
       {cardPlayer && <PlayerCard player={cardPlayer} onClose={() => setCard(null)} onEdit={() => setEditing(cardPlayer)} />}
+      {(adding || editing) && <PlayerForm key={editing?.id ?? 'new'} player={editing ?? undefined} group={group} onClose={() => { setAdding(false); setEditing(null) }} />}
     </>
   )
 }
@@ -101,7 +103,7 @@ function Attendance({ group, players, open }: { group: string; players: Player[]
         ) : <p className="muted" style={{ margin: 0 }}>{t('noGroupSessions')}</p>}
         {!hasToday && <button className="btn ghost small" onClick={quick}><Ic n="check" />{t('quickAtt')}</button>}
       </div>
-      {s && <>
+      {s && (
         <div className="att-sum">
           <span className="chip ok">{t('came')}: {count((x) => x === 'yes' || x === 'late')}</span>
           <span className="chip warn">{t('late')}: {count((x) => x === 'late')}</span>
@@ -109,22 +111,23 @@ function Attendance({ group, players, open }: { group: string; players: Player[]
           <span className="chip">{t('excused')}: {count((x) => x === 'ill' || x === 'inj' || x === 'exc')}</span>
           {count((x) => x === null) > 0 && <button className="btn small" onClick={allCame}><Ic n="check" />{t(count((x) => x === null) === players.length ? 'allCame0' : 'allCame')}</button>}
         </div>
+      )}
         <ul className="att-list">
           {players.map((p) => {
-            const st = attStatus(s, p.id)
+            const st = s ? attStatus(s, p.id) : null
             const r = attStats(data.sessions, p.id)
             const away = st && WHY.includes(st)
             return (
               <li key={p.id} className={'att-row' + (st ? ' st-' + st : '')}>
                 <button className="att-who" onClick={() => open(p.id)} title={t('devCard')}>
-                  <span className="att-num">{p.num}</span>
-                  <span className="att-name"><b>{p.name}</b><small>{p.pos}{r.total > 0 && <> · {t('rate')} {r.pct}%</>}</small></span>
+                  <Avatar p={p} size={36} />
+                  <span className="att-name"><b>{p.name}</b><small>{t(('pos_' + p.pos) as 'pos_GK')}{r.total > 0 && <> · {t('rate')} {r.pct}%</>}</small></span>
                 </button>
-                <div className="att-btns" role="group" aria-label={p.name}>
+                {s && <div className="att-btns" role="group" aria-label={p.name}>
                   <button aria-pressed={st === 'yes'} className="a-yes" onClick={() => mark(p.id, 'yes')}><Ic n="check" /><span>{t('came')}</span></button>
                   <button aria-pressed={st === 'late'} className="a-late" onClick={() => mark(p.id, 'late')}><span>{t('late')}</span></button>
                   <button aria-pressed={!!away} className="a-no" onClick={() => mark(p.id, away ? st! : 'no')}><span>{t('absent')}</span></button>
-                </div>
+                </div>}
                 {away && (
                   <select className="sel small att-why" aria-label={t('reason')} value={st!} onChange={(e) => put((x) => setStatus(x, p.id, e.target.value as AttStatus))}>
                     {WHY.map((w) => <option key={w} value={w}>{t(('why_' + w) as 'why_no')}</option>)}
@@ -134,7 +137,6 @@ function Attendance({ group, players, open }: { group: string; players: Player[]
             )
           })}
         </ul>
-      </>}
     </div>
   )
 }
@@ -170,7 +172,7 @@ function AttLog({ group, players, open }: { group: string; players: Player[]; op
                 const r = attStats(list, p.id)
                 return (
                   <tr key={p.id}>
-                    <td className="sticky"><button className="link" onClick={() => open(p.id)}>{p.num}. {p.name}</button></td>
+                    <td className="sticky"><button className="link who" onClick={() => open(p.id)}><Avatar p={p} size={24} />{p.num}. {p.name}</button></td>
                     {list.map((s) => { const st = attStatus(s, p.id); return <td key={s.id} className={'lc' + (st ? ' st-' + st : '')} title={st ? t(('st_' + st) as 'st_yes') : ''}>{st ? sym[st] : '·'}</td> })}
                     <td className="num">{r.total ? r.pct + '%' : '—'}</td>
                   </tr>
@@ -212,7 +214,7 @@ function Development({ group, players, open }: { group: string; players: Player[
               const list = evalsOf(data.evals, p.id)
               return (
                 <tr key={p.id}>
-                  <td className="sticky"><button className="link" onClick={() => open(p.id)}>{p.num}. {p.name}</button></td>
+                  <td className="sticky"><button className="link who" onClick={() => open(p.id)}><Avatar p={p} size={24} />{p.num}. {p.name}</button></td>
                   {MARK_AREAS.map((a) => { const v = avg(a.id)(p.id); return <td key={a.id} className="num">{v == null ? '—' : v.toFixed(1)}</td> })}
                   {used.map((x) => {
                     const s = testSeries(list, x.id)
@@ -254,52 +256,6 @@ function GroupForm({ groups, onClose }: { groups: string[]; onClose: () => void 
         <div className="row full">
           <button type="button" className="btn ghost" onClick={onClose}>{t('cancel')}</button>
           <button className="btn" disabled={!name.trim() && !std}>{t('save')}</button>
-        </div>
-      </form>
-    </Modal>
-  )
-}
-
-function PlayerForm({ player, group, onClose }: { player?: Player; group: string; onClose: () => void }) {
-  const { t } = useT()
-  const data = useData()
-  const [name, setName] = useState(player?.name ?? '')
-  const [num, setNum] = useState(player?.num ?? 10)
-  const [pos, setPos] = useState<Player['pos']>(player?.pos ?? 'MF')
-  const [grp, setGrp] = useState(player?.group ?? group)
-  const [born, setBorn] = useState(player?.born ? String(player.born) : '')
-  const [foot, setFoot] = useState<Player['foot'] | ''>(player?.foot ?? '')
-  const [parent, setParent] = useState(player?.parent ?? '')
-  const year = new Date().getFullYear()
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const b = Number(born)
-    const next: Player = { id: player?.id ?? uid(), name: name.trim(), num, pos, group: grp }
-    if (b >= year - 60 && b <= year - 3) next.born = b
-    if (foot) next.foot = foot
-    if (parent.trim()) next.parent = parent.trim()
-    if (player?.note) next.note = player.note
-    update((d) => ({ ...d, groups: d.groups.includes(grp) ? d.groups : [...d.groups, grp], players: player ? d.players.map((p) => (p.id === next.id ? next : p)) : [...d.players, next] }))
-    onClose()
-  }
-  const remove = () => {
-    if (player) update((d) => ({ ...d, players: d.players.filter((p) => p.id !== player.id), evals: (d.evals ?? []).filter((e) => e.pid !== player.id) }))
-    onClose()
-  }
-  return (
-    <Modal title={player ? t('edit') : t('addPlayer')} onClose={onClose}>
-      <form className="form" onSubmit={submit}>
-        <label className="full">{t('fullName')}<input id="fp-name" value={name} onChange={(e) => setName(e.target.value)} required autoFocus /></label>
-        <label>{t('num')}<input id="fp-num" type="number" min={1} max={99} value={num} onChange={(e) => setNum(Number(e.target.value))} /></label>
-        <label>{t('pos')}<select id="fp-pos" value={pos} onChange={(e) => setPos(e.target.value as Player['pos'])}>{(['GK', 'DF', 'MF', 'FW'] as const).map((p) => <option key={p} value={p}>{t(('pos_' + p) as 'pos_GK')}</option>)}</select></label>
-        <label>{t('bornYear')}<input id="fp-born" type="number" inputMode="numeric" min={year - 60} max={year - 3} placeholder={String(year - 10)} value={born} onChange={(e) => setBorn(e.target.value)} /></label>
-        <label>{t('foot')}<select id="fp-foot" value={foot} onChange={(e) => setFoot(e.target.value as Player['foot'] | '')}><option value="">—</option><option value="R">{t('footR')}</option><option value="L">{t('footL')}</option><option value="B">{t('footB')}</option></select></label>
-        <label className="full">{t('group')}<select id="fp-group" value={grp} onChange={(e) => setGrp(e.target.value)}>{allGroups(data.groups).map((g) => <option key={g}>{g}</option>)}</select></label>
-        <label className="full">{t('parentContact')}<input id="fp-parent" value={parent} onChange={(e) => setParent(e.target.value)} placeholder={t('parentPh')} /></label>
-        <div className="row full">
-          {player && <ConfirmButton label={t('del')} confirmLabel={t('yes')} onConfirm={remove} />}
-          <button type="button" className="btn ghost" onClick={onClose}>{t('cancel')}</button>
-          <button className="btn">{t('save')}</button>
         </div>
       </form>
     </Modal>

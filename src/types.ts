@@ -34,11 +34,31 @@ export interface Player {
   num: number
   pos: 'GK' | 'DF' | 'MF' | 'FW'
   group: string
-  /** year of birth (e.g. 2014) */
+  /** year of birth (e.g. 2014); kept in step with `birth` */
   born?: number
+  /** full date of birth YYYY-MM-DD */
+  birth?: string
   foot?: 'R' | 'L' | 'B'
-  /** parent's name / phone, for the coach only */
+  /** second position */
+  pos2?: 'GK' | 'DF' | 'MF' | 'FW'
+  /** small square JPEG (data URL, ~20 KB), so it syncs and works offline */
+  photo?: string
+  /** in the team since YYYY-MM-DD */
+  joined?: string
+  phone?: string
+  /** older field: parent's name and phone in one line */
   parent?: string
+  parentName?: string
+  parentPhone?: string
+  school?: string
+  /** allergies, past injuries, things the coach must know */
+  medical?: string
+  /** who to call in an emergency (name, relation, phone) */
+  emergency?: string
+  /** personal development goals, e.g. "pass with the left foot" */
+  goals?: { id: string; text: string; done?: boolean; date: string }[]
+  /** achievements and awards */
+  awards?: { id: string; text: string; date: string }[]
   note?: string
 }
 

@@ -968,3 +968,35 @@ th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: v
 .rep-bar span { display: block; height: 3mm; background: #e5e5e5; border-radius: 1.5mm; overflow: hidden }
 .rep-bar i { display: block; height: 100%; background: #1F6B4A }
 .rep-tests th, .rep-tests td { border-bottom: 1px solid #ddd; text-align: left; padding: 1.5mm 2mm 1.5mm 0 }
+
+/* ---------- player profile ---------- */
+.avatar { flex: none; border-radius: 50%; object-fit: cover; display: inline-grid; place-items: center; background: var(--pitch-soft); color: var(--ink); font-family: var(--display); font-weight: 700; line-height: 1 }
+.pc-top .avatar.no-photo { background: var(--pitch); color: #fff }
+.link.who { display: inline-flex; align-items: center; gap: 6px }
+.pf-photo { display: flex; gap: 14px; align-items: center }
+.pf-photo-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.pf-photo-btns small { flex-basis: 100% }
+.pf-h { margin: 6px 0 -4px; font-size: 14px; color: var(--pitch); border-top: 1px solid var(--line); padding-top: 10px }
+.pc-med { margin: 0; background: color-mix(in srgb, var(--danger) 12%, transparent); border-left: 3px solid var(--danger); border-radius: 8px; padding: 8px 10px; font-size: 14px }
+.pc-dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 16px }
+.pc-dl div { display: flex; flex-direction: column; border-bottom: 1px dashed var(--line); padding-bottom: 4px }
+.pc-dl dt { font-size: 12px; color: var(--muted) }
+.pc-dl dd { margin: 0; font-size: 14px; white-space: pre-wrap }
+.pc-dl a { color: var(--pitch); font-weight: 600 }
+.goal-bar { height: 6px; margin-bottom: 6px }
+.pc-goals { list-style: none; margin: 0 0 6px; padding: 0 }
+.pc-goals li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; font-size: 14px; border-top: 1px solid var(--line) }
+.pc-goals li:first-child { border-top: 0 }
+.pc-goals label { display: flex; gap: 8px; align-items: center; cursor: pointer }
+.pc-goals li.done span { text-decoration: line-through; color: var(--muted) }
+.icon-x { border: 0; background: none; color: var(--muted); font-size: 20px; line-height: 1; padding: 2px 8px }
+.icon-x:hover { color: var(--danger) }
+.pc-add { display: flex; gap: 6px }
+.pc-add input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; background: var(--bg); color: var(--ink) }
+.pc-add input[type="date"] { flex: 0 0 140px }
+.rep-head { position: relative; padding-right: 32mm; min-height: 28mm }
+.rep-photo { position: absolute; right: 0; top: 0; width: 28mm; height: 28mm; border-radius: 3mm; object-fit: cover }
+.rep-goals { margin: 0; padding-left: 0; list-style: none; font-size: 10pt }
+.pc-top { flex-wrap: wrap }
+@media (max-width: 560px) { .pc-top > .btn { flex-basis: 100%; justify-content: center } }
+@media (hover: none) { .icon-x:hover { color: var(--muted) } }

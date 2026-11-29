@@ -4,9 +4,10 @@ import { Modal, ConfirmButton } from './Modal'
 import { Ic } from './Icon'
 import { useT } from '../hooks'
 import { update, useData } from '../store'
-import { iso, parse } from '../dates'
+import { iso, parse, uid } from '../dates'
 import { attStats } from '../attendance'
-import { MARK_AREAS, MARK_LABEL, TESTS, TEST, areaAvg, cooperGrade, evalId, evalsOf, fmt, lastMarked, playerAge, testSeries, trend, type TestDef } from '../devtests'
+import { MARK_AREAS, MARK_LABEL, TESTS, TEST, areaAvg, bandOf, cooperGrade, evalId, evalsOf, fmt, itemsFor, lastMarked, playerAge, testSeries, testsFor, trend, type TestDef } from '../devtests'
+import { Avatar } from './Avatar'
 import { pdfName, sheetToPdf } from '../pdf'
 import { hasPremium, useAccess } from '../premium/access'
 import { PaywallModal } from '../premium/Locked'
@@ -41,13 +42,17 @@ export function PlayerCard({ player: p, onClose, onEdit }: { player: Player; onC
     }>
       <div className="pc">
         <div className="pc-top">
-          <span className="pc-num">{p.num}</span>
+          <Avatar p={p} size={76} />
           <div>
-            <p className="pc-meta">{t(('pos_' + p.pos) as 'pos_GK')} · {p.group}{age != null && <> · {age} {t('years')}</>}{p.foot && <> · {t(p.foot === 'R' ? 'footR' : p.foot === 'L' ? 'footL' : 'footB')}</>}</p>
-            {p.parent && <p className="pc-meta muted">{t('parentContact')}: {p.parent}</p>}
+            <p className="pc-meta"><b>№{p.num}</b> · {t(('pos_' + p.pos) as 'pos_GK')}{p.pos2 && <> / {t(('pos_' + p.pos2) as 'pos_GK')}</>}</p>
+            <p className="pc-meta">{p.group}{age != null && <> · {age} {t('years')}</>}{p.foot && <> · {t(p.foot === 'R' ? 'footR' : p.foot === 'L' ? 'footL' : 'footB')}</>}</p>
+            <p className="pc-meta muted">{t('ageStage')}: {L(bandOf(age).name)}</p>
           </div>
-          <button className="btn ghost small" onClick={onEdit}><Ic n="edit" />{t('edit')}</button>
+          <button className="btn ghost small" onClick={onEdit}><Ic n="edit" />{t('editProfile')}</button>
         </div>
+        {p.medical && <p className="pc-med" role="note"><b>{t('medical')}:</b> {p.medical}</p>}
+        <Profile p={p} list={list} />
+        <Goals p={p} />
 
         <section className="pc-sec">
           <h3>{t('attendance')}</h3>
@@ -92,6 +97,8 @@ export function PlayerCard({ player: p, onClose, onEdit }: { player: Player; onC
             <p className="pc-note">{note.note}</p>
           </section>
         )}
+
+        <Awards p={p} />
 
         {list.length > 0 && (
           <section className="pc-sec">
@@ -187,13 +194,13 @@ function Spark({ points, better, label }: { points: { v: number }[]; better: Tes
 /* ---------- add / edit an assessment ---------- */
 function EvalForm({ player: p, ev, onClose }: { player: Player; ev?: Eval; onClose: () => void }) {
   const { t, L } = useT()
-  const age = playerAge(p) ?? 10
+  const age = playerAge(p)
   const [date, setDate] = useState(ev?.date ?? iso(new Date()))
   const [marks, setMarks] = useState<Record<string, number>>(ev?.marks ?? {})
   const [tests, setTests] = useState<Record<string, string>>(Object.fromEntries(Object.entries(ev?.tests ?? {}).map(([k, v]) => [k, String(v)])))
   const [note, setNote] = useState(ev?.note ?? '')
-  const ok = TESTS.filter((x) => x.minAge <= age)
-  const other = TESTS.filter((x) => x.minAge > age)
+  const band = bandOf(age)
+  const ok = testsFor(age)
 
   const save = (e: React.FormEvent) => {
     e.preventDefault()
@@ -224,11 +231,12 @@ function EvalForm({ player: p, ev, onClose }: { player: Player; ev?: Eval; onClo
         <label>{t('date')}<input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>
         <div className="full">
           <h3 className="ev-h">{t('marks')}</h3>
+          <p className="test-how"><b>{t('ageStage')}: {L(band.name)}.</b> {L(band.focus)}</p>
           <p className="muted small-note">{t('marksHint')}</p>
           {MARK_AREAS.map((a) => (
             <fieldset key={a.id} className="ev-area">
               <legend>{L(a.name)}</legend>
-              {a.items.map((i) => {
+              {itemsFor(a.items, age).map((i) => {
                 const k = a.id + '.' + i.id, v = marks[k] ?? 0
                 return (
                   <div key={i.id} className="ev-item">
@@ -248,7 +256,7 @@ function EvalForm({ player: p, ev, onClose }: { player: Player; ev?: Eval; onClo
         <div className="full">
           <h3 className="ev-h">{t('tests')}</h3>
           <div className="ev-tests">{ok.map(testInput)}</div>
-          {other.length > 0 && <details className="pc-more"><summary>{t('olderAge')}</summary><div className="ev-tests">{other.map(testInput)}</div></details>}
+          <p className="muted small-note">{t('testsByAge')}</p>
         </div>
         <label className="full">{t('coachNote')}<textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('notePh')} /></label>
         <div className="row full">
@@ -291,14 +299,28 @@ function ReportSheet({ player: p, sheetRef }: { player: Player; sheetRef: RefObj
   const dt = (s: string) => { const d = parse(s); return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}` }
   return (
     <div className="print-sheet pdf-render rep" ref={sheetRef}>
-      <header className="ps-head">
+      <header className="ps-head rep-head">
+        {p.photo && <img className="rep-photo" src={p.photo} alt="" />}
         <div className="ps-small">Pro Football · {t('devCard')}</div>
         <h1>{p.name}</h1>
         <table className="ks-meta"><tbody>
           <tr><th>{t('group')}</th><td>{p.group}</td><th>{t('pos')}</th><td>{t(('pos_' + p.pos) as 'pos_GK')} · №{p.num}</td></tr>
-          <tr><th>{t('age')}</th><td>{age ?? '—'}</td><th>{t('date')}</th><td>{dt(iso(new Date()))}</td></tr>
+          <tr><th>{t('age')}</th><td>{age ?? '—'}{p.birth ? ` (${dt(p.birth)})` : ''}</td><th>{t('foot')}</th><td>{p.foot ? t(p.foot === 'R' ? 'footR' : p.foot === 'L' ? 'footL' : 'footB') : '—'}</td></tr>
+          <tr><th>{t('ageStage')}</th><td>{L(bandOf(age).name)}</td><th>{t('date')}</th><td>{dt(iso(new Date()))}</td></tr>
         </tbody></table>
       </header>
+      {(p.goals ?? []).length > 0 && (
+        <section>
+          <h2>{t('goals')}</h2>
+          <ul className="rep-goals">{p.goals!.map((g) => <li key={g.id}>{g.done ? '✓' : '○'} {g.text}</li>)}</ul>
+        </section>
+      )}
+      {(p.awards ?? []).length > 0 && (
+        <section>
+          <h2>{t('awards')}</h2>
+          <ul className="rep-goals">{p.awards!.map((a) => <li key={a.id}>🏅 {a.text} <span className="ps-small">({dt(a.date)})</span></li>)}</ul>
+        </section>
+      )}
       <section>
         <h2>{t('attendance')}</h2>
         {all.total === 0 ? <p className="ps-small">—</p> : (
@@ -352,5 +374,95 @@ function ReportSheet({ player: p, sheetRef }: { player: Player; sheetRef: RefObj
       {note && <section><h2>{t('coachNote')}</h2><p>{note.note}</p></section>}
       <p className="ps-foot">{t('repFoot')}</p>
     </div>
+  )
+}
+
+/* ---------- profile details, goals, awards ---------- */
+function Profile({ p, list }: { p: Player; list: Eval[] }) {
+  const { t, months } = useT()
+  const dt = (s: string) => { const d = parse(s); return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}` }
+  const h = testSeries(list, 'h'), w = testSeries(list, 'w')
+  // growth speed (cm per year) from the first and last height at least 2 months apart
+  let growth: number | null = null
+  if (h.length > 1) {
+    const days = (parse(h[h.length - 1].date).getTime() - parse(h[0].date).getTime()) / 864e5
+    if (days >= 60) growth = ((h[h.length - 1].v - h[0].v) / days) * 365
+  }
+  const years = p.joined ? Math.max(0, Math.floor((Date.now() - parse(p.joined).getTime()) / (365.25 * 864e5))) : null
+  const tel = (v: string) => { const n = v.replace(/[^+\d]/g, ''); return n.length >= 7 ? <a href={`tel:${n}`}>{v}</a> : v }
+  const rows: [string, React.ReactNode][] = []
+  if (p.birth) rows.push([t('birthDate'), dt(p.birth)])
+  else if (p.born) rows.push([t('bornYear'), p.born])
+  if (h.length) rows.push([t('heightNow'), `${fmt(h[h.length - 1].v, 0.5)} ${t('cm')}${growth != null ? ` · ${t('growth')}: ${growth > 0 ? '+' : ''}${growth.toFixed(1)} ${t('cmYear')}` : ''}`])
+  if (w.length) rows.push([t('weightNow'), `${fmt(w[w.length - 1].v, 0.1)} ${t('kg')}`])
+  if (p.joined) rows.push([t('joined'), `${dt(p.joined)}${years ? ` · ${years} ${t('yearsInTeam')}` : ''}`])
+  if (p.school) rows.push([t('school'), p.school])
+  if (p.phone) rows.push([t('playerPhone'), tel(p.phone)])
+  if (p.parentName || p.parentPhone) rows.push([t('parentsL'), <>{p.parentName}{p.parentName && p.parentPhone ? ', ' : ''}{p.parentPhone && tel(p.parentPhone)}</>])
+  else if (p.parent) rows.push([t('parentsL'), p.parent])
+  if (p.emergency) rows.push([t('emergency'), p.emergency])
+  if (p.note) rows.push([t('aboutPlayer'), p.note])
+  return (
+    <section className="pc-sec">
+      <h3>{t('profileInfo')}</h3>
+      {rows.length === 0 ? <p className="muted">{t('profileEmpty')}</p> : (
+        <dl className="pc-dl">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      )}
+      {growth != null && growth >= 7 && <p className="muted small-note">{t('growthNote')}</p>}
+    </section>
+  )
+}
+
+function Goals({ p }: { p: Player }) {
+  const { t } = useT()
+  const [text, setText] = useState('')
+  const goals = p.goals ?? []
+  const put = (g: NonNullable<Player['goals']>) => update((d) => ({ ...d, players: d.players.map((x) => (x.id === p.id ? { ...x, goals: g } : x)) }))
+  const add = (e: React.FormEvent) => { e.preventDefault(); if (!text.trim()) return; put([...goals, { id: uid(), text: text.trim(), date: iso(new Date()) }]); setText('') }
+  const done = goals.filter((g) => g.done).length
+  return (
+    <section className="pc-sec">
+      <h3>{t('goals')}{goals.length > 0 && <small className="muted"> · {done} / {goals.length}</small>}</h3>
+      {goals.length > 0 && <div className="bar goal-bar"><i style={{ width: `${(done / goals.length) * 100}%`, background: 'var(--ok)' }} /></div>}
+      <ul className="pc-goals">
+        {goals.map((g) => (
+          <li key={g.id} className={g.done ? 'done' : ''}>
+            <label><input type="checkbox" checked={!!g.done} onChange={() => put(goals.map((x) => (x.id === g.id ? { ...x, done: !x.done } : x)))} /> <span>{g.text}</span></label>
+            <button className="icon-x" aria-label={t('del')} onClick={() => put(goals.filter((x) => x.id !== g.id))}>×</button>
+          </li>
+        ))}
+      </ul>
+      <form className="pc-add" onSubmit={add}>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('goalPh')} aria-label={t('goals')} />
+        <button className="btn small" disabled={!text.trim()}>+</button>
+      </form>
+    </section>
+  )
+}
+
+function Awards({ p }: { p: Player }) {
+  const { t, months } = useT()
+  const [text, setText] = useState('')
+  const [date, setDate] = useState(iso(new Date()))
+  const awards = [...(p.awards ?? [])].sort((a, b) => b.date.localeCompare(a.date))
+  const put = (a: NonNullable<Player['awards']>) => update((d) => ({ ...d, players: d.players.map((x) => (x.id === p.id ? { ...x, awards: a } : x)) }))
+  const add = (e: React.FormEvent) => { e.preventDefault(); if (!text.trim()) return; put([...awards, { id: uid(), text: text.trim(), date }]); setText('') }
+  const dt = (s: string) => { const d = parse(s); return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}` }
+  return (
+    <section className="pc-sec">
+      <h3>{t('awards')}</h3>
+      {awards.length > 0 && (
+        <ul className="pc-goals">
+          {awards.map((a) => (
+            <li key={a.id}><span>🏅 {a.text} <small className="muted">· {dt(a.date)}</small></span><button className="icon-x" aria-label={t('del')} onClick={() => put(awards.filter((x) => x.id !== a.id))}>×</button></li>
+          ))}
+        </ul>
+      )}
+      <form className="pc-add" onSubmit={add}>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('awardPh')} aria-label={t('awards')} />
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label={t('date')} />
+        <button className="btn small" disabled={!text.trim()}>+</button>
+      </form>
+    </section>
   )
 }
