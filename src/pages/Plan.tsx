@@ -124,6 +124,8 @@ export function Plan() {
                 {came > 0 && <span className="chip">{came}/{groupSize} {t('present')}</span>}
               </div>
               {s.notes && <p className="sub">{s.notes}</p>}
+              {s.tasks && <p className="sub pre"><b>{t('kTasks')}:</b> {s.tasks}</p>}
+              {(s.place || s.equip) && <p className="sub">{[s.place, s.equip].filter(Boolean).join(' · ')}</p>}
             </div>
             <div className="row">
               {total > 0 && <button className="btn small cone-btn" onClick={() => setRunning(true)}>▶ {t('start')}</button>}

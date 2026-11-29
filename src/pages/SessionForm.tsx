@@ -15,6 +15,9 @@ export function SessionForm({ session, defaultDate, template, goal: goal0, onClo
   const [group, setGroup] = useState(session?.group ?? groupForAges(template?.ages) ?? data.groups[0] ?? 'U12')
   const [newGroup, setNewGroup] = useState('')
   const [notes, setNotes] = useState(session?.notes ?? '')
+  const [tasks, setTasks] = useState(session?.tasks ?? '')
+  const [place, setPlace] = useState(session?.place ?? '')
+  const [equip, setEquip] = useState(session?.equip ?? '')
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -24,7 +27,10 @@ export function SessionForm({ session, defaultDate, template, goal: goal0, onClo
       const groups = d.groups.includes(g) ? d.groups : [...d.groups, g]
       const phases = template ? { warm: [...template.phases.warm], main: [...template.phases.main], cool: [...template.phases.cool] } : { warm: [], main: [], cool: [] }
       const base: Session = session ?? { id, date, time, group: g, goal, phases, att: {} }
-      const next = { ...base, date, time, group: g, goal: goal.trim(), notes: notes.trim() }
+      const next: Session = { ...base, date, time, group: g, goal: goal.trim(), notes: notes.trim() }
+      // konspekt fields: kept only when filled, so old sessions stay as they were
+      const opt = { tasks, place, equip }
+      for (const k of ['tasks', 'place', 'equip'] as const) { const v = opt[k].trim(); if (v) next[k] = v; else delete next[k] }
       return { ...d, groups, sessions: session ? d.sessions.map((s) => (s.id === id ? next : s)) : [...d.sessions, next] }
     })
     setPrefs({ selected: id, tab: 'plan' })
@@ -44,6 +50,10 @@ export function SessionForm({ session, defaultDate, template, goal: goal0, onClo
         </label>
         <label>{t('newGroup')}<input id="fs-newgroup" value={newGroup} onChange={(e) => setNewGroup(e.target.value)} placeholder="U14" /></label>
         <label className="full">{t('notes')}<textarea id="fs-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
+        <h3 className="full pf-h">{t('kSec')}</h3>
+        <label className="full">{t('kTasks')}<textarea id="fs-tasks" rows={3} value={tasks} onChange={(e) => setTasks(e.target.value)} placeholder={t('kTasksPh')} /></label>
+        <label>{t('kPlace')}<input id="fs-place" value={place} onChange={(e) => setPlace(e.target.value)} placeholder={t('kPlacePh')} /></label>
+        <label>{t('kEquip')}<input id="fs-equip" value={equip} onChange={(e) => setEquip(e.target.value)} placeholder={t('kEquipPh')} /></label>
         <div className="row full">
           <button type="button" className="btn ghost" onClick={onClose}>{t('cancel')}</button>
           <button className="btn">{t('save')}</button>

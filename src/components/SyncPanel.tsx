@@ -7,6 +7,10 @@ import { inTelegram, tgSignIn, useTgAuth } from '../telegram'
 import { TgIcon } from './TgWelcome'
 import { useEffect, useState } from 'react'
 import { useOffline } from '../offline'
+import { useProfile } from '../profile'
+import { setPrefs } from '../store'
+import { Ic } from './Icon'
+import { CoachAvatar } from './ProfileForm'
 
 const STATUS_KEY: Record<SyncState, Key> = {
   disabled: 'syncOff', signedOut: 'syncOff', syncing: 'syncing', synced: 'syncOn', offline: 'syncOffline', error: 'syncErr',
@@ -19,6 +23,7 @@ const ERR_KEY: Record<AuthError, Key> = {
 export function SyncBadge({ onClick }: { onClick: () => void }) {
   const { t } = useT()
   const { status, email } = useSync()
+  const me = useProfile()
   const label = t(STATUS_KEY[status])
   // not signed in: a clear sign-up / sign-in button instead of a vague status pill
   if (status === 'signedOut' || (status !== 'disabled' && !email)) {
@@ -32,9 +37,9 @@ export function SyncBadge({ onClick }: { onClick: () => void }) {
   }
   if (email) {
     return (
-      <button className={'acct-me s-' + status} onClick={onClick} aria-label={email + ' · ' + t('sync') + ': ' + label} title={email + ' · ' + label}>
-        <span className="acct-av">{email[0].toUpperCase()}<span className="sdot" /></span>
-        <span className="acct-txt"><b>{email}</b><small>{label}</small></span>
+      <button className={'acct-me s-' + status} onClick={onClick} aria-label={t('me') + ' · ' + (me.name || email) + ' · ' + label} title={(me.name || email) + ' · ' + label}>
+        <span className="acct-av">{me.photo || me.name ? <CoachAvatar p={me} size={30} /> : email[0].toUpperCase()}<span className="sdot" /></span>
+        <span className="acct-txt"><b>{me.name || email}</b><small>{label}</small></span>
       </button>
     )
   }
@@ -87,6 +92,7 @@ export function SyncPanel({ onClose }: { onClose: () => void }) {
       {status === 'disabled' ? <p>{t('syncNotSet')}</p> : email ? (
         <div className="sync-in">
           <p>{t('signedAs')} <b>{email}</b></p>
+          <div className="row"><button className="btn small" onClick={() => { setPrefs({ tab: 'me' }); onClose() }}><Ic n="user" />{t('meTitle')}</button></div>
           <PremiumLine />
           <p className={'sync-line s-' + status}><span className="sdot" />{t(STATUS_KEY[status])}{time && <span className="muted"> · {t('lastSync')}: {time}</span>}</p>
           {pending > 0 && <p className="note">{pending} {t('pendingN')}</p>}

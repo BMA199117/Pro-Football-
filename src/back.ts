@@ -11,12 +11,14 @@ let seq = 0
 let listening = false
 /** history.back() calls we made ourselves (a layer closed from a button) */
 let selfBack = 0
+/** set while the popstate of one of our own history.back() calls is being handled */
+let ownPop = false
 
 function listen() {
   if (listening || typeof window === 'undefined') return
   listening = true
   window.addEventListener('popstate', () => {
-    if (selfBack > 0) { selfBack--; return }
+    if (selfBack > 0) { selfBack--; ownPop = true; setTimeout(() => { ownPop = false }, 0); return }
     const top = stack.pop()
     top?.close()
   })
@@ -46,9 +48,17 @@ export function useBackClose(onClose: () => void) {
 export function useTabHistory<T extends string>(tab: T, setTab: (t: T) => void) {
   const set = useRef(setTab)
   set.current = setTab
+  const cur = useRef(tab)
+  cur.current = tab
   useEffect(() => {
     listen()
-    const on = (e: PopStateEvent) => { const t = e.state?.pfTab as T | undefined; if (t && !stack.length) set.current(t) }
+    const on = (e: PopStateEvent) => {
+      // a window closed by its own button while it opened another tab (e.g. "new session" → Plan):
+      // keep the new tab and give it its history entry instead of going back to the old one
+      if (ownPop) { if (e.state?.pfTab !== cur.current) history.pushState({ pfTab: cur.current }, ''); return }
+      const t = e.state?.pfTab as T | undefined
+      if (t && !stack.length) set.current(t)
+    }
     window.addEventListener('popstate', on)
     if (!history.state?.pfTab) history.replaceState({ ...(history.state ?? {}), pfTab: tab }, '')
     return () => window.removeEventListener('popstate', on)
