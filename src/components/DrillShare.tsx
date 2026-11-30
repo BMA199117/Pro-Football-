@@ -3,10 +3,8 @@ import { Ic } from './Icon'
 import { pdfName, sheetToPdf } from '../pdf'
 import { createPortal } from 'react-dom'
 import { DrillPitch } from './AnimatedPitch'
-import { BookFrame, LineKey } from './BookPitch'
+import { LineKey } from './BookPitch'
 import { sceneOf } from '../scene-of'
-import { narrate } from '../book/narrate'
-import { bookSteps } from '../book/scene'
 import { useT } from '../hooks'
 import { SOURCES } from '../sources'
 import { getContent } from '../content'
@@ -68,8 +66,6 @@ function PrintSheet({ drill, sheetRef }: { drill: Drill; sheetRef: RefObject<HTM
   const { t, L, lang } = useT()
   const scene = sceneOf(drill.id)
   const ben = getContent().benefit(drill.id)
-  const story = scene ? narrate(scene, lang) : []
-  const n = scene ? bookSteps(scene) - 1 : 0
   return (
     <div className="print-sheet pdf-render" ref={sheetRef}>
       <header className="ps-head">
@@ -79,19 +75,6 @@ function PrintSheet({ drill, sheetRef }: { drill: Drill; sheetRef: RefObject<HTM
       <div className="ps-main"><DrillPitch id={drill.id} type={drill.dia} /></div>
       {scene && <LineKey scene={scene} label={(k) => t(({ run: 'kRun', drib: 'kDrib', pass: 'kPass', shot: 'kShot', lob: 'kLob' } as const)[k])} />}
       {L(drill.desc) && <p className="ps-desc">{L(drill.desc)}</p>}
-      {scene && n > 0 && (
-        <section>
-          <h2>{t('stepsTitle')}</h2>
-          <div className="ps-steps">
-            {Array.from({ length: n }, (_, k) => (
-              <figure key={k}>
-                <BookFrame scene={scene} t={k} step={k} />
-                <figcaption><b>{k + 1}.</b> {story[k]?.join(' ')}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      )}
       {ben && (
         <section>
           <h2><Ic n="bulb" /> {t('why')}</h2>
