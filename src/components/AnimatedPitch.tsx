@@ -175,27 +175,7 @@ export function DrillViews({ id, type, maxHeight }: { id?: string; type: Diagram
         {view !== 'anim' && <figure className="view-dia"><DrillPitch id={id} type={type} maxHeight={maxHeight} />{view === 'both' && <figcaption>{t('vDia')}</figcaption>}</figure>}
       </div>
       {id && getContent().body(id) && <BodySteps prog={getContent().body(id)!} />}
-      {sceneOf(id) && <StepList scene={sceneOf(id)!} />}
     </div>
-  )
-}
-
-/** The drill step by step in words (generated from the same data as the drawing). */
-function StepList({ scene }: { scene: BookScene }) {
-  const { t, lang } = useT()
-  const story = narrate(scene, lang)
-  if (!story.some((l) => l.length)) return null
-  const b = bookSteps(scene) - 1
-  const li = (l: string[], k: number) => l.length ? <li key={k} value={k + 1}>{l.join(' ')}</li> : null
-  return (
-    <details className="steps" open>
-      <summary>{t('stepsTitle')}</summary>
-      <ol>{story.slice(0, b).map((l, k) => li(l, k))}</ol>
-      {story.length > b && <>
-        <p className="steps-cont">{t('cont')}: <span>{t('contNote')}</span></p>
-        <ol>{story.slice(b).map((l, k) => li(l, k + b))}</ol>
-      </>}
-    </details>
   )
 }
 
