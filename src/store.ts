@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { AppData, Lang } from './types'
 import { emptyData } from './sample'
+import { kvGet, kvSet } from './kv'
 
 const DATA_KEY = 'pf-data-v1'
 const PREFS_KEY = 'pf-prefs-v1'
@@ -12,8 +13,8 @@ function write(key: string, v: unknown) {
   try { localStorage.setItem(key, JSON.stringify(v)) } catch { /* storage unavailable */ }
 }
 
-/* ---------- synced data ---------- */
-let data: AppData = read<AppData>(DATA_KEY) ?? emptyData()
+/* ---------- synced data (kept in IndexedDB, see kv.ts) ---------- */
+let data: AppData = kvGet<AppData>(DATA_KEY) ?? emptyData()
 const listeners = new Set<() => void>()
 let onLocalChange: ((prev: AppData, next: AppData) => void) | null = null
 
@@ -26,7 +27,7 @@ export const getData = () => data
 export function update(fn: (d: AppData) => AppData) {
   const prev = data
   data = { ...fn(data), updatedAt: Date.now() }
-  write(DATA_KEY, data)
+  kvSet(DATA_KEY, data)
   notify()
   onLocalChange?.(prev, data)
 }
@@ -34,7 +35,7 @@ export function update(fn: (d: AppData) => AppData) {
 /** Replace with data that came from the server (no push back). */
 export function replaceFromRemote(d: AppData) {
   data = d
-  write(DATA_KEY, data)
+  kvSet(DATA_KEY, data)
   notify()
 }
 

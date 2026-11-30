@@ -1213,3 +1213,4 @@ th { font-size: 12.5px }
   :root[data-theme="dark"] .nav button[aria-current="true"] svg { background: var(--pitch); color: #06140D }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nav button[aria-current="true"] svg { background: var(--pitch); color: #06140D } }
 }
+.store-bar { background: var(--danger); text-align: left; line-height: 1.4 }

@@ -9,6 +9,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import { supabase } from '../sync'
+import { kvGet, kvSet } from '../kv'
 import { PAYWALL_BUILD } from '../content-source'
 import type { Details } from './split'
 import FREE_DEFAULTS from '../generated/free-defaults.json'
@@ -47,8 +48,8 @@ interface Saved { uid: string | null; premium: boolean; until: string | null; pl
 interface SavedDetails { uid: string | null; premium: boolean; rows: Record<string, Details>; cursor: string | null }
 
 const toSets = (f: Record<FreeKind, string[]>) => Object.fromEntries(FREE_KINDS.map((k) => [k, new Set(f[k] ?? [])])) as Access['free']
-const load = <T,>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) || 'null') as T | null } catch { return null } }
-const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* storage full or unavailable */ } }
+const load = <T,>(k: typeof KEY | typeof DKEY): T | null => kvGet<T>(k)
+const save = (k: typeof KEY | typeof DKEY, v: unknown) => kvSet(k, v)
 
 const saved = load<Saved>(KEY)
 let access: Access = {

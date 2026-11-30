@@ -1,6 +1,6 @@
 /*
  * Offline mode: the service worker (vite-plugin-pwa) keeps the whole app on the device; the coach's
- * data, the admin's content and the drill details are kept in localStorage and synced when the
+ * data, the admin's content and the drill details are kept in IndexedDB (kv.ts) and synced when the
  * internet is back. This module only tells the UI whether we are online and whether the app is
  * already stored for offline use.
  */

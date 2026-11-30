@@ -7,6 +7,7 @@ import { inTelegram, tgSignIn, useTgAuth } from '../telegram'
 import { TgIcon } from './TgWelcome'
 import { useEffect, useState } from 'react'
 import { useOffline } from '../offline'
+import { useStorageProblem } from '../kv'
 import { useProfile } from '../profile'
 import { setPrefs } from '../store'
 import { Ic } from './Icon'
@@ -189,6 +190,14 @@ function OfflineLine() {
 }
 
 /** Thin bar on top of every page while there is no internet. */
+/** Shown when the device refuses to save (storage full), so edits are never lost silently. */
+export function StorageBar() {
+  const { t } = useT()
+  const problem = useStorageProblem()
+  if (!problem) return null
+  return <div className="off-bar store-bar" role="alert">{t('storeFull')}</div>
+}
+
 export function OfflineBar() {
   const { t } = useT()
   const { online } = useOffline()
