@@ -54,7 +54,7 @@ export default defineConfig(({ command, mode }) => {
         short_name: 'Pro Football',
         description: "Futbol murabbiylari uchun mashg'ulot ilovasi",
         lang: 'uz',
-        theme_color: '#1F6B4A',
+        theme_color: '#0F4A33',
         background_color: '#F3F6F2',
         display: 'standalone',
         start_url: base,
