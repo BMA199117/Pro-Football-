@@ -9,6 +9,7 @@
 import { createClient, type SupabaseClient, type RealtimeChannel } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
 import { isTgEmail } from './telegram'
+import { kvGet, kvSet } from './kv'
 import { clearLocal, getData, replaceFromRemote, setLocalChangeHandler } from './store'
 import {
   adoptUntracked, applyRows, emptyMeta, markPushed, pendingCount, recordChanges, rowsToPush,
@@ -38,14 +39,14 @@ export const useSync = () => useSyncExternalStore((l) => { listeners.add(l); ret
 /* ---------- per-device sync bookkeeping ---------- */
 function loadMeta(): Meta {
   try {
-    const m = JSON.parse(localStorage.getItem(META_KEY) || 'null') as Meta | null
+    const m = kvGet<Meta>(META_KEY)
     if (m && m.v === 1) return { ...emptyMeta(), ...m }
   } catch { /* ignore */ }
   return emptyMeta()
 }
 let meta: Meta = loadMeta()
 function saveMeta() {
-  try { localStorage.setItem(META_KEY, JSON.stringify(meta)) } catch { /* storage unavailable */ }
+  kvSet(META_KEY, meta)
   if (state.pending !== pendingCount(meta)) set({ pending: pendingCount(meta) })
 }
 

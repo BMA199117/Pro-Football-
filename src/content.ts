@@ -8,6 +8,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import { supabase } from './sync'
+import { kvGet, kvSet } from './kv'
 import type { Drill, KnowledgeCard, Template } from './types'
 import { CATALOG, localDetails } from './content-source'
 import type { BookScene } from './book/scene'
@@ -76,13 +77,13 @@ const rk = (kind: string, id: string) => kind + ':' + id
 
 function loadCache(): Cache {
   try {
-    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null') as Cache | null
+    const c = kvGet<Cache>(CACHE_KEY)
     if (c && c.v === 1 && c.rows) return c
   } catch { /* ignore */ }
   return { v: 1, cursor: null, rows: {} }
 }
 let cache = loadCache()
-const saveCache = () => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)) } catch { /* storage full or unavailable */ } }
+const saveCache = () => kvSet(CACHE_KEY, cache)
 
 /* ---------- merged view ---------- */
 export interface Entry<K extends Kind> { item: ItemOf[K]; builtin: boolean; changed: boolean; hidden: boolean; row?: ContentRow }

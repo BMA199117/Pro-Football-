@@ -11,7 +11,7 @@ import { Calendar } from './pages/Calendar'
 import { Knowledge } from './pages/Knowledge'
 import { Profile } from './pages/Profile'
 import { useSync } from './sync'
-import { SyncBadge, SyncPanel, OfflineBar } from './components/SyncPanel'
+import { SyncBadge, SyncPanel, OfflineBar, StorageBar } from './components/SyncPanel'
 import { useIsAdmin } from './admin/api'
 
 const AdminApp = lazy(() => import('./admin/Admin'))
@@ -77,7 +77,7 @@ function CoachApp() {
           </div>
         </div>
       </aside>
-      <main><OfflineBar /><div className="wrap"><Page /></div></main>
+      <main><StorageBar /><OfflineBar /><div className="wrap"><Page /></div></main>
       {sync && <SyncPanel onClose={() => setSync(false)} />}
       <SharedDrill />
     </div>
