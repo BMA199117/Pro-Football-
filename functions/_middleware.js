@@ -2,7 +2,8 @@
 // - Visitors whose request comes from Uzbekistan (request.cf.country === 'UZ') see the site.
 // - Search engine crawlers are let through so the site can still be found on Google/Yandex/Bing.
 // - The owner can open it from anywhere with ?ruxsat=<code> once (a cookie remembers it for a year).
-//   The code comes from the GEO_BYPASS environment variable in Cloudflare (fallback below).
+//   The code comes from the GEO_BYPASS environment variable in Cloudflare only: the repository is
+//   public, so a code written here would be readable by anyone. Without the variable there is no bypass.
 // - ALLOWED_COUNTRIES (comma separated, e.g. "UZ,KZ") changes the list without a code change;
 //   ALLOWED_COUNTRIES="*" turns the restriction off.
 // Only "/", "/index.html" and "/api/*" run through here (see public/_routes.json); hash routes (#admin) are all "/".
@@ -17,9 +18,9 @@ export async function onRequest(context) {
   const allowed = String(env.ALLOWED_COUNTRIES || 'UZ').toUpperCase().split(',').map((s) => s.trim()).filter(Boolean)
   if (allowed.includes('*')) return next()
 
-  const pass = env.GEO_BYPASS || '_f6CFJWGV8d_'
+  const pass = String(env.GEO_BYPASS || '')
   const url = new URL(request.url)
-  if (url.searchParams.get('ruxsat') === pass) {
+  if (pass && url.searchParams.get('ruxsat') === pass) {
     url.searchParams.delete('ruxsat')
     return new Response(null, {
       status: 302,
@@ -33,7 +34,7 @@ export async function onRequest(context) {
   const country = String((request.cf && request.cf.country) || '').toUpperCase()
   const cookie = request.headers.get('Cookie') || ''
   const ua = request.headers.get('User-Agent') || ''
-  if (allowed.includes(country) || cookie.includes(`${COOKIE}=${pass}`) || BOTS.test(ua)) return next()
+  if (allowed.includes(country) || (pass && cookie.includes(`${COOKIE}=${pass}`)) || BOTS.test(ua)) return next()
 
   return new Response(BLOCKED, {
     status: 403,
