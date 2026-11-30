@@ -57,7 +57,7 @@ export async function initTelegram(): Promise<void> {
   document.documentElement.classList.add('in-tg')
   try {
     w.ready(); w.expand()
-    if (w.isVersionAtLeast('6.1')) { w.setHeaderColor?.('#1F6B4A') }
+    if (w.isVersionAtLeast('6.1')) { w.setHeaderColor?.('#0F4A33') }
     if (w.isVersionAtLeast('7.7')) w.disableVerticalSwipes?.()
   } catch { /* old Telegram */ }
 }
