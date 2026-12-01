@@ -792,6 +792,16 @@ th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: v
   .tb-qkit .tb-kitbtn { width: 100% }
   .tb-qkit > span { display: flex }
   .tb-bar .tb-dup { display: none }
+  .tb-rail-lines { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 6px 2px; width: 100% }
+  .tb-rail-lines .tbb-grid { justify-items: center }
+  .tb-rail-lines .tbb-g3 { grid-template-columns: repeat(3, 1fr) }
+  .tb-rail-lines .tbb-g2 { grid-template-columns: repeat(4, 1fr) }
+  .tb-rail-lines .tbb-g2 { gap: 1px }
+  .tb-rail-lines .tbb-g2 button { padding: 0; min-width: 0 }
+  .tb-rail-lines .tbb-g2 button svg { width: 24px }
+  .tb-rail-lines .tbb-grid button svg { width: 32px }
+  .tb-rail-lines .tbb-w { grid-template-columns: repeat(4, 1fr) }
+  .tb-rail-lines .tbb-color { width: 100%; height: 30px }
 }
 .tb-play .apitch-step { display: none }
 @media (max-height: 520px) {
