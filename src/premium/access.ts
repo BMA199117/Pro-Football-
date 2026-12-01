@@ -13,6 +13,7 @@ import { kvGet, kvSet } from '../kv'
 import { PAYWALL_BUILD } from '../content-source'
 import type { Details } from './split'
 import FREE_DEFAULTS from '../generated/free-defaults.json'
+import { OPEN_DRILLS, isOpenPlan } from '../library-ftc'
 
 export type FreeKind = 'drill' | 'plan' | 'season'
 export const FREE_KINDS: FreeKind[] = ['drill', 'plan', 'season']
@@ -80,6 +81,8 @@ export const hasPremium = (a: Access = access) => !a.on || active(a)
 /** Is this item closed for the coach? The coach's own drills never are. */
 export function isLocked(kind: FreeKind, id: string, a: Access = access): boolean {
   if (!a.on || active(a)) return false
+  // FIFA Training Centre sessions are open to everyone
+  if ((kind === 'drill' && OPEN_DRILLS.has(id)) || (kind === 'plan' && isOpenPlan(id))) return false
   return !a.free[kind].has(id)
 }
 
