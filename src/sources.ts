@@ -34,5 +34,11 @@ export const SOURCES: Record<string, { title: string; author: string }> = {
   barcaAcad: { title: 'Barça Academy Coaching U7–U12', author: 'SoccerTutor / FC Barcelona' },
   deZerbi: { title: 'Roberto De Zerbi: The Master of Timing', author: 'Phase of Play' },
   artDef: { title: 'The Art of Defending (himoya san\'ati)', author: 'Phase of Play' },
+  ftc94: { title: '#94 Give and go (8–12 yosh)', author: 'FIFA Training Centre' },
   vert4231: { title: 'Vertical Play in 4-2-3-1 (Hansi Flick)', author: 'Phase of Play' },
+}
+
+/** Sources with a public page: the drill card links there (FIFA Training Centre: FIFA's own page with its video/PDF). */
+export const SOURCE_LINKS: Record<string, string> = {
+  ftc94: 'https://www.fifatrainingcentre.com/en/practice/grassroots/8-to-12/give-and-go.php',
 }

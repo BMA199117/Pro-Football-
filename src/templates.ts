@@ -209,6 +209,12 @@ const ROWS: Row[] = [
     ['ad-15'], ['ad-17', 'ad-13', 'ad-23'], ['ad-26'], ['f82-40']],
 ]
 
+// FIFA Training Centre sessions: free for every coach (see library-ftc.ts)
+ROWS.push(
+  ['ftc94', '9–10', 'U10', 'ftc94', ["FIFA: «Pas ber va harakatlan» (#94)", 'FIFA: «Отдай и двигайся» (#94)'],
+    ["Pasdan keyin bo'sh joyga ochilish, qanot darvozachalari bilan 5×5", 'Открывание после паса, 5×5 с фланговыми воротцами'], ['ftc94-1'], ['ftc94-2'], ['ftc94-3']],
+)
+
 export const TEMPLATE_AGES = ['5–6', '7–8', '9–10', '11–12', '13–14', '15–17', 'Pro']
 
 export const TEMPLATES: Template[] = ROWS.map(([id, ages, group, source, title, focus, warm, main, game, cool = []]) => ({
