@@ -49,7 +49,7 @@ const L_TYPES: [string, Key][] = [['s', 'lSolid'], ['d', 'lDashed'], ['w', 'lWav
 const L_ENDS: [string, Key][] = [['a', 'lArrow'], ['x', 'lCross'], ['b', 'lBar'], ['n', 'lNone']]
 const L_COLS: [string, Key, string][] = [['w', 'cWhite', '#fff'], ['k', 'cBlack', '#0E1C15'], ['r', 'cRed', '#FF4A3D'], ['b', 'cBlue', '#3D7FE6'], ['y', 'cYellow', '#F6D83A']]
 
-export const blankScene = (): BookScene => ({ steps: 1, field: [['pitch', 'full'], ['goal', 4, 55, 'r', 12], ['goal', 196, 55, 'l', 12]], players: [], balls: [] })
+export const blankScene = (): BookScene => ({ steps: 1, ps: 0.75, field: [['pitch', 'full'], ['goal', 4, 55, 'r', 12], ['goal', 196, 55, 'l', 12]], players: [], balls: [] })
 
 const padTo = <T,>(a: T[], n: number): T[] => (a.length >= n ? a : [...a, ...Array(n - a.length).fill(a[a.length - 1])])
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -134,6 +134,9 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
   const drag = useRef<{ hit: Hit; moved: boolean; last: Pt } | null>(null)
   const [line, setLine] = useState({ type: 'd', end: 'a', col: 'w', w: 2 })
   const [draft, setDraft] = useState<[Pt, Pt] | null>(null)
+  /** pass tools: the ball being dragged towards its target, and the arrow drawn meanwhile */
+  const passDrag = useRef<number | null>(null)
+  const [passLine, setPassLine] = useState<[Pt, Pt] | null>(null)
   const [text, setText] = useState('')
   /** the field item last tapped or moved, whose size the size buttons change */
   const [selItem, setSelItem] = useState<number | null>(null)
@@ -179,6 +182,16 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
     return null
   }
 
+  /** Pass, shoot or lob ball i to a player or a point. On the start screen the pass goes into step 1 (added if needed). */
+  const passTo = (i: number, player: string | null, at: Pt) => {
+    const pt = clampPt(at)
+    const v: BallStep = tool === 'shot' ? [pt[0], pt[1], 1] : tool === 'lob' ? [pt[0], pt[1], 2] : player ?? pt
+    const step = s === 0 ? 1 : s
+    const base = sc.steps <= step ? { ...sc, steps: step + 1 } : sc
+    commit(setBall(base, i, step, v))
+    setS(step)
+    setSel(i)
+  }
   const down = (e: React.PointerEvent) => {
     if (preview) return
     const at = toPt(e)
@@ -205,16 +218,22 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
       return
     }
     if (tool === 'pass' || tool === 'shot' || tool === 'lob') {
+      // no ball yet: tapping a player gives them one, so the next tap can pass it
+      if (!balls.length) {
+        if (h?.kind === 'p') { commit({ ...sc, balls: [[...Array(s).fill(0), h.id]] }); setSel(0) }
+        return
+      }
       const own = ballOf(h)
       const cur = sel ?? (balls.length === 1 ? 0 : null)
-      // the first tap picks the ball (or the player who has it); tapping another ball switches to it
-      if (cur === null || (own !== null && own !== cur)) { if (own !== null) setSel(own); return }
-      if (own === cur) return
-      const p = h?.kind === 'p' ? h.id : null
-      const pt = clampPt(at)
-      const v: BallStep = tool === 'shot' ? [pt[0], pt[1], 1] : tool === 'lob' ? [pt[0], pt[1], 2] : p ?? pt
-      commit(setBall(sc, cur, s, v))
-      setSel(cur)
+      // a tap on a ball (or on the player who has it) picks it; dragging from it draws the pass
+      if (own !== null && (cur === null || own === cur || h?.kind === 'b')) {
+        setSel(own)
+        const b = ballAt(sc, ballsP[own], s)
+        if (b) { ;(e.target as Element).setPointerCapture?.(e.pointerId); passDrag.current = own; setPassLine([b, b]) }
+        return
+      }
+      if (cur === null) return
+      passTo(cur, h?.kind === 'p' ? h.id : null, at)
       return
     }
     // add tools
@@ -244,6 +263,7 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
     if (kit) addItem(kit.make(pt[0], pt[1]))
   }
   const move = (e: React.PointerEvent) => {
+    if (passLine) { setPassLine([passLine[0], clampPt(toPt(e))]); return }
     if (draft) { const p = clampPt(toPt(e)); setDraft([draft[0], p]); return }
     const d = drag.current
     if (!d) return
@@ -257,6 +277,13 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
       : { ...cur, field: cur.field.map((it, i) => (i === h.i ? shiftItem(it, dx, dy) : it)) })
   }
   const up = (e: React.PointerEvent) => {
+    if (passLine) {
+      const i = passDrag.current, end = toPt(e)
+      passDrag.current = null
+      setPassLine(null)
+      if (i !== null && dist(passLine[0], end) > 6) { const p = hitAt(end, 'p'); passTo(i, p?.kind === 'p' ? p.id : null, end) }
+      return
+    }
     if (draft) {
       const [a, b] = draft
       setDraft(null)
@@ -459,6 +486,7 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
               <MarkPaths scene={sc} ms={marks(sc, s - 1, s)} id={fid} />
             </>}
             {selBall && (tool === 'pass' || tool === 'shot' || tool === 'lob') && <circle cx={selBall[0]} cy={selBall[1]} r={4.6} fill="none" stroke="#FFE45C" strokeWidth={1} />}
+            {passLine && dist(passLine[0], passLine[1]) > 1 && item(['mark', ...passLine[0], ...passLine[1], (tool === 'shot' ? 's' : tool === 'lob' ? 'e' : 'd') + 'aw2'], 998, fid + 'net')}
             {draft && dist(draft[0], draft[1]) > 1 && item(['mark', ...draft[0], ...draft[1], line.type + line.end + line.col + line.w], 999, fid + 'net')}
             {sc.players.map((p) => playerDot(p.t, posAt(sc, p, s), p.l, 'p' + p.id, sc.ps))}
             {ballsP.map((tr, i) => { const b = ballAt(sc, tr, s); return b ? ballDot(b, 'b' + i, sc.bs) : null })}
@@ -515,7 +543,7 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
               <div className="tb-tools">{PLAYER_TOOLS.map(([team, k]) => (
                 <button type="button" key={team} className="tb-tool" aria-pressed={tool === `add:${team}`} onClick={() => pick(`add:${team}`)}><span className="tb-ic">{dot(team)}</span><span>{t(k)}</span></button>
               ))}</div>
-              {sizeRow(t('bSize'), sc.ps ?? 1, 0.6, 1.6, (v) => commit({ ...sc, ps: v }))}
+              {sizeRow(t('bSize'), sc.ps ?? 1, 0.4, 1.6, (v) => commit({ ...sc, ps: v }))}
             </>}
             {pop === 'kit' && <>
               <div className="tb-pophead"><b>{t('bKit')}</b><button type="button" className="tb-x" onClick={() => setPop(null)} aria-label={t('cancel')}>✕</button></div>
