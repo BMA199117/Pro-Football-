@@ -21,7 +21,7 @@ type Tool = string
 type Pop = null | 'players' | 'kit' | 'text' | 'field' | 'color'
 type Hit = { kind: 'p'; id: string } | { kind: 'b'; i: number } | { kind: 'i'; i: number }
 
-const FIELDS: [PitchKind | 'free', Key][] = [['full', 'bFull'], ['right', 'bHalf'], ['left', 'bHalfL'], ['box', 'bBox'], ['mid', 'bMid'], ['grid', 'bGrid'], ['free', 'bFree']]
+const FIELDS: [PitchKind | 'free', Key][] = [['full', 'bFull'], ['half', 'bHalf'], ['halfL', 'bHalfL'], ['box', 'bBox'], ['mid', 'bMid'], ['grid', 'bGrid'], ['free', 'bFree']]
 const QUICK_KIT = ['coneo', 'discy', 'mini', 'goal', 'barrier', 'dummy', 'pole']
 const PLAYER_TOOLS: [Team, Key][] = [['r', 'bRed'], ['b', 'bBlue'], ['y', 'bYellow'], ['w', 'bWhite'], ['o', 'bOrange'], ['g', 'bGrey'], ['k', 'bKeeper'], ['c', 'bCoach']]
 type Kit = { key: string; label: Key; col?: Key; make: (x: number, y: number) => Item; box?: number }
@@ -262,7 +262,15 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
     setS(Math.max(0, s - 1))
   }
   const setField = (f: PitchKind | 'free') => {
-    const rest = fieldPairs(sc).filter(([it]) => it[0] !== 'pitch')
+    let rest = fieldPairs(sc).filter(([it]) => it[0] !== 'pitch')
+    if (f !== 'free') {
+      // the big goals on the goal lines follow the pitch: both on a full pitch, one on a half, none in the middle zone
+      const onLine = (it: Item) => it[0] === 'goal' && (it[1] === 4 || it[1] === 196) && it[2] === 55
+      const size = rest.find(([it]) => onLine(it))?.[1] ?? kitSize
+      rest = rest.filter(([it]) => !onLine(it))
+      const want: [number, 'r' | 'l'][] = f === 'full' ? [[4, 'r'], [196, 'l']] : f === 'half' || f === 'box' || f === 'right' ? [[196, 'l']] : f === 'halfL' || f === 'left' ? [[4, 'r']] : []
+      rest = [...want.map(([x, d]): [Item, number] => [['goal', x, 55, d, 12], size]), ...rest]
+    }
     commit(withField(sc, f === 'free' ? rest : [[['pitch', f], 1], ...rest]))
     setSelItem(null)
   }

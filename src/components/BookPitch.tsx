@@ -187,33 +187,64 @@ export function item(it: Item, i: number, net: string): ReactNode {
       const s = { stroke: '#fff', strokeOpacity: 0.92, strokeWidth: 0.75, fill: 'none' }
       const corners = (xs: number[]) => xs.map((cx) => [4, 106].map((cy) => <path key={cx + '-' + cy} d={`M${cx} ${cy + (cy < 50 ? 2 : -2)}A2 2 0 0 ${(cx < 100) === (cy < 50) ? 0 : 1} ${cx + (cx < 100 ? 2 : -2)} ${cy}`} />))
       const spot = (x: number, y: number, r = 0.75) => <circle cx={x} cy={y} r={r} fill="#fff" stroke="none" />
-      if (it[1] === 'full') return (
-        <g key={k} {...s}>
-          <rect x={4} y={4} width={192} height={102} /><line x1={100} y1={4} x2={100} y2={106} /><circle cx={100} cy={55} r={13} />
-          {spot(100, 55, 1)}
-          <rect x={4} y={30} width={24} height={50} /><rect x={172} y={30} width={24} height={50} />
-          <rect x={4} y={43} width={8} height={24} /><rect x={188} y={43} width={8} height={24} />
-          {spot(20, 55)}{spot(180, 55)}
-          <path d="M28 44.8A13 13 0 0 1 28 65.2" /><path d="M172 44.8A13 13 0 0 0 172 65.2" />
-          {corners([4, 196])}
-        </g>
-      )
-      if (it[1] === 'box') return (
-        <g key={k} {...s}>
-          <rect x={4} y={4} width={192} height={102} />
-          <rect x={118} y={8} width={78} height={94} /><rect x={170} y={34} width={26} height={42} />
-          {spot(144, 55, 1)}
-          <path d="M118 36A30 30 0 0 0 118 74" />
-          {corners([196])}
-        </g>
-      )
-      if (it[1] === 'mid') return (
-        <g key={k} {...s}>
-          <rect x={4} y={4} width={192} height={102} /><line x1={100} y1={4} x2={100} y2={106} /><circle cx={100} cy={55} r={24} />
-          {spot(100, 55, 1)}
-          <line x1={52} y1={4} x2={52} y2={106} strokeDasharray="3 2.4" strokeOpacity={0.55} /><line x1={148} y1={4} x2={148} y2={106} strokeDasharray="3 2.4" strokeOpacity={0.55} />
-        </g>
-      )
+      // Markings in FIFA sizes (105 x 68 m): the touchlines span y 4..106, so 1 m = 1.5 units across the pitch;
+      // along it 1 m = sx units. Circles use one radius between the two scales so they stay round.
+      /** one end of the pitch: goal line at x = g, the pitch running towards d (+1 to the right, -1 to the left) */
+      const end = (g: number, d: number, sx: number, sy: number, r: number, cy = 55) => {
+        const box = 16.5 * sx, ga = 5.5 * sx, ps = 11 * sx, bw = 20.16 * sy, gw = 9.16 * sy
+        const bx = g + d * box, dy = Math.sqrt(Math.max(0, r * r - (box - ps) ** 2))
+        return <>
+          <path d={`M${g} ${cy - bw}H${bx}V${cy + bw}H${g}`} />
+          <path d={`M${g} ${cy - gw}H${g + d * ga}V${cy + gw}H${g}`} />
+          {spot(g + d * ps, cy)}
+          {dy > 0 && <path d={`M${bx} ${cy - dy}A${r} ${r} 0 0 ${d > 0 ? 1 : 0} ${bx} ${cy + dy}`} />}
+        </>
+      }
+      if (it[1] === 'full') {
+        const sx = 192 / 105, r = 15
+        return (
+          <g key={k} {...s}>
+            <rect x={4} y={4} width={192} height={102} /><line x1={100} y1={4} x2={100} y2={106} /><circle cx={100} cy={55} r={r} />
+            {spot(100, 55, 1)}
+            {end(4, 1, sx, 1.5, r)}{end(196, -1, sx, 1.5, r)}
+            {corners([4, 196])}
+          </g>
+        )
+      }
+      if (it[1] === 'half' || it[1] === 'halfL') {
+        // the attacking half plus a little of the other one, so the centre circle shows whole
+        const R = it[1] === 'half', sx = 2.5, r = 16, g = R ? 196 : 4, d = R ? -1 : 1, hx = g + d * 52.5 * sx
+        return (
+          <g key={k} {...s}>
+            <path d={`M${R ? 4 : 196} 4H${g}V106H${R ? 4 : 196}`} />
+            <line x1={hx} y1={4} x2={hx} y2={106} /><circle cx={hx} cy={55} r={r} />{spot(hx, 55, 1)}
+            {end(g, d, sx, 1.5, r)}
+            {corners([g])}
+          </g>
+        )
+      }
+      if (it[1] === 'box') {
+        // close-up of the penalty area: one scale both ways, the touchlines are off the picture
+        const sc = 2.3, r = 9.15 * sc, hx = 196 - 52.5 * sc
+        return (
+          <g key={k} {...s}>
+            <line x1={196} y1={4} x2={196} y2={106} />
+            {end(196, -1, sc, sc, r)}
+            <line x1={hx} y1={4} x2={hx} y2={106} /><circle cx={hx} cy={55} r={r} />{spot(hx, 55, 1)}
+          </g>
+        )
+      }
+      if (it[1] === 'mid') {
+        // middle third (35 m) of the pitch, open at both ends
+        const sx = 2.4, r = 16
+        return (
+          <g key={k} {...s}>
+            <line x1={4} y1={4} x2={196} y2={4} /><line x1={4} y1={106} x2={196} y2={106} />
+            <line x1={100} y1={4} x2={100} y2={106} /><circle cx={100} cy={55} r={r} />{spot(100, 55, 1)}
+            {[100 - 17.5 * sx, 100 + 17.5 * sx].map((x) => <line key={x} x1={x} y1={4} x2={x} y2={106} strokeDasharray="3 2.4" strokeOpacity={0.55} />)}
+          </g>
+        )
+      }
       if (it[1] === 'grid') return (
         <g key={k} {...s}>
           <rect x={20} y={10} width={160} height={90} />

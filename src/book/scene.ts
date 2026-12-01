@@ -36,7 +36,8 @@ export interface Player {
 }
 
 /** pitch markings the board can show: whole pitch, either half, a penalty box close-up, the centre zone, a small-sided grid */
-export type PitchKind = 'full' | 'right' | 'left' | 'box' | 'mid' | 'grid'
+/** 'right'/'left' = half pitch as drawn in the books; 'half'/'halfL' = the board's half pitch in true FIFA proportions */
+export type PitchKind = 'full' | 'right' | 'left' | 'half' | 'halfL' | 'box' | 'mid' | 'grid'
 export type Item =
   | ['area', number, number, number, number, CornerCones?]
   | ['cone', number, number, ConeColor?]
