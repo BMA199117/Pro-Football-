@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Ic } from './Icon'
 import { ballAt, marks, posAt, type BallStep, type BookScene, type ConeColor, type Item, type PitchKind, type Pt, type Step, type Team } from '../book/scene'
-import { Frame, MarkPaths, SCALABLE, TEAM, ballDot, fieldItem, item, playerDot, soccerBall } from './BookPitch'
+import { Frame, MarkPaths, SCALABLE, TEAM, ballDot, fieldItem, item, playerDot, soccerBall, viewOf } from './BookPitch'
 import { BookPlayer } from './AnimatedPitch'
 import { useT } from '../hooks'
 import { useBackClose } from '../back'
@@ -21,8 +21,8 @@ type Tool = string
 type Pop = null | 'players' | 'kit' | 'text' | 'field' | 'color'
 type Hit = { kind: 'p'; id: string } | { kind: 'b'; i: number } | { kind: 'i'; i: number }
 
-const FIELDS: [PitchKind | 'free', Key][] = [['full', 'bFull'], ['right', 'bHalf'], ['left', 'bHalfL'], ['box', 'bBox'], ['mid', 'bMid'], ['grid', 'bGrid'], ['free', 'bFree']]
-const QUICK_KIT = ['coneo', 'discy', 'mini', 'goal', 'dummy', 'pole']
+const FIELDS: [PitchKind | 'free', Key][] = [['full', 'bFull'], ['half', 'bHalf'], ['halfL', 'bHalfL'], ['halfT', 'bHalfT'], ['box', 'bBox'], ['mid', 'bMid'], ['grid', 'bGrid'], ['free', 'bFree']]
+const QUICK_KIT = ['coneo', 'discy', 'mini', 'goal', 'barrier', 'dummy', 'pole']
 const PLAYER_TOOLS: [Team, Key][] = [['r', 'bRed'], ['b', 'bBlue'], ['y', 'bYellow'], ['w', 'bWhite'], ['o', 'bOrange'], ['g', 'bGrey'], ['k', 'bKeeper'], ['c', 'bCoach']]
 type Kit = { key: string; label: Key; col?: Key; make: (x: number, y: number) => Item; box?: number }
 const COLS: [ConeColor, Key][] = [['y', 'cYellow'], ['r', 'cRed'], ['b', 'cBlue']]
@@ -33,6 +33,7 @@ const KIT: Kit[] = [
   ...COLS.map(([c, col]): Kit => ({ key: 'disc' + c, label: 'bDisc', col, make: (x, y) => ['disc', x, y, c], box: 8 })),
   { key: 'dummy', label: 'bDummy', make: (x, y) => ['dummy', x, y], box: 16 },
   { key: 'pole', label: 'bPole', make: (x, y) => ['pole', x, y], box: 13 },
+  { key: 'barrier', label: 'bBarrier', make: (x, y) => ['barrier', x, y], box: 12 },
   { key: 'hurdle', label: 'bHurdle', make: (x, y) => ['hurdle', x, y], box: 11 },
   { key: 'arc', label: 'bArc', make: (x, y) => ['arc', x, y], box: 10 },
   { key: 'ladder', label: 'bLadder', make: (x, y) => ['ladder', x - 8, y, x + 8, y], box: 22 },
@@ -42,19 +43,19 @@ const KIT: Kit[] = [
   { key: 'goal', label: 'bGoal', make: (x, y) => ['goal', x, y, goalDir(x)], box: 26 },
   { key: 'flag', label: 'bFlag', make: (x, y) => ['flag', x, y], box: 13 },
 ]
-const MOVABLE = new Set(['cone', 'disc', 'dummy', 'bib', 'arc', 'ladder', 'mark', 'mini', 'goal', 'pole', 'hurdle', 'flag', 'ball', 'hoop', 'text'])
+const MOVABLE = new Set(['cone', 'disc', 'dummy', 'bib', 'arc', 'ladder', 'mark', 'mini', 'goal', 'pole', 'hurdle', 'barrier', 'flag', 'ball', 'hoop', 'text'])
 const TWO_POINT = new Set(['ladder', 'mark'])
 /** line styles of the line tool (see the 'mark' item) */
 const L_TYPES: [string, Key][] = [['s', 'lSolid'], ['d', 'lDashed'], ['w', 'lWavy'], ['c', 'lCurved'], ['e', 'lCurvedDashed']]
 const L_ENDS: [string, Key][] = [['a', 'lArrow'], ['x', 'lCross'], ['b', 'lBar'], ['n', 'lNone']]
 const L_COLS: [string, Key, string][] = [['w', 'cWhite', '#fff'], ['k', 'cBlack', '#0E1C15'], ['r', 'cRed', '#FF4A3D'], ['b', 'cBlue', '#3D7FE6'], ['y', 'cYellow', '#F6D83A']]
 
-export const blankScene = (): BookScene => ({ steps: 1, field: [['pitch', 'full'], ['goal', 4, 55, 'r', 12], ['goal', 196, 55, 'l', 12]], players: [], balls: [] })
+export const blankScene = (): BookScene => ({ steps: 1, ps: 0.75, bs: 0.75, field: [['pitch', 'full'], ['goal', 4, 55, 'r', 12], ['goal', 196, 55, 'l', 12]], fs: [1, 0.75, 0.75], players: [], balls: [] })
 
 const padTo = <T,>(a: T[], n: number): T[] => (a.length >= n ? a : [...a, ...Array(n - a.length).fill(a[a.length - 1])])
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1])
-const clampPt = (p: Pt): Pt => [Math.round(Math.max(3, Math.min(197, p[0])) * 2) / 2, Math.round(Math.max(3, Math.min(107, p[1])) * 2) / 2]
+const clampPt = (p: Pt, v: [number, number] = [0, 200]): Pt => [Math.round(Math.max(v[0] + 3, Math.min(v[0] + v[1] - 3, p[0])) * 2) / 2, Math.round(Math.max(3, Math.min(107, p[1])) * 2) / 2]
 
 /** Set entry s of a track; the entries after it that repeated the old value follow (the thing stood still). */
 function setAt<T>(arr: T[], s: number, v: T, fill: T): T[] {
@@ -78,7 +79,7 @@ function shiftItem(it: Item, dx: number, dy: number): Item {
   const c = [...it] as unknown as (string | number)[]
   c[1] = (c[1] as number) + dx; c[2] = (c[2] as number) + dy
   if (TWO_POINT.has(it[0])) { c[3] = (c[3] as number) + dx; c[4] = (c[4] as number) + dy }
-  if (it[0] === 'goal' || it[0] === 'mini') c[3] = goalDir(c[1] as number)
+  if ((it[0] === 'goal' || it[0] === 'mini') && c[3] !== 'u' && c[3] !== 'd') c[3] = goalDir(c[1] as number)
   return c as unknown as Item
 }
 /** Distance from a tap to an item (to the whole line for lines and ladders). */
@@ -100,7 +101,7 @@ function withField(sc: BookScene, pairs: [Item, number][]): BookScene {
   return { ...rest, field: pairs.map((p) => p[0]), ...(fs ? { fs } : {}) }
 }
 const fieldPairs = (sc: BookScene): [Item, number][] => sc.field.map((it, i) => [it, sc.fs?.[i] ?? 1])
-const clampSize = (v: number) => Math.max(0.5, Math.min(2, Math.round(v * 10) / 10))
+const clampSize = (v: number) => Math.max(0.4, Math.min(2, Math.round(v * 10) / 10))
 
 function removePlayer(sc: BookScene, id: string): BookScene {
   const p = sc.players.find((q) => q.id === id)!
@@ -126,7 +127,6 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
   const [hist, setHist] = useState<BookScene[]>([])
   const [s, setS] = useState(0)
   const [tool, setTool] = useState<Tool>('move')
-  const [sel, setSel] = useState<number | null>(null)
   const [name, setName] = useState(name0)
   const [preview, setPreview] = useState(false)
   const [all, setAll] = useState(false)
@@ -139,7 +139,7 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
   const [selItem, setSelItem] = useState<number | null>(null)
   const [pop, setPop] = useState<Pop>(null)
   /** size given to new equipment */
-  const [kitSize, setKitSize] = useState(1)
+  const [kitSize, setKitSize] = useState(() => (initial ? initial.bs ?? 1 : 0.75))
   const addItem = (it: Item) => { commit(withField(sc, [...fieldPairs(sc), [it, kitSize]])); setSelItem(sc.field.length) }
 
   useEffect(() => {
@@ -150,6 +150,7 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
   }, [onClose])
 
   const balls = sc.balls ?? []
+  const view = viewOf(sc)
   // tracks padded to every step (the scene keeps them short; ballAt needs an entry per step)
   const ballsP = balls.map((tr) => (tr.length ? padTo(tr, sc.steps) : tr))
   const commit = (next: BookScene) => { setHist((h) => [...h.slice(-40), sc]); setSc(next) }
@@ -172,13 +173,6 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
     if (!only) sc.field.forEach((it, i) => { if (MOVABLE.has(it[0])) consider({ kind: 'i', i }, itemDist(it, at), it[0] === 'mark' ? 3.5 : 6 * (sc.fs?.[i] ?? 1)) })
     return best
   }
-  /** ball the pass tools act on: the selected one, the only one, or the one at a tapped player's feet */
-  const ballOf = (h: Hit | null): number | null => {
-    if (h?.kind === 'b') return h.i
-    if (h?.kind === 'p') { const i = balls.findIndex((tr) => padTo(tr, s + 1)[s] === h.id); if (i >= 0) return i }
-    return null
-  }
-
   const down = (e: React.PointerEvent) => {
     if (preview) return
     const at = toPt(e)
@@ -193,38 +187,24 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
     }
     if (tool === 'line') {
       ;(e.target as Element).setPointerCapture?.(e.pointerId)
-      const p = clampPt(at)
+      const p = clampPt(at, view)
       setDraft([p, p])
       return
     }
     if (tool === 'del') {
       if (!h) return
       if (h.kind === 'p') commit(removePlayer(sc, h.id))
-      else if (h.kind === 'b') { commit({ ...sc, balls: balls.filter((_, i) => i !== h.i) }); setSel(null) }
+      else if (h.kind === 'b') { commit({ ...sc, balls: balls.filter((_, i) => i !== h.i) }) }
       else { commit(withField(sc, fieldPairs(sc).filter((_, i) => i !== h.i))); setSelItem(null) }
-      return
-    }
-    if (tool === 'pass' || tool === 'shot' || tool === 'lob') {
-      const own = ballOf(h)
-      const cur = sel ?? (balls.length === 1 ? 0 : null)
-      // the first tap picks the ball (or the player who has it); tapping another ball switches to it
-      if (cur === null || (own !== null && own !== cur)) { if (own !== null) setSel(own); return }
-      if (own === cur) return
-      const p = h?.kind === 'p' ? h.id : null
-      const pt = clampPt(at)
-      const v: BallStep = tool === 'shot' ? [pt[0], pt[1], 1] : tool === 'lob' ? [pt[0], pt[1], 2] : p ?? pt
-      commit(setBall(sc, cur, s, v))
-      setSel(cur)
       return
     }
     // add tools
     const kind = tool.slice(4)
-    const pt = clampPt(at)
+    const pt = clampPt(at, view)
     if (kind === 'ball') {
       const p = hitAt(at, 'p')
       const tr: BallStep[] = [...Array(s).fill(0), p?.kind === 'p' ? p.id : pt]
       commit({ ...sc, balls: [...balls, tr] })
-      setSel(balls.length)
       return
     }
     if (kind === 'text') {
@@ -244,10 +224,10 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
     if (kit) addItem(kit.make(pt[0], pt[1]))
   }
   const move = (e: React.PointerEvent) => {
-    if (draft) { const p = clampPt(toPt(e)); setDraft([draft[0], p]); return }
+    if (draft) { const p = clampPt(toPt(e), view); setDraft([draft[0], p]); return }
     const d = drag.current
     if (!d) return
-    const raw = toPt(e), at = clampPt(raw)
+    const raw = toPt(e), at = clampPt(raw, view)
     const dx = raw[0] - d.last[0], dy = raw[1] - d.last[1]
     d.last = raw
     d.moved = true
@@ -266,13 +246,12 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
     const d = drag.current
     drag.current = null
     if (!d) return
-    if (!d.moved) { setHist((x) => x.slice(0, -1)); if (d.hit.kind === 'b') setSel(d.hit.i); return }
+    if (!d.moved) { setHist((x) => x.slice(0, -1)); return }
     if (d.hit.kind === 'b') {
       // dropped on a player: the player receives the ball
       const i = d.hit.i
       const p = hitAt(toPt(e), 'p')
       if (p?.kind === 'p') setSc((cur) => setBall(cur, i, s, p.id))
-      setSel(i)
     }
   }
 
@@ -284,7 +263,15 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
     setS(Math.max(0, s - 1))
   }
   const setField = (f: PitchKind | 'free') => {
-    const rest = fieldPairs(sc).filter(([it]) => it[0] !== 'pitch')
+    let rest = fieldPairs(sc).filter(([it]) => it[0] !== 'pitch')
+    if (f !== 'free') {
+      // the big goals on the goal lines follow the pitch: both on a full pitch, one on a half, none in the middle zone
+      const onLine = (it: Item) => it[0] === 'goal' && (((it[1] === 4 || it[1] === 196) && it[2] === 55) || (it[1] === 100 && it[2] === 4))
+      const size = rest.find(([it]) => onLine(it))?.[1] ?? kitSize
+      rest = rest.filter(([it]) => !onLine(it))
+      const want: [number, 'r' | 'l'][] = f === 'full' ? [[4, 'r'], [196, 'l']] : f === 'half' || f === 'box' || f === 'right' ? [[196, 'l']] : f === 'halfL' || f === 'left' ? [[4, 'r']] : []
+      rest = [...want.map(([x, d]): [Item, number] => [['goal', x, 55, d, 12], size]), ...(f === 'halfT' ? [[['goal', 100, 4, 'd', 12], size] as [Item, number]] : []), ...rest]
+    }
     commit(withField(sc, f === 'free' ? rest : [[['pitch', f], 1], ...rest]))
     setSelItem(null)
   }
@@ -309,11 +296,9 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
 
   const hintKey: Key = tool === 'move' ? (s === 0 ? 'bHintStart' : 'bHintMove')
     : tool === 'del' ? 'bHintDel'
-    : tool === 'pass' || tool === 'shot' || tool === 'lob' ? (s === 0 ? 'bHintPass0' : 'bHintPass')
     : tool === 'line' ? 'bHintLine'
     : tool === 'add:text' ? 'bHintText'
     : 'bHintAdd'
-  const selBall = sel !== null && ballsP[sel] ? ballAt(sc, ballsP[sel], s) : null
   const kitBtn = (v: Tool, label: string, icon: React.ReactNode) => (
     <button type="button" key={v} className="tb-kitbtn" aria-pressed={tool === v} onClick={() => { setTool(v); setPreview(false) }} title={label} aria-label={label}>{icon}</button>
   )
@@ -322,7 +307,6 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
   const kitIc = (k: Kit) => { const r = (k.box ?? 16) / 2; const it = k.make(0, 0); const shown = (it[0] === 'goal' || it[0] === 'mini') ? ([it[0], 0, -r * 0.25, 'u', it[0] === 'goal' ? 22 : 11] as Item) : it; return <svg viewBox={`${-r} ${-r} ${r * 2} ${r * 2}`} width="26" height="26"><g>{item(shown, 0, fid + 'net')}</g></svg> }
   const ballIc = <svg viewBox="-5 -5 10 10" width="24" height="24">{soccerBall(0, 0, 4, "b", false)}</svg>
   const lineIc = (st: string) => <svg viewBox="0 0 30 12" width="34" height="14"><rect width="30" height="12" rx="2.5" fill="#2E8B57" />{item(['mark', 3, 8, 26, 5, st], 0, fid + 'net')}</svg>
-  const arrowIc = (dash?: string, curve?: boolean) => <svg viewBox="0 0 20 12" width="20" height="12"><path d={curve ? 'M2 10Q10 -2 17 8' : 'M2 6H16'} fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray={dash} /><path d={curve ? 'M14 9l4 0l-1-4z' : 'M15 3l4 3l-4 3z'} fill="currentColor" /></svg>
 
   const pick = (v: Tool) => { setTool(v); setPreview(false); setPop(null) }
   const popBtn = (k: Pop, label: string, icon: React.ReactNode, active: boolean) => (
@@ -339,14 +323,14 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
   const railRef = useRef<null | { team: Team; l?: string; side: 'L' | 'R'; sx: number; sy: number; moved: boolean }>(null)
   const [ghost, setGhost] = useState<null | { team: Team; l?: string; x: number; y: number }>(null)
   const putPlayer = (team: Team, l: string | undefined, pt: Pt) =>
-    commit({ ...sc, players: [...sc.players, { id: nextId(sc, team), t: team, p: [clampPt(pt)], ...(l ? { l } : {}) }] })
+    commit({ ...sc, players: [...sc.players, { id: nextId(sc, team), t: team, p: [clampPt(pt, view)], ...(l ? { l } : {}) }] })
   const railSpot = (team: Team, l: string | undefined, side: 'L' | 'R'): Pt => {
     if (team === 'k') return [side === 'L' ? 10 : 190, 55]
     const n = Number(l ?? 1) - 1
     // a 4-4-2-like spread on the team's own half, so tapped players don't land on each other
     const rows: Pt[] = [[24, 22], [24, 44], [24, 66], [24, 88], [52, 18], [52, 41], [52, 69], [52, 92], [78, 40], [78, 70], [66, 55]]
     const [x, y] = rows[n % rows.length]
-    return [side === 'L' ? x : 200 - x, y]
+    return [view[0] + ((side === 'L' ? x : 200 - x) * view[1]) / 200, y]
   }
   const railDown = (e: React.PointerEvent, team: Team, l: string | undefined, side: 'L' | 'R') => {
     e.preventDefault()
@@ -368,7 +352,7 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
     const svg = svgRef.current, m = svg?.getScreenCTM()
     if (!svg || !m) return
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
-    if (p.x < 0 || p.x > 200 || p.y < 0 || p.y > 110) return
+    if (p.x < view[0] || p.x > view[0] + view[1] || p.y < 0 || p.y > 110) return
     putPlayer(r.team, r.l, [p.x, p.y])
   }
   const token = (team: Team, l: string | undefined, size = 26) => (
@@ -391,9 +375,7 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
         <div className="tb-rail-x">
           {side === 'L' ? <>
             {actBtn('move', t('bMove'), <Ic n="move" />)}
-            {actBtn('pass', t('bPass'), arrowIc('3 2'))}
-            {actBtn('shot', t('bShot'), arrowIc('0.5 2'))}
-            {actBtn('lob', t('bLob'), arrowIc(undefined, true))}
+            {linesGroup('tb-rail-lines')}
             {actBtn('del', t('del'), <Ic n="erase" />)}
           </> : <div className="tb-kit tb-qkit">
             {kitBtn('add:ball', t('bBall'), ballIc)}
@@ -405,6 +387,15 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
   }
   const lineSet = (patch: Partial<typeof line>) => { setLine({ ...line, ...patch }); pick('line') }
   const isLine = !preview && tool === 'line'
+  /** line and arrow tools: in the bottom bar on small screens, in the left rail on wide ones */
+  const linesGroup = (cls: string) => (
+          <div className={'tbb-group tbb-lines ' + cls + (isLine ? ' on' : '')} role="group" aria-label={t('bLines')}>
+            <div className="tbb-grid tbb-g3">{L_TYPES.map(([v, k]) => <button type="button" key={v} aria-pressed={isLine && line.type === v} title={t(k)} aria-label={t(k)} onClick={() => lineSet({ type: v })}>{lineIc(v + 'n' + line.col + line.w)}</button>)}</div>
+            <div className="tbb-grid tbb-g2">{L_ENDS.map(([v, k]) => <button type="button" key={v} aria-pressed={isLine && line.end === v} title={t(k)} aria-label={t(k)} onClick={() => lineSet({ end: v })}>{lineIc('s' + v + line.col + line.w)}</button>)}</div>
+            <div className="tbb-grid tbb-w">{[1, 2, 3, 4].map((w) => <button type="button" key={w} aria-pressed={isLine && line.w === w} aria-label={t('lWidth') + ' ' + w} onClick={() => lineSet({ w })}><i style={{ width: 2 + w * 2.5, height: 2 + w * 2.5 }} /></button>)}</div>
+            <button type="button" className="tbb-color" aria-label={t('bColor')} aria-expanded={pop === 'color'} onClick={() => setPop(pop === 'color' ? null : 'color')}><i style={{ background: L_COLS.find((c) => c[0] === line.col)?.[2] }} /></button>
+          </div>
+  )
   const playersIc = <svg viewBox="0 0 30 22" width="34" height="26"><circle cx="10" cy="11" r="7" fill={TEAM.r.fill} stroke="#fff" strokeWidth="1.6" /><circle cx="21" cy="11" r="7" fill={TEAM.b.fill} stroke="#fff" strokeWidth="1.6" /></svg>
   const kitBig = <svg viewBox="-9 -7 18 14" width="34" height="26">{item(['cone', 3.5, 0.5, 'o'], 0, fid + 'net')}{soccerBall(-3.5, 2, 3.2, 'kb', false)}</svg>
   const fieldIc = <svg viewBox="0 0 30 20" width="34" height="24"><rect x="1" y="1" width="28" height="18" rx="2" fill="#5F9B3C" stroke="#fff" strokeWidth="1.2" /><path d="M15 1V19" stroke="#fff" strokeWidth="1.2" /><circle cx="15" cy="10" r="3.4" fill="none" stroke="#fff" strokeWidth="1.2" /></svg>
@@ -428,7 +419,7 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
       const sizes = sizesOf(sc).map((z, i) => (SCALABLE.has(sc.field[i][0]) ? v : z))
       commit({ ...withField(sc, sc.field.map((it, i) => [it, sizes[i]])), bs: v === 1 ? undefined : v })
     }
-    return <>{sizeRow(t(one !== null ? 'bSizeOne' : 'bSizeAll'), cur, 0.5, 2, set)}<p className="tb-note">{t(one !== null ? 'bSizeHintOne' : 'bSizeHintAll')}</p></>
+    return <>{sizeRow(t(one !== null ? 'bSizeOne' : 'bSizeAll'), cur, 0.4, 2, set)}<p className="tb-note">{t(one !== null ? 'bSizeHintOne' : 'bSizeHintAll')}</p></>
   }
 
   return (
@@ -450,7 +441,7 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
           <div className="tb-field">
           {rail('L')}
           <div className="tb-fitbox">
-          <Frame id={fid} svg={{ ref: svgRef, onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up, className: 'pitch tb-svg', style: { touchAction: 'none' }, 'aria-hidden': false, 'aria-label': t('board') }}>
+          <Frame id={fid} view={view} svg={{ ref: svgRef, onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up, className: 'pitch tb-svg', style: { touchAction: 'none' }, 'aria-hidden': false, 'aria-label': t('board') }}>
             {sc.field.map((it, i) => fieldItem(it, i, fid + 'net', sc.fs?.[i]))}
             {selItem !== null && sc.field[selItem] && (() => { const it = sc.field[selItem]; const [x, y] = it[0] === 'ladder' ? [((it[1] as number) + (it[3] as number)) / 2, ((it[2] as number) + (it[4] as number)) / 2] : [it[1] as number, it[2] as number]; return <circle cx={x} cy={y} r={(it[0] === 'goal' ? 13 : it[0] === 'ladder' ? 10 : 6.5) * (sc.fs?.[selItem] ?? 1)} fill="none" stroke="#FFE45C" strokeWidth={0.6} strokeDasharray="1.6 1.2" pointerEvents="none" /> })()}
             {all && sc.steps > 1 && <MarkPaths scene={sc} ms={marks(sc, 0, sc.steps - 1)} id={fid} opacity={0.35} />}
@@ -458,7 +449,6 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
               {sc.players.map((p) => { const a = posAt(sc, p, s - 1), b = posAt(sc, p, s); return dist(a, b) > 1.5 ? <circle key={'g' + p.id} cx={a[0]} cy={a[1]} r={4.4 * (sc.ps ?? 1)} fill={TEAM[p.t].fill} opacity={0.3} /> : null })}
               <MarkPaths scene={sc} ms={marks(sc, s - 1, s)} id={fid} />
             </>}
-            {selBall && (tool === 'pass' || tool === 'shot' || tool === 'lob') && <circle cx={selBall[0]} cy={selBall[1]} r={4.6} fill="none" stroke="#FFE45C" strokeWidth={1} />}
             {draft && dist(draft[0], draft[1]) > 1 && item(['mark', ...draft[0], ...draft[1], line.type + line.end + line.col + line.w], 999, fid + 'net')}
             {sc.players.map((p) => playerDot(p.t, posAt(sc, p, s), p.l, 'p' + p.id, sc.ps))}
             {ballsP.map((tr, i) => { const b = ballAt(sc, tr, s); return b ? ballDot(b, 'b' + i, sc.bs) : null })}
@@ -515,7 +505,7 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
               <div className="tb-tools">{PLAYER_TOOLS.map(([team, k]) => (
                 <button type="button" key={team} className="tb-tool" aria-pressed={tool === `add:${team}`} onClick={() => pick(`add:${team}`)}><span className="tb-ic">{dot(team)}</span><span>{t(k)}</span></button>
               ))}</div>
-              {sizeRow(t('bSize'), sc.ps ?? 1, 0.6, 1.6, (v) => commit({ ...sc, ps: v }))}
+              {sizeRow(t('bSize'), sc.ps ?? 1, 0.4, 1.6, (v) => commit({ ...sc, ps: v }))}
             </>}
             {pop === 'kit' && <>
               <div className="tb-pophead"><b>{t('bKit')}</b><button type="button" className="tb-x" onClick={() => setPop(null)} aria-label={t('cancel')}>✕</button></div>
@@ -535,7 +525,7 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
               <div className="tb-fields">
                 {FIELDS.map(([f, k]) => (
                   <button type="button" key={f} className="tb-fieldbtn" aria-pressed={fieldNow === f} onClick={() => { setField(f); setPop(null) }}>
-                    <svg viewBox="0 0 200 110" aria-hidden="true"><rect width="200" height="110" rx="6" fill="#5F9B3C" />{f !== 'free' && item(['pitch', f], 0, fid + 'net')}</svg>
+                    <svg viewBox={f === 'free' ? '0 0 200 110' : `${viewOf({ field: [['pitch', f]] })[0]} 0 ${viewOf({ field: [['pitch', f]] })[1]} 110`} aria-hidden="true"><rect width="200" height="110" rx="6" fill="#5F9B3C" />{f !== 'free' && item(['pitch', f], 0, fid + 'net')}</svg>
                     <span>{t(k)}</span>
                   </button>
                 ))}
@@ -555,16 +545,8 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
           </div>
           <div className="tbb-group tb-dup">
             {actBtn('move', t('bMove'), <Ic n="move" />)}
-            {actBtn('pass', t('bPass'), arrowIc('3 2'))}
-            {actBtn('shot', t('bShot'), arrowIc('0.5 2'))}
-            {actBtn('lob', t('bLob'), arrowIc(undefined, true))}
           </div>
-          <div className={'tbb-group tbb-lines' + (isLine ? ' on' : '')} role="group" aria-label={t('bLines')}>
-            <div className="tbb-grid tbb-g3">{L_TYPES.map(([v, k]) => <button type="button" key={v} aria-pressed={isLine && line.type === v} title={t(k)} aria-label={t(k)} onClick={() => lineSet({ type: v })}>{lineIc(v + 'n' + line.col + line.w)}</button>)}</div>
-            <div className="tbb-grid tbb-g2">{L_ENDS.map(([v, k]) => <button type="button" key={v} aria-pressed={isLine && line.end === v} title={t(k)} aria-label={t(k)} onClick={() => lineSet({ end: v })}>{lineIc('s' + v + line.col + line.w)}</button>)}</div>
-            <div className="tbb-grid tbb-w">{[1, 2, 3, 4].map((w) => <button type="button" key={w} aria-pressed={isLine && line.w === w} aria-label={t('lWidth') + ' ' + w} onClick={() => lineSet({ w })}><i style={{ width: 2 + w * 2.5, height: 2 + w * 2.5 }} /></button>)}</div>
-            <button type="button" className="tbb-color" aria-label={t('bColor')} aria-expanded={pop === 'color'} onClick={() => setPop(pop === 'color' ? null : 'color')}><i style={{ background: L_COLS.find((c) => c[0] === line.col)?.[2] }} /></button>
-          </div>
+          {linesGroup('tb-dup')}
           <div className="tbb-group tb-dup">
             {actBtn('del', t('del'), <Ic n="erase" />)}
           </div>
