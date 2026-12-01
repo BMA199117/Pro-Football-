@@ -212,14 +212,30 @@ export function item(it: Item, i: number, net: string): ReactNode {
         )
       }
       if (it[1] === 'half' || it[1] === 'halfL') {
-        // the attacking half plus a little of the other one, so the centre circle shows whole
-        const R = it[1] === 'half', sx = 2.5, r = 16, g = R ? 196 : 4, d = R ? -1 : 1, hx = g + d * 52.5 * sx
+        // one half of the full pitch above; the board zooms onto it (see viewOf)
+        const R = it[1] === 'half', sx = 192 / 105, r = 15, g = R ? 196 : 4, d = R ? -1 : 1
         return (
           <g key={k} {...s}>
-            <path d={`M${R ? 4 : 196} 4H${g}V106H${R ? 4 : 196}`} />
-            <line x1={hx} y1={4} x2={hx} y2={106} /><circle cx={hx} cy={55} r={r} />{spot(hx, 55, 1)}
+            <path d={`M100 4H${g}V106H100Z`} />
+            <path d={`M100 ${55 - r}A${r} ${r} 0 0 ${R ? 1 : 0} 100 ${55 + r}`} />{spot(100, 55, 1)}
             {end(g, d, sx, 1.5, r)}
             {corners([g])}
+          </g>
+        )
+      }
+      if (it[1] === 'halfT') {
+        // half pitch lying across, goal at the top: one scale both ways (52.5 m from y 4 to 106)
+        const m = 102 / 52.5, x0 = 100 - 34 * m, x1 = 100 + 34 * m, r = 9.15 * m
+        const box = 16.5 * m, bw = 20.16 * m, ga = 5.5 * m, gw = 9.16 * m, ps = 11 * m, dx = Math.sqrt(r * r - (box - ps) ** 2)
+        return (
+          <g key={k} {...s}>
+            <rect x={x0} y={4} width={x1 - x0} height={102} />
+            <path d={`M${100 - r} 106A${r} ${r} 0 0 1 ${100 + r} 106`} />{spot(100, 106, 1)}
+            <path d={`M${100 - bw} 4V${4 + box}H${100 + bw}V4`} />
+            <path d={`M${100 - gw} 4V${4 + ga}H${100 + gw}V4`} />
+            {spot(100, 4 + ps)}
+            <path d={`M${100 - dx} ${4 + box}A${r} ${r} 0 0 0 ${100 + dx} ${4 + box}`} />
+            <path d={`M${x0} 6A2 2 0 0 0 ${x0 + 2} 4`} /><path d={`M${x1 - 2} 4A2 2 0 0 0 ${x1} 6`} />
           </g>
         )
       }
@@ -314,10 +330,19 @@ export function playerDot(t: Team, at: Pt, l: string | undefined, k: string, siz
 }
 export const ballDot = (at: Pt, k: string, size = 1) => soccerBall(at[0], at[1], 2.6 * size, k)
 
+/** Visible part of the 200 x 110 drawing, as [x, width]: a half pitch shows only its half. */
+export type View = [number, number]
+const FULL_VIEW: View = [0, 200]
+export function viewOf(sc: { field: Item[] }): View {
+  const k = sc.field.find((it) => it[0] === 'pitch')?.[1]
+  return k === 'half' ? [96, 104] : k === 'halfL' ? [0, 104] : k === 'halfT' ? [30, 140] : FULL_VIEW
+}
+
 /** Pitch frame with grass and the defs shared by both views. */
-export function Frame({ id, children, maxHeight, svg }: { id: string; children: ReactNode; maxHeight?: number; svg?: React.SVGProps<SVGSVGElement> & { ref?: React.Ref<SVGSVGElement> } }) {
+export function Frame({ id, children, maxHeight, svg, view = FULL_VIEW }: { id: string; children: ReactNode; maxHeight?: number; svg?: React.SVGProps<SVGSVGElement> & { ref?: React.Ref<SVGSVGElement> }; view?: View }) {
+  const style = { maxHeight, '--ar': view[1] / 110, ...svg?.style } as React.CSSProperties
   return (
-    <svg className="pitch" viewBox="0 0 200 110" style={{ maxHeight }} role="img" aria-hidden="true" {...svg}>
+    <svg className="pitch" viewBox={`${view[0]} 0 ${view[1]} 110`} role="img" aria-hidden="true" {...svg} style={style}>
       <defs>
         <marker id={id + 'w'} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#fff" /></marker>
         <marker id={id + 'r'} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10Z" fill={LINE.run} /></marker>
@@ -364,7 +389,7 @@ export function BookStatic({ scene, maxHeight }: { scene: BookScene; maxHeight?:
   // balls at the start; a ball that only comes later shows where it enters
   const start = trs.map((t) => ballAt(scene, t, 0) ?? (() => { const k = t.findIndex((b) => b !== 0); return k >= 0 ? ballAt(scene, t, k) : null })()).filter(Boolean) as Pt[]
   return (
-    <Frame id={id} maxHeight={maxHeight}>
+    <Frame id={id} maxHeight={maxHeight} view={viewOf(scene)}>
       {scene.field.map((it, i) => fieldItem(it, i, id + 'net', scene.fs?.[i]))}
       <MarkPaths scene={scene} ms={marks(scene, 0, bookSteps(scene) - 1)} id={id} />
       {spreadAt(scene, 0).map(({ p, at }) => playerDot(p.t, at, p.l, 'p' + p.id, scene.ps))}
@@ -386,7 +411,7 @@ export function BookFrame({ scene, t, maxHeight, step, stepOpacity = 1 }: { scen
     for (const p of scene.players) { const a = posAt(scene, p, step), b = posAt(scene, p, step + 1); if (!p.quiet && Math.hypot(b[0] - a[0], b[1] - a[1]) > 1.5) movers.add(p.id) }
   }
   return (
-    <Frame id={id} maxHeight={maxHeight}>
+    <Frame id={id} maxHeight={maxHeight} view={viewOf(scene)}>
       {scene.field.map((it, i) => fieldItem(it, i, id + 'net', scene.fs?.[i]))}
       {step !== undefined && step > 0 && <MarkPaths scene={scene} ms={marks(scene, step - 1, Math.min(step, scene.steps - 1))} id={id} opacity={0.2} />}
       {step !== undefined && step < scene.steps - 1 && stepOpacity > 0 && <MarkPaths scene={scene} ms={marks(scene, step, step + 1)} id={id} opacity={stepOpacity} />}
