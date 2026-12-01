@@ -109,7 +109,7 @@ function markLine(it: Extract<Item, ['mark', ...unknown[]]>, k: string): ReactNo
 }
 
 /** Equipment the coach can make bigger or smaller on the board. */
-export const SCALABLE = new Set(['cone', 'disc', 'dummy', 'pole', 'hurdle', 'arc', 'ladder', 'hoop', 'bib', 'mini', 'goal', 'flag', 'ball', 'text', 'traffic'])
+export const SCALABLE = new Set(['cone', 'disc', 'dummy', 'pole', 'hurdle', 'barrier', 'arc', 'ladder', 'hoop', 'bib', 'mini', 'goal', 'flag', 'ball', 'text', 'traffic'])
 const anchorOf = (it: Item): Pt => (it[0] === 'ladder' ? [((it[1] as number) + (it[3] as number)) / 2, ((it[2] as number) + (it[4] as number)) / 2] : [it[1] as number, it[2] as number])
 /** A field item drawn at its size (scaled around its own position). */
 export function fieldItem(it: Item, i: number, net: string, size = 1): ReactNode {
@@ -141,6 +141,14 @@ export function item(it: Item, i: number, net: string): ReactNode {
     case 'text': return <text key={k} x={it[1]} y={it[2]} fill="#fff" fontSize={6} fontWeight={700} textAnchor="middle" style={{ paintOrder: 'stroke' }} stroke="rgba(0,0,0,.35)" strokeWidth={1.2}>{it[3]}</text>
     case 'circle': return <circle key={k} cx={it[1]} cy={it[2]} r={it[3]} fill="none" stroke="#fff" strokeOpacity={0.8} strokeWidth={0.8} />
     case 'pole': return <g key={k}><ellipse cx={it[1] + 0.3} cy={it[2] + 2.3} rx={2.1} ry={0.7} fill="rgba(0,0,0,.25)" /><ellipse cx={it[1]} cy={it[2] + 2} rx={1.8} ry={0.75} fill="#C62F27" /><line x1={it[1]} y1={it[2] + 2} x2={it[1]} y2={it[2] - 6.5} stroke="#E3463B" strokeWidth={1.1} strokeLinecap="round" /><line x1={it[1] - 0.25} y1={it[2] + 1.5} x2={it[1] - 0.25} y2={it[2] - 6} stroke="rgba(255,255,255,.55)" strokeWidth={0.3} /></g>
+    case 'barrier': { const [, x, y] = it; return (
+      <g key={k} strokeLinecap="round">
+        <ellipse cx={x + 0.4} cy={y + 2} rx={5.4} ry={0.9} fill="rgba(0,0,0,.25)" />
+        <path d={`M${x - 4.2} ${y + 1.8}H${x - 2.6}M${x + 2.6} ${y + 1.8}H${x + 4.2}`} stroke="#2E3833" strokeWidth={0.8} />
+        <path d={`M${x - 3.4} ${y + 1.8}V${y - 2.4}M${x + 3.4} ${y + 1.8}V${y - 2.4}`} stroke="#5B6660" strokeWidth={0.75} />
+        <rect x={x - 4.6} y={y - 3.3} width={9.2} height={1.8} rx={0.5} fill="#F6D83A" stroke="#A88A0E" strokeWidth={0.3} />
+        <path d={`M${x - 1.6} ${y - 3.3}v1.8M${x + 1.6} ${y - 3.3}v1.8`} stroke="#E0453A" strokeWidth={0.9} strokeLinecap="butt" />
+      </g>) }
     case 'hurdle': return it[3]
       ? <path key={k} d={`M${it[1]} ${it[2] - 4}V${it[2] + 4}`} stroke="#F6D83A" strokeWidth={1.8} strokeLinecap="round" />
       : <path key={k} d={`M${it[1] - 4} ${it[2]}H${it[1] + 4}`} stroke="#F6D83A" strokeWidth={1.8} strokeLinecap="round" />

@@ -22,7 +22,7 @@ type Pop = null | 'players' | 'kit' | 'text' | 'field' | 'color'
 type Hit = { kind: 'p'; id: string } | { kind: 'b'; i: number } | { kind: 'i'; i: number }
 
 const FIELDS: [PitchKind | 'free', Key][] = [['full', 'bFull'], ['right', 'bHalf'], ['left', 'bHalfL'], ['box', 'bBox'], ['mid', 'bMid'], ['grid', 'bGrid'], ['free', 'bFree']]
-const QUICK_KIT = ['coneo', 'discy', 'mini', 'goal', 'dummy', 'pole']
+const QUICK_KIT = ['coneo', 'discy', 'mini', 'goal', 'barrier', 'dummy', 'pole']
 const PLAYER_TOOLS: [Team, Key][] = [['r', 'bRed'], ['b', 'bBlue'], ['y', 'bYellow'], ['w', 'bWhite'], ['o', 'bOrange'], ['g', 'bGrey'], ['k', 'bKeeper'], ['c', 'bCoach']]
 type Kit = { key: string; label: Key; col?: Key; make: (x: number, y: number) => Item; box?: number }
 const COLS: [ConeColor, Key][] = [['y', 'cYellow'], ['r', 'cRed'], ['b', 'cBlue']]
@@ -33,6 +33,7 @@ const KIT: Kit[] = [
   ...COLS.map(([c, col]): Kit => ({ key: 'disc' + c, label: 'bDisc', col, make: (x, y) => ['disc', x, y, c], box: 8 })),
   { key: 'dummy', label: 'bDummy', make: (x, y) => ['dummy', x, y], box: 16 },
   { key: 'pole', label: 'bPole', make: (x, y) => ['pole', x, y], box: 13 },
+  { key: 'barrier', label: 'bBarrier', make: (x, y) => ['barrier', x, y], box: 12 },
   { key: 'hurdle', label: 'bHurdle', make: (x, y) => ['hurdle', x, y], box: 11 },
   { key: 'arc', label: 'bArc', make: (x, y) => ['arc', x, y], box: 10 },
   { key: 'ladder', label: 'bLadder', make: (x, y) => ['ladder', x - 8, y, x + 8, y], box: 22 },
@@ -42,7 +43,7 @@ const KIT: Kit[] = [
   { key: 'goal', label: 'bGoal', make: (x, y) => ['goal', x, y, goalDir(x)], box: 26 },
   { key: 'flag', label: 'bFlag', make: (x, y) => ['flag', x, y], box: 13 },
 ]
-const MOVABLE = new Set(['cone', 'disc', 'dummy', 'bib', 'arc', 'ladder', 'mark', 'mini', 'goal', 'pole', 'hurdle', 'flag', 'ball', 'hoop', 'text'])
+const MOVABLE = new Set(['cone', 'disc', 'dummy', 'bib', 'arc', 'ladder', 'mark', 'mini', 'goal', 'pole', 'hurdle', 'barrier', 'flag', 'ball', 'hoop', 'text'])
 const TWO_POINT = new Set(['ladder', 'mark'])
 /** line styles of the line tool (see the 'mark' item) */
 const L_TYPES: [string, Key][] = [['s', 'lSolid'], ['d', 'lDashed'], ['w', 'lWavy'], ['c', 'lCurved'], ['e', 'lCurvedDashed']]

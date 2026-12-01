@@ -49,6 +49,8 @@ export type Item =
   | ['circle', number, number, number]
   | ['pole', number, number]
   | ['hurdle', number, number, boolean?]
+  /** training hurdle drawn with legs and a bar (tactics board) */
+  | ['barrier', number, number]
   | ['ladder', number, number, number, number]
   | ['pitch', PitchKind]
   /** a ball lying on the pitch (ball pile, spare balls) */
