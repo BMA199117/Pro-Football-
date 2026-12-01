@@ -49,7 +49,7 @@ const L_TYPES: [string, Key][] = [['s', 'lSolid'], ['d', 'lDashed'], ['w', 'lWav
 const L_ENDS: [string, Key][] = [['a', 'lArrow'], ['x', 'lCross'], ['b', 'lBar'], ['n', 'lNone']]
 const L_COLS: [string, Key, string][] = [['w', 'cWhite', '#fff'], ['k', 'cBlack', '#0E1C15'], ['r', 'cRed', '#FF4A3D'], ['b', 'cBlue', '#3D7FE6'], ['y', 'cYellow', '#F6D83A']]
 
-export const blankScene = (): BookScene => ({ steps: 1, ps: 0.75, field: [['pitch', 'full'], ['goal', 4, 55, 'r', 12], ['goal', 196, 55, 'l', 12]], players: [], balls: [] })
+export const blankScene = (): BookScene => ({ steps: 1, ps: 0.75, bs: 0.75, field: [['pitch', 'full'], ['goal', 4, 55, 'r', 12], ['goal', 196, 55, 'l', 12]], fs: [1, 0.75, 0.75], players: [], balls: [] })
 
 const padTo = <T,>(a: T[], n: number): T[] => (a.length >= n ? a : [...a, ...Array(n - a.length).fill(a[a.length - 1])])
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -100,7 +100,7 @@ function withField(sc: BookScene, pairs: [Item, number][]): BookScene {
   return { ...rest, field: pairs.map((p) => p[0]), ...(fs ? { fs } : {}) }
 }
 const fieldPairs = (sc: BookScene): [Item, number][] => sc.field.map((it, i) => [it, sc.fs?.[i] ?? 1])
-const clampSize = (v: number) => Math.max(0.5, Math.min(2, Math.round(v * 10) / 10))
+const clampSize = (v: number) => Math.max(0.4, Math.min(2, Math.round(v * 10) / 10))
 
 function removePlayer(sc: BookScene, id: string): BookScene {
   const p = sc.players.find((q) => q.id === id)!
@@ -138,7 +138,7 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
   const [selItem, setSelItem] = useState<number | null>(null)
   const [pop, setPop] = useState<Pop>(null)
   /** size given to new equipment */
-  const [kitSize, setKitSize] = useState(1)
+  const [kitSize, setKitSize] = useState(() => (initial ? initial.bs ?? 1 : 0.75))
   const addItem = (it: Item) => { commit(withField(sc, [...fieldPairs(sc), [it, kitSize]])); setSelItem(sc.field.length) }
 
   useEffect(() => {
@@ -409,7 +409,7 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
       const sizes = sizesOf(sc).map((z, i) => (SCALABLE.has(sc.field[i][0]) ? v : z))
       commit({ ...withField(sc, sc.field.map((it, i) => [it, sizes[i]])), bs: v === 1 ? undefined : v })
     }
-    return <>{sizeRow(t(one !== null ? 'bSizeOne' : 'bSizeAll'), cur, 0.5, 2, set)}<p className="tb-note">{t(one !== null ? 'bSizeHintOne' : 'bSizeHintAll')}</p></>
+    return <>{sizeRow(t(one !== null ? 'bSizeOne' : 'bSizeAll'), cur, 0.4, 2, set)}<p className="tb-note">{t(one !== null ? 'bSizeHintOne' : 'bSizeHintAll')}</p></>
   }
 
   return (
