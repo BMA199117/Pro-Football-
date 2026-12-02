@@ -8,14 +8,16 @@ import { ContentList } from './ContentList'
 import { History } from './History'
 import { Premium } from './Premium'
 import { Telegram } from './Telegram'
+import { Library } from './Library'
 import { KIND_LABEL } from './labels'
 
-export type Section = 'home' | 'coaches' | 'premium' | 'telegram' | Kind | 'history' | 'admins'
+export type Section = 'home' | 'coaches' | 'premium' | 'telegram' | 'library' | Kind | 'history' | 'admins'
 const NAV: [Section, string, string][] = [
   ['home', "Umumiy ko'rinish", '📊'],
   ['coaches', 'Murabbiylar', '👥'],
   ['premium', 'Obuna (Premium)', '⭐'],
   ['telegram', 'Telegram bot', '✈️'],
+  ['library', 'Kutubxona', '📚'],
   ['drill', KIND_LABEL.drill.many, '⚽'],
   ['plan', KIND_LABEL.plan.many, '📋'],
   ['card', KIND_LABEL.card.many, '💡'],
@@ -102,9 +104,10 @@ export default function AdminApp() {
           {sec === 'coaches' && <Coaches />}
           {sec === 'premium' && <Premium />}
           {sec === 'telegram' && <Telegram />}
+          {sec === 'library' && <Library />}
           {sec === 'history' && <History />}
           {sec === 'admins' && <Admins />}
-          {sec !== 'home' && sec !== 'coaches' && sec !== 'premium' && sec !== 'telegram' && sec !== 'history' && sec !== 'admins' && <ContentList kind={sec} />}
+          {sec !== 'home' && sec !== 'coaches' && sec !== 'premium' && sec !== 'telegram' && sec !== 'library' && sec !== 'history' && sec !== 'admins' && <ContentList kind={sec} />}
         </div></main>
       </div>
     </Gate>

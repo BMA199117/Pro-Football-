@@ -37,6 +37,8 @@ export default defineConfig(({ command, mode }) => {
         navigateFallbackDenylist: [/\.(xml|txt|png)$/, /^\/api\//],
         // offline on the pitch: the whole app (drills, drawings, animations, PDF tools) is precached
         globPatterns: ['**/*.{js,css,html,svg,webmanifest}'],
+        // the PDF tools are for the admin panel only
+        globIgnores: ['**/pdf.worker*', '**/pdf-*.js', '**/pdf.min*'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         runtimeCaching: [
