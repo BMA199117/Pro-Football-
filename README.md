@@ -89,3 +89,7 @@ Bot ichida sayt Mini App bo'lib ochiladi (Telegram bilan kirish, konspekt PDF ch
 Cloudflare Pages → Settings → Variables and Secrets (Production, turi Secret): `TG_BOT_TOKEN` (BotFather tokeni)
 va `SUPABASE_SERVICE_ROLE_KEY`. Supabase'da `supabase/telegram.sql` ni ishga tushiring, keyin admin panel →
 «Telegram bot» → «Botni sozlash».
+
+## Kutubxona (kitoblar)
+
+Supabase'da `supabase/library.sql` ni ishga tushiring (admin.sql va paywall.sql / payments.sql dan keyin). Kitoblar admin panel → 📚 Kutubxona orqali qo'shiladi: PDF yuklanadi, har bir beti rasmga aylantirilib yopiq `book-full` bucket'ga joylanadi. Namuna betlar hamma uchun ochiq (`book-pages`), to'liq kitobni faqat Premium obunachilar ilova ichida o'qiydi (PDF fayl berilmaydi, betlarda o'quvchi emaili turadi).
