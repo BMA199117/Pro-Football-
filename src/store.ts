@@ -47,7 +47,7 @@ export const clearLocal = () => replaceFromRemote(emptyData())
 export const useData = () => useSyncExternalStore(subscribe, getData)
 
 /* ---------- per-device preferences ---------- */
-export type Tab = 'home' | 'plan' | 'drills' | 'team' | 'cal' | 'know' | 'me'
+export type Tab = 'home' | 'plan' | 'drills' | 'team' | 'cal' | 'know' | 'books' | 'me'
 export interface Prefs { lang: Lang; tab: Tab; selected: string | null; theme?: 'light' | 'dark'; teamGroup?: string; teamView?: 'att' | 'log' | 'dev'; meView?: 'anim' | 'mine' | 'fav' | 'sess' }
 let prefs: Prefs = { lang: 'uz', tab: 'home', selected: null, ...(read<Prefs>(PREFS_KEY) ?? {}) }
 const prefListeners = new Set<() => void>()

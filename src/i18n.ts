@@ -82,6 +82,15 @@ const uz = {
   helloName: 'Salom, {n}!', coach: 'Murabbiy',
   kSec: 'Konspekt uchun (ixtiyoriy)', kTasks: "Mashg'ulot vazifalari", kTasksPh: "1. Ta'limiy: ...\n2. Rivojlantiruvchi: ...\n3. Tarbiyaviy: ...",
   kPlace: "O'tkaziladigan joy", kPlacePh: "Masalan: 2-maydon, sun'iy qoplama", kEquip: 'Inventar', kEquipPh: "Masalan: 20 ta to'p, 30 ta fishka, 4 ta kichik darvoza", kSign: 'Murabbiy imzosi',
+  books: 'Kutubxona', booksSub: "Murabbiylar uchun kitoblar. Har bir kitobning bir necha betini bepul o'qing, to'liq kitob Premium obunada.",
+  bookLang: 'Kitob tili', bookSearch: "Kitob nomi yoki muallif", booksEmpty: "Kitoblar tez orada qo'shiladi.", booksNone: "Bu filtr bo'yicha kitob topilmadi",
+  pagesN: 'bet', bookSample: "Namuna betlarni o'qish", bookRead: "To'liq o'qish", bookContinue: "O'qishni davom ettirish", bookReadAll: "To'liq kitob — Premium",
+  bookPremiumNote: "Namuna betlar hamma uchun ochiq. To'liq kitobni Premium obunachilar o'qiydi.",
+  bookOffline: "Kitobni o'qish uchun internet kerak.", bookNoAccess: "Kitobni ochib bo'lmadi. Obunangizni tekshiring yoki birozdan keyin qayta urinib ko'ring.",
+  bookErr: "Bu betni ochib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.", bookOpening: 'Kitob ochilmoqda…', pageN: 'Bet', zoomIn: 'Kattalashtirish', zoomOut: 'Kichiklashtirish',
+  sampleEnd: "Namuna betlar shu yerda tugadi. Kitobni oxirigacha o'qish uchun Premium obunani yoqing.", sampleEndPremium: "Namuna betlar tugadi. Sizda Premium bor, kitobni to'liq o'qishingiz mumkin.",
+  pwBook: "To'liq kitob obunachilar uchun. Namuna betlarni hamma o'qiy oladi, kitobning qolgan qismi Premium obunada ochiladi.", pw5: "Kutubxonadagi barcha kitoblarni to'liq o'qish",
+  retry: "Qayta urinish", bookInApp: "Kitob faqat shu yerda, ilova ichida o'qiladi. Uni fayl qilib yuklab olib bo'lmaydi.",
 }
 
 const ru: typeof uz = {
@@ -166,6 +175,15 @@ const ru: typeof uz = {
   helloName: 'Здравствуйте, {n}!', coach: 'Тренер',
   kSec: 'Для конспекта (необязательно)', kTasks: 'Задачи тренировки', kTasksPh: '1. Обучающая: ...\n2. Развивающая: ...\n3. Воспитательная: ...',
   kPlace: 'Место проведения', kPlacePh: 'Например: поле №2, искусственное покрытие', kEquip: 'Инвентарь', kEquipPh: 'Например: 20 мячей, 30 фишек, 4 мини-ворот', kSign: 'Подпись тренера',
+  books: 'Библиотека', booksSub: 'Книги для тренеров. Несколько страниц каждой книги можно читать бесплатно, всю книгу — по подписке Premium.',
+  bookLang: 'Язык книги', bookSearch: 'Название книги или автор', booksEmpty: 'Книги скоро появятся.', booksNone: 'По этому фильтру книг нет',
+  pagesN: 'стр.', bookSample: 'Читать отрывок', bookRead: 'Читать полностью', bookContinue: 'Продолжить чтение', bookReadAll: 'Вся книга — Premium',
+  bookPremiumNote: 'Отрывок открыт для всех. Всю книгу читают подписчики Premium.',
+  bookOffline: 'Чтобы читать книгу, нужен интернет.', bookNoAccess: 'Не удалось открыть книгу. Проверьте подписку или попробуйте чуть позже.',
+  bookErr: 'Не удалось открыть страницу. Проверьте интернет и попробуйте ещё раз.', bookOpening: 'Книга открывается…', pageN: 'Страница', zoomIn: 'Увеличить', zoomOut: 'Уменьшить',
+  sampleEnd: 'Отрывок закончился. Чтобы дочитать книгу, подключите Premium.', sampleEndPremium: 'Отрывок закончился. У вас Premium, можно читать книгу полностью.',
+  pwBook: 'Полная книга доступна подписчикам. Отрывок открыт всем, остальная часть книги открывается в Premium.', pw5: 'Все книги библиотеки целиком',
+  retry: 'Повторить', bookInApp: 'Книга читается только здесь, внутри приложения. Скачать её файлом нельзя.',
 }
 
 export type Key = Exclude<keyof typeof uz, 'days' | 'months' | 'monthsFull'>

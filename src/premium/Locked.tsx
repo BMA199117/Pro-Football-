@@ -34,7 +34,7 @@ const fmt = (n: number) => n.toLocaleString('ru-RU').replace(/\u00a0/g, ' ')
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''))
 
 /** What the coach sees instead of closed content: what Premium gives, the plans and how to pay. */
-export function PaywallBody({ why }: { why: 'drill' | 'plan' | 'generic' }) {
+export function PaywallBody({ why }: { why: 'drill' | 'plan' | 'book' | 'generic' }) {
   const { t } = useT()
   const { email } = useSync()
   const { drills } = useContent()
@@ -77,11 +77,12 @@ export function PaywallBody({ why }: { why: 'drill' | 'plan' | 'generic' }) {
   return (
     <div className="paywall">
       <div className="pw-head"><Lock size={28} /><div><b>{t('pwTitle')}</b>{PRICE_TEXT && !o && <span className="pw-price">{PRICE_TEXT}</span>}</div></div>
-      <p>{t(why === 'drill' ? 'pwDrill' : why === 'plan' ? 'pwPlan' : 'pwGeneric')}</p>
+      <p>{t(why === 'drill' ? 'pwDrill' : why === 'plan' ? 'pwPlan' : why === 'book' ? 'pwBook' : 'pwGeneric')}</p>
       <h3 className="label">{t('pwGet')}</h3>
       <ul className="pw-list">
         <li>{t('pw1')} ({drills.length})</li>
         <li>{t('pw2')}</li>
+        <li>{t('pw5')}</li>
         <li>{t('pw3')}</li>
         <li>{t('pw4')}</li>
       </ul>
