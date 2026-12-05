@@ -3,7 +3,7 @@ import { useT } from '../hooks'
 import { update, useData, usePrefs, setPrefs } from '../store'
 import { Modal } from '../components/Modal'
 import { EmptyState, Ic } from '../components/Icon'
-import { PlayerCard } from '../components/PlayerCard'
+import { PlayerProfile } from '../components/PlayerProfile'
 import { PlayerForm } from '../components/PlayerForm'
 import { Avatar } from '../components/Avatar'
 import { TestDay } from '../components/TestDay'
@@ -31,6 +31,9 @@ export function Team() {
   const [newGroup, setNewGroup] = useState(false)
   const players = data.players.filter((p) => p.group === group).sort((a, b) => a.num - b.num || a.name.localeCompare(b.name))
   const cardPlayer = card ? data.players.find((p) => p.id === card) : undefined
+
+  const form = (adding || editing) && <PlayerForm key={editing?.id ?? 'new'} player={editing ?? undefined} group={group} onClose={() => { setAdding(false); setEditing(null) }} />
+  if (cardPlayer) return <><PlayerProfile key={cardPlayer.id} player={cardPlayer} onBack={() => setCard(null)} onEdit={() => setEditing(cardPlayer)} />{form}</>
 
   return (
     <>
@@ -61,8 +64,7 @@ export function Team() {
         : view === 'log' ? <AttLog group={group} players={players} open={setCard} />
         : <Development group={group} players={players} open={setCard} />}
       {newGroup && <GroupForm groups={own} onClose={() => setNewGroup(false)} />}
-      {cardPlayer && <PlayerCard player={cardPlayer} onClose={() => setCard(null)} onEdit={() => setEditing(cardPlayer)} />}
-      {(adding || editing) && <PlayerForm key={editing?.id ?? 'new'} player={editing ?? undefined} group={group} onClose={() => { setAdding(false); setEditing(null) }} />}
+      {form}
     </>
   )
 }
