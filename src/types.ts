@@ -39,6 +39,8 @@ export interface Player {
   /** full date of birth YYYY-MM-DD */
   birth?: string
   foot?: 'R' | 'L' | 'B'
+  /** boy / girl: picks the right age norms for the tests (not set = boy) */
+  sex?: 'm' | 'f'
   /** second position */
   pos2?: 'GK' | 'DF' | 'MF' | 'FW'
   /** small square JPEG (data URL, ~20 KB), so it syncs and works offline */

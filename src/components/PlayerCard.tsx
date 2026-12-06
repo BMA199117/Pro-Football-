@@ -1,136 +1,20 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { Modal, ConfirmButton } from './Modal'
-import { Ic } from './Icon'
 import { useT } from '../hooks'
 import { update, useData } from '../store'
 import { iso, parse, uid } from '../dates'
 import { attStats } from '../attendance'
-import { MARK_AREAS, MARK_LABEL, TESTS, TEST, areaAvg, bandOf, cooperGrade, evalId, evalsOf, fmt, itemsFor, lastMarked, playerAge, testSeries, testsFor, trend, type TestDef } from '../devtests'
-import { Avatar } from './Avatar'
+import { MARK_AREAS, MARK_LABEL, TESTS, areaAvg, bandOf, evalId, evalsOf, fmt, itemsFor, lastMarked, playerAge, testSeries, testsFor, trend, type TestDef } from '../devtests'
 import { pdfName, sheetToPdf } from '../pdf'
-import { hasPremium, useAccess } from '../premium/access'
-import { PaywallModal } from '../premium/Locked'
 import type { Eval, Player } from '../types'
 
-/** One player's development card: attendance, marks by area, test progress, coach's comments; PDF for parents. */
-export function PlayerCard({ player: p, onClose, onEdit }: { player: Player; onClose: () => void; onEdit: () => void }) {
-  const { t, L, months } = useT()
-  const data = useData()
-  const access = useAccess()
-  const [form, setForm] = useState<Eval | 'new' | null>(null)
-  const [pdf, setPdf] = useState(false)
-  const [pay, setPay] = useState(false)
-  const list = evalsOf(data.evals, p.id)
-  const marked = lastMarked(list)
-  const prevMarked = marked ? lastMarked(list.filter((e) => e.date < marked.date)) : undefined
-  const all = attStats(data.sessions, p.id)
-  const month = attStats(data.sessions, p.id, iso(new Date(Date.now() - 30 * 864e5)))
-  const age = playerAge(p)
-  const tests = TESTS.filter((x) => testSeries(list, x.id).length > 0)
-  const note = [...list].reverse().find((e) => e.note?.trim())
-  const dateText = (s: string) => { const d = parse(s); return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}` }
-
-  const report = () => (hasPremium(access) ? setPdf(true) : setPay(true))
-
-  return (
-    <Modal title={p.name} onClose={onClose} sheet footer={
-      <div className="row">
-        <button className="btn ghost" onClick={report} disabled={pdf}>{pdf ? '⏳ ' + t('pdfMaking') : <><Ic n="file" />{t('parentReport')}{!hasPremium(access) && <Ic n="lock" />}</>}</button>
-        <button className="btn" onClick={() => setForm('new')}>+ {t('newEval')}</button>
-      </div>
-    }>
-      <div className="pc">
-        <div className="pc-top">
-          <Avatar p={p} size={76} />
-          <div>
-            <p className="pc-meta"><b>№{p.num}</b> · {t(('pos_' + p.pos) as 'pos_GK')}{p.pos2 && <> / {t(('pos_' + p.pos2) as 'pos_GK')}</>}</p>
-            <p className="pc-meta">{p.group}{age != null && <> · {age} {t('years')}</>}{p.foot && <> · {t(p.foot === 'R' ? 'footR' : p.foot === 'L' ? 'footL' : 'footB')}</>}</p>
-            <p className="pc-meta muted">{t('ageStage')}: {L(bandOf(age).name)}</p>
-          </div>
-          <button className="btn ghost small" onClick={onEdit}><Ic n="edit" />{t('editProfile')}</button>
-        </div>
-        {p.medical && <p className="pc-med" role="note"><b>{t('medical')}:</b> {p.medical}</p>}
-        <Profile p={p} list={list} />
-        <Goals p={p} />
-
-        <section className="pc-sec">
-          <h3>{t('attendance')}</h3>
-          {all.total === 0 ? <p className="muted">{t('noAttYet')}</p> : (
-            <div className="pc-stats">
-              <Stat big={`${all.pct}%`} label={t('attAll')} sub={`${all.came} / ${all.total}`} />
-              <Stat big={month.total ? `${month.pct}%` : '—'} label={t('att30')} sub={month.total ? `${month.came} / ${month.total}` : ''} />
-              <Stat big={String(all.late)} label={t('late')} />
-              <Stat big={String(all.excused)} label={t('excused')} />
-              <Stat big={String(all.missed)} label={t('why_no')} />
-            </div>
-          )}
-        </section>
-
-        <section className="pc-sec">
-          <h3>{t('marks')}{marked && <small className="muted"> · {dateText(marked.date)}</small>}</h3>
-          {!marked ? <p className="muted">{t('noMarksYet')}</p> : <AreaBars cur={marked} prev={prevMarked} />}
-          {marked && (
-            <details className="pc-more">
-              <summary>{t('markDetails')}</summary>
-              {MARK_AREAS.map((a) => (
-                <div key={a.id} className="pc-items">
-                  <b>{L(a.name)}</b>
-                  {a.items.map((i) => { const v = marked.marks?.[a.id + '.' + i.id]; return v ? <p key={i.id}><span>{L(i.name)}</span><span className="stars" title={L(MARK_LABEL[v - 1])}>{'★'.repeat(v)}<i>{'★'.repeat(5 - v)}</i></span></p> : null })}
-                </div>
-              ))}
-            </details>
-          )}
-        </section>
-
-        <section className="pc-sec">
-          <h3>{t('tests')}</h3>
-          {tests.length === 0 ? <p className="muted">{t('noTestsYet')}</p> : <>
-            <div className="pc-tests">{tests.map((x) => <TestTile key={x.id} test={x} list={list} age={age} />)}</div>
-            <p className="muted small-note">{t('chartUp')}</p>
-          </>}
-        </section>
-
-        {note && (
-          <section className="pc-sec">
-            <h3>{t('coachNote')}<small className="muted"> · {dateText(note.date)}</small></h3>
-            <p className="pc-note">{note.note}</p>
-          </section>
-        )}
-
-        <Awards p={p} />
-
-        {list.length > 0 && (
-          <section className="pc-sec">
-            <h3>{t('evalHistory')}</h3>
-            <ul className="pc-hist">
-              {[...list].reverse().map((e) => (
-                <li key={e.id}>
-                  <button className="link" onClick={() => setForm(e)}>{dateText(e.date)}</button>
-                  <span className="muted">
-                    {e.marks && Object.keys(e.marks).length > 0 && <>{t('marks')} · </>}
-                    {Object.keys(e.tests ?? {}).map((k) => TEST[k] ? L(TEST[k].name) : k).join(', ')}
-                    {e.note ? ' · ✎' : ''}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </div>
-      {form && <EvalForm player={p} ev={form === 'new' ? undefined : form} onClose={() => setForm(null)} />}
-      {pay && <PaywallModal why="generic" title={t('parentReport')} onClose={() => setPay(false)} />}
-      {pdf && <ReportPdf player={p} onDone={() => setPdf(false)} />}
-    </Modal>
-  )
-}
-
-function Stat({ big, label, sub }: { big: string; label: string; sub?: string }) {
+export function Stat({ big, label, sub }: { big: string; label: string; sub?: string }) {
   return <div className="pc-stat"><b>{big}</b><span>{label}</span>{sub && <small>{sub}</small>}</div>
 }
 
 /** One bar per area (average of its 1–5 marks); a tick shows the previous assessment. */
-function AreaBars({ cur, prev }: { cur: Eval; prev?: Eval }) {
+export function AreaBars({ cur, prev }: { cur: Eval; prev?: Eval }) {
   const { L, t } = useT()
   return (
     <div className="area-bars">
@@ -152,47 +36,8 @@ function AreaBars({ cur, prev }: { cur: Eval; prev?: Eval }) {
   )
 }
 
-/** Latest result, change from the first one and a small line chart (up = better). */
-function TestTile({ test: x, list, age }: { test: TestDef; list: Eval[]; age: number | null }) {
-  const { L, t, months } = useT()
-  const s = testSeries(list, x.id)
-  const cur = s[s.length - 1].v
-  const first = s[0].v
-  const tr = trend(x, s.length > 1 ? s[s.length - 2].v : undefined, cur)
-  const diff = cur - first
-  return (
-    <div className="tt">
-      <p className="tt-name">{L(x.name)}</p>
-      <p className="tt-val"><b>{fmt(cur, x.step)}</b> {L(x.unit)}{tr !== 0 && <span className={tr > 0 ? 'up' : 'down'}>{tr > 0 ? ' ▲' : ' ▼'}</span>}</p>
-      {s.length > 1 && <p className="tt-sub muted">{t('sinceFirst')}: {diff > 0 ? '+' : ''}{fmt(diff, x.step)} {L(x.unit)}</p>}
-      {x.id === 'cooper' && age != null && age >= 15 && <p className="tt-sub muted">FIFA: {L(cooperGrade(cur))}</p>}
-      {s.length > 1 && <Spark points={s} better={x.better} label={(i) => { const d = parse(s[i].date); return `${d.getDate()} ${months[d.getMonth()]}: ${fmt(s[i].v, x.step)} ${L(x.unit)}` }} />}
-    </div>
-  )
-}
-
-function Spark({ points, better, label }: { points: { v: number }[]; better: TestDef['better']; label: (i: number) => string }) {
-  const W = 160, H = 46, P = 6
-  const vs = points.map((p) => p.v)
-  const lo = Math.min(...vs), hi = Math.max(...vs)
-  const span = hi - lo || 1
-  const xy = points.map((p, i) => {
-    const x = P + (i / (points.length - 1)) * (W - 2 * P)
-    let k = (p.v - lo) / span
-    if (better === 'low') k = 1 - k
-    return [x, H - P - k * (H - 2 * P)] as const
-  })
-  return (
-    <svg className="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={points.map((_, i) => label(i)).join('; ')}>
-      <line x1={P} x2={W - P} y1={H - P} y2={H - P} className="sp-base" />
-      <polyline points={xy.map((q) => q.join(',')).join(' ')} className="sp-line" />
-      {xy.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={3.5} className="sp-dot"><title>{label(i)}</title></circle>)}
-    </svg>
-  )
-}
-
 /* ---------- add / edit an assessment ---------- */
-function EvalForm({ player: p, ev, onClose }: { player: Player; ev?: Eval; onClose: () => void }) {
+export function EvalForm({ player: p, ev, onClose }: { player: Player; ev?: Eval; onClose: () => void }) {
   const { t, L } = useT()
   const age = playerAge(p)
   const [date, setDate] = useState(ev?.date ?? iso(new Date()))
@@ -270,7 +115,7 @@ function EvalForm({ player: p, ev, onClose }: { player: Player; ev?: Eval; onClo
 }
 
 /* ---------- PDF for parents ---------- */
-function ReportPdf({ player, onDone }: { player: Player; onDone: () => void }) {
+export function ReportPdf({ player, onDone }: { player: Player; onDone: () => void }) {
   const { t } = useT()
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -378,7 +223,7 @@ function ReportSheet({ player: p, sheetRef }: { player: Player; sheetRef: RefObj
 }
 
 /* ---------- profile details, goals, awards ---------- */
-function Profile({ p, list }: { p: Player; list: Eval[] }) {
+export function Profile({ p, list }: { p: Player; list: Eval[] }) {
   const { t, months } = useT()
   const dt = (s: string) => { const d = parse(s); return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}` }
   const h = testSeries(list, 'h'), w = testSeries(list, 'w')
@@ -413,7 +258,7 @@ function Profile({ p, list }: { p: Player; list: Eval[] }) {
   )
 }
 
-function Goals({ p }: { p: Player }) {
+export function Goals({ p }: { p: Player }) {
   const { t } = useT()
   const [text, setText] = useState('')
   const goals = p.goals ?? []
@@ -440,7 +285,7 @@ function Goals({ p }: { p: Player }) {
   )
 }
 
-function Awards({ p }: { p: Player }) {
+export function Awards({ p }: { p: Player }) {
   const { t, months } = useT()
   const [text, setText] = useState('')
   const [date, setDate] = useState(iso(new Date()))
