@@ -89,3 +89,15 @@ Bot ichida sayt Mini App bo'lib ochiladi (Telegram bilan kirish, konspekt PDF ch
 Cloudflare Pages → Settings → Variables and Secrets (Production, turi Secret): `TG_BOT_TOKEN` (BotFather tokeni)
 va `SUPABASE_SERVICE_ROLE_KEY`. Supabase'da `supabase/telegram.sql` ni ishga tushiring, keyin admin panel →
 «Telegram bot» → «Botni sozlash».
+
+### Kanalga rejali postlar
+
+Admin panel → «Telegram bot» → «Kanalga rejali postlar»: postlarni (matn, rasm yoki video) oldindan yozib, kun va
+soatini belgilaysiz, server ularni Telegram kanalga o'zi joylaydi.
+
+1. Supabase → SQL Editor'da `supabase/telegram-posts.sql` ni ishga tushiring (jadval va har 5 daqiqalik jadvalchi: pg_cron + pg_net).
+2. Botni kanalga administrator qilib qo'shing («Xabar joylash» huquqi bilan).
+3. Admin panelda kanal manzilini (`@kanal_nomi`) yozib «Kanalni ulash» ni bosing.
+
+Rasmlar Supabase'ning `media` papkasiga yuklanadi (rasm 5 MB gacha, video 20 MB gacha). Sayt domeni o'zgarsa,
+`telegram-posts.sql` boshidagi izohdagi bitta `update` buyrug'ini ishga tushiring.
