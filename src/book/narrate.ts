@@ -171,7 +171,7 @@ export function narrate(sc: BookScene, lang: Lang): string[][] {
   const i = lang === 'uz' ? 0 : 1
   return said.map((lines, k) => {
     const note = sc.notes?.[k]?.[i]
-    if (note) return [cap(note.replace(/\.?$/, '.')), ...lines]
+    if (note) return sc.noteOnly?.includes(k) ? [cap(note.replace(/\.?$/, '.'))] : [cap(note.replace(/\.?$/, '.')), ...lines]
     // a step where nobody moves: say so, the coach should not wonder whether the animation froze
     return lines.length ? lines : [["Hamma joyida turadi: to'xtash, keyin harakat davom etadi.", 'Все стоят на месте: пауза, затем движение продолжается.'][i]]
   })

@@ -215,6 +215,16 @@ ROWS.push(
     ["Doirada badan qizdirish, qabul qilib zarba, 2×2 va sonlar bo'yicha o'yin", 'Разминка в круге, приём и удар, 2×2 и игра по числам'], ['ftcft-1', 'ftcft-2', 'ftcft-3', 'ftcft-4'], ['ftcft-5', 'ftcft-6'], ['ftcft-7']],
   ['ftc94', '9–10', 'U10', 'ftc94', ["FIFA: «Pas ber va harakatlan» (#94)", 'FIFA: «Отдай и двигайся» (#94)'],
     ["Pasdan keyin bo'sh joyga ochilish, qanot darvozachalari bilan 5×5", 'Открывание после паса, 5×5 с фланговыми воротцами'], ['ftc94-1'], ['ftc94-2'], ['ftc94-3']],
+  ['ftc51', '9–10', 'U10', 'ftc51', ["FIFA: olib yurish va pas texnikasi (#51)", 'FIFA: техника ведения и передач (#51)'],
+    ["Yo'lakda olib yurish, to'rt maydonchada uzatish, 3×3 nishonga", 'Ведение в коридоре, передачи на четырёх площадках, 3×3 по мишеням'], ['ftc51-1'], ['ftc51-2'], ['ftc51-3']],
+  ['ftc54', '9–10', 'U10', 'ftc54', ["FIFA: to'g'ri qaror qabul qilish (#54)", 'FIFA: принятие правильных решений (#54)'],
+    ["Signalga reaksiya, darvozachalardan pas, burchak tayanchlari bilan 4×4", 'Реакция на сигнал, пас через воротца, 4×4 с опорными в углах'], ['ftc54-1'], ['ftc54-2'], ['ftc54-3']],
+  ['ftc87', '9–10', 'U10', 'ftc87', ["FIFA: bo'sh joyni topish (#87)", 'FIFA: найди свободное пространство (#87)'],
+    ["Raqamli estafeta, uchburchak darvozaga 3×1, markazdagi to'rt darvozaga 6×6", 'Эстафета по номерам, 3×1 на треугольные ворота, 6×6 на четверо ворот в центре'], ['ftc87-1'], ['ftc87-2'], ['ftc87-3']],
+  ['ftc60', '11–12', 'U12', 'ftc60', ["FIFA: to'p nazoratidan golgacha (#60)", 'FIFA: от владения мячом к голу (#60)'],
+    ["Qo'l bilan voleybol, 6×6 to'p nazorati, hujumda 4×3 bilan 7×7", 'Волейбол руками, 6×6 на владение, 7×7 с 4×3 в атаке'], ['ftc60-1'], ['ftc60-2'], ['ftc60-3']],
+  ['ftc61', '11–12', 'U12', 'ftc61', ["FIFA: texnik faollashtirish va kichik o'yinlar (#61)", 'FIFA: техническая активация и малые игры (#61)'],
+    ["Pas, burilish va zarba poygasi, 5×5 nishon zonalariga, 5×5 to'rt darvozaga", 'Гонка с пасом, разворотом и ударом, 5×5 на целевые зоны, 5×5 на четверо ворот'], ['ftc61-1'], ['ftc61-2'], ['ftc61-3']],
 )
 
 export const TEMPLATE_AGES = ['5–6', '7–8', '9–10', '11–12', '13–14', '15–17', 'Pro']

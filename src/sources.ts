@@ -36,6 +36,11 @@ export const SOURCES: Record<string, { title: string; author: string }> = {
   artDef: { title: 'The Art of Defending (himoya san\'ati)', author: 'Phase of Play' },
   ftcFt: { title: 'Directing the ball with the first touch (J. Dünker)', author: 'FIFA Training Centre' },
   ftc94: { title: '#94 Give and go (8–12 yosh)', author: 'FIFA Training Centre' },
+  ftc51: { title: '#51 Training technique (8–12 yosh)', author: 'FIFA Training Centre' },
+  ftc54: { title: '#54 Making the right decisions (8–12 yosh)', author: 'FIFA Training Centre' },
+  ftc60: { title: '#60 From building possession to goal-scoring (8–12 yosh)', author: 'FIFA Training Centre' },
+  ftc61: { title: '#61 Technical activation and small-sided games (8–12 yosh)', author: 'FIFA Training Centre' },
+  ftc87: { title: '#87 Find the gap (8–12 yosh)', author: 'FIFA Training Centre' },
   vert4231: { title: 'Vertical Play in 4-2-3-1 (Hansi Flick)', author: 'Phase of Play' },
 }
 
@@ -43,4 +48,9 @@ export const SOURCES: Record<string, { title: string; author: string }> = {
 export const SOURCE_LINKS: Record<string, string> = {
   ftcFt: 'https://www.fifatrainingcentre.com/en/practice/elite-sessions/in-possession/directing-the-ball-with-the-first-touch.php',
   ftc94: 'https://www.fifatrainingcentre.com/en/practice/grassroots/8-to-12/give-and-go.php',
+  ftc51: 'https://www.fifatrainingcentre.com/en/practice/grassroots/8-to-12/training-technique.php',
+  ftc54: 'https://www.fifatrainingcentre.com/en/practice/grassroots/8-to-12/making-the-right-decisions.php',
+  ftc60: 'https://www.fifatrainingcentre.com/en/practice/grassroots/8-to-12/from-building-possession-to-goal-scoring.php',
+  ftc61: 'https://www.fifatrainingcentre.com/en/practice/grassroots/8-to-12/technical-activation-and-small-sided-games.php',
+  ftc87: 'https://www.fifatrainingcentre.com/en/practice/grassroots/8-to-12/find-the-gap.php',
 }

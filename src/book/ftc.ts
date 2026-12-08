@@ -1,5 +1,7 @@
 import type { BookScene, More, Pt, Step } from './scene'
 import { replay } from './more-util'
+import { S, settle, settleMore } from './ftc-util'
+import { FTC_812, MORE_FTC_812 } from './ftc812'
 
 /**
  * FIFA Training Centre sessions (fifatrainingcentre.com), free for every coach.
@@ -7,20 +9,6 @@ import { replay } from './more-util'
  * written organisation; the text in the app is our own short retelling, not FIFA's wording.
  * Ids: ftc<session number>-<part>.
  */
-const S = { speed: 1.25 }
-/** A run with waypoints ends where it stops: add that point (when the run is not the last step), so it is not repeated. */
-const stop = (st: Step[], n: number): Step[] => { const l = st[st.length - 1]; return st.length < n && Array.isArray(l[0]) ? [...st, (l as Pt[])[(l as Pt[]).length - 1]] : st }
-const settle = (sc: BookScene): BookScene => ({ ...sc, players: sc.players.map((p) => ({ ...p, p: stop(p.p, sc.steps) })) })
-/** In the continuation, a player whose book run ends the drawing stops at its end instead of running it again. */
-const settleMore = (m: More, sc: BookScene): More => {
-  const p: Record<string, Step[]> = Object.fromEntries(Object.entries(m.p).map(([k, v]) => [k, stop(v, m.n)]))
-  for (const pl of settle(sc).players) {
-    const l = pl.p[pl.p.length - 1]
-    if (!p[pl.id] && Array.isArray(l[0])) p[pl.id] = [(l as Pt[])[(l as Pt[]).length - 1]]
-  }
-  return { ...m, p }
-}
-
 // #94 Give and go, part 1 — warm-up: numbered group of 6 throws the ball by hand in order 1→2→…→6;
 // after the throw the player runs round a cone into a new space. A dropped ball resets the count.
 const SQ_CONES: BookScene['field'] = [['area', 40, 10, 120, 90, 'co'], ['cone', 75, 40, 'y'], ['cone', 125, 40, 'y'], ['cone', 75, 75, 'y'], ['cone', 125, 75, 'y']]
@@ -330,5 +318,5 @@ export const FTC_FT: Record<string, BookScene> = { 'ftcft-1': settle(gft1), 'ftc
 const mft5: More = replay(gft5, { bc: 'bl1', oc: 'ol1', bl1: 'bl2', ol1: 'ol2' }, {}, { bc: [[66, 84], [56, 102]], oc: [[134, 18], [146, 2]] })
 export const MORE_FTC_FT: Record<string, More> = { 'ftcft-1': settleMore(mft1, gft1), 'ftcft-3': settleMore(mft3, gft3), 'ftcft-5': settleMore(mft5, gft5) }
 
-export const FTC: Record<string, BookScene> = { ...FTC_FT, 'ftc94-1': settle(g94a), 'ftc94-2': settle(g94b), 'ftc94-3': settle(g94c) }
-export const MORE_FTC: Record<string, More> = { ...MORE_FTC_FT, 'ftc94-1': settleMore(m94a, g94a), 'ftc94-2': settleMore(m94b, g94b), 'ftc94-3': settleMore(m94c, g94c) }
+export const FTC: Record<string, BookScene> = { ...FTC_FT, ...FTC_812, 'ftc94-1': settle(g94a), 'ftc94-2': settle(g94b), 'ftc94-3': settle(g94c) }
+export const MORE_FTC: Record<string, More> = { ...MORE_FTC_FT, ...MORE_FTC_812, 'ftc94-1': settleMore(m94a, g94a), 'ftc94-2': settleMore(m94b, g94b), 'ftc94-3': settleMore(m94c, g94c) }

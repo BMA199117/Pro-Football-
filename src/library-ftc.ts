@@ -1,5 +1,6 @@
 import type { Row } from './library-books'
 import type { Benefit } from './skills'
+import { FTC812_ROWS, BENEFITS_FTC812 } from './library-ftc812'
 
 /**
  * FIFA Training Centre sessions (fifatrainingcentre.com). They are free for every coach on the site
@@ -94,9 +95,11 @@ export const FTC_ROWS: Row[] = [
       ["Tana va oyoq holatini tez o'zgartiring", 'Быстро меняйте положение корпуса и ног'],
       ["Tanani ochib, qayerga pas kerakligini ko'rsating", 'Раскрывайте корпус и показывайте, куда нужен пас'],
       ["Murabbiy sonini eshitgan zahoti harakatlaning", 'Двигайтесь сразу, как услышали число тренера']]],
+  ...FTC812_ROWS,
 ]
 
 export const BENEFITS_FTC: Record<string, Benefit> = {
+  ...BENEFITS_FTC812,
   'ftcft-1': [['drib', 'vision', 'coord'], "To'pni yaqin nazorat qilish va boshni ko'tarib olib yurish o'yin tarzida mashq qilinadi; murabbiy buyrug'iga e'tibor diqqatni ham rivojlantiradi.", 'В игровой форме отрабатываются близкий контроль мяча и ведение с поднятой головой; реакция на команды тренера тренирует и внимание.'],
   'ftcft-2': [['drib', 'comm', 'vision'], "Gavjum joyda boshni ko'tarib yurish va sherikni ismi bilan chaqirish odati shakllanadi.", 'Формируется привычка вести мяч с поднятой головой в тесноте и звать партнёра по имени.'],
   'ftcft-3': [['touch', 'vision', 'pass'], "To'pni ochiq tana bilan qabul qilib, birinchi teginishda bo'sh joyga yo'naltirish o'rganiladi: o'yinchi bosimdan burilib chiqishni o'rganadi.", 'Учатся принимать мяч открытым корпусом и первым касанием направлять его в свободное место, то есть уходить от давления с разворотом.'],
