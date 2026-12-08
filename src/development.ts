@@ -71,7 +71,7 @@ export const DEV_STAGES: DevStage[] = [
     goal: ["Bola har mashg'ulotdan quvonch bilan qaytsin va yana kelishni xohlasin.", 'Ребёнок уходит с каждого занятия радостным и хочет прийти снова.'],
     profile: [
       ["Diqqat qisqa: bitta topshiriq bir necha daqiqadan ortiq ushlab turmaydi", 'Внимание короткое: одно задание держит лишь несколько минут'],
-      ["Hamma to'p ortidan yuguradi — bu normal, jamoa tushunchasi hali shakllanmagan", 'Все бегут за мячом — это нормально, понятие команды ещё не сложилось'],
+      ["Hamma to'p ortidan yuguradi. Bu tabiiy: jamoa tushunchasi hali shakllanmagan", 'Все бегут за мячом. Это нормально: понятие команды ещё не сложилось'],
       ["O'yin va tasavvur orqali o'rganadi (ertak, obrazlar)", 'Учится через игру и воображение (сказки, образы)'],
     ],
     focus: {
@@ -123,16 +123,16 @@ export const DEV_STAGES: DevStage[] = [
     ],
     focus: {
       technical: [
-        ["Birinchi teginish, uzatma, olib yurish va aldash, zarba", 'Первое касание, передача, ведение и обводка, удар'],
+        ["Birinchi teginish, pas, olib yurish va aldab o'tish, zarba", 'Первое касание, передача, ведение и обводка, удар'],
         ["Ikkala oyoq, turli yuzalar (ichki, tashqi tomoni, oyoq tagi)", 'Обе ноги, разные поверхности (внутренняя, внешняя, подошва)'],
       ],
       tactical: [
         ["Atrofga qarash (skanerlash) va bo'sh joyga ochilish", 'Осмотр (сканирование) и открывание в свободную зону'],
-        ["2×1, 3×2: qachon olib o'tish, qachon uzatish", '2×1, 3×2: когда обыгрывать, когда отдавать'],
+        ["2×1, 3×2: qachon aldab o'tish, qachon pas berish", '2×1, 3×2: когда обыгрывать, когда отдавать'],
         ["To'p yo'qolganda darhol qaytarib olish", 'Сразу отбирать мяч после потери'],
       ],
       physical: [
-        ["Tezkorlik, chaqqonlik, koordinatsiya — to'p bilan", 'Быстрота, ловкость, координация — с мячом'],
+        ["Tezkorlik, chaqqonlik va koordinatsiya to'p bilan rivojlantiriladi", 'Быстрота, ловкость и координация развиваются с мячом'],
         ["Alohida «yugurish» kerak emas: o'yinning o'zi yuklama beradi", 'Отдельный «бег» не нужен: нагрузку даёт сама игра'],
       ],
       mental: [
@@ -181,7 +181,7 @@ export const DEV_STAGES: DevStage[] = [
       ],
       physical: [
         ["Tana og'irligi bilan kuch, muvozanat, kor (qorin-bel)", 'Сила с собственным весом, баланс, кор'],
-        ["O'sish davrida yuklamani ehtiyotkorlik bilan rejalash: bu jarohatning oldini oladi", 'Аккуратно планировать нагрузку в период роста, чтобы предотвратить травмы'],
+        ["O'sish davrida yuklamani ehtiyotkorlik bilan rejalashtiring: bu jarohatning oldini oladi", 'Аккуратно планировать нагрузку в период роста, чтобы предотвратить травмы'],
       ],
       mental: [
         ["Mas'uliyat: o'z rivojlanishi uchun uy vazifalari", 'Ответственность: домашние задания для своего развития'],
@@ -193,8 +193,8 @@ export const DEV_STAGES: DevStage[] = [
       ["Rondo, son ustunligi o'yinlari, zonali o'yinlar", 'Рондо, игры с численным перевесом, игры по зонам'],
       ["To'p: 4-o'lcham, 13–14 yoshdan 5-o'lcham", 'Мяч: размер 4, с 13–14 лет размер 5'],
     ],
-    session: ["Bosqichli usul: 1) texnik asos — ko'p takror, raqibsiz, lekin musobaqa elementi bilan; 2) taktikani kiritish — savollar bering; 3) o'yinda qo'llash — cheklovlar kam, murabbiy kam aralashadi.",
-      'Прогрессивный метод: 1) техническая база — много повторений, без соперника, но с элементом соревнования; 2) ввод тактики — задавайте вопросы; 3) применение в игре — меньше ограничений, тренер вмешивается мало.'],
+    session: ["Bosqichli usul: 1) texnik asos: ko'p takror, raqibsiz, lekin musobaqa elementi bilan; 2) taktikani kiritish: savollar bering; 3) o'yinda qo'llash: cheklovlar kam, murabbiy kam aralashadi.",
+      'Прогрессивный метод: 1) техническая база: много повторений, без соперника, но с элементом соревнования; 2) ввод тактики: задавайте вопросы; 3) применение в игре: меньше ограничений, тренер вмешивается мало.'],
     coachDo: [
       ["Bitta mavzuni butun mashg'ulot davomida saqlang", 'Держите одну тему на протяжении всего занятия'],
       ["Savol bilan o'rgating: «Yana qanday variant bor edi?»", 'Учите вопросами: «Какой ещё был вариант?»'],
@@ -278,14 +278,14 @@ export const DEV_PRINCIPLES: DevPrinciple[] = [
     idea: ["Ko'pchilik bolalar professional bo'lmaydi, lekin hammasi sog'lom va faol inson bo'lib ulg'ayishi mumkin. Futbolni sevgan bola uzoq qoladi va ko'proq o'rganadi.", 'Большинство детей не станут профессионалами, но все могут вырасти здоровыми и активными. Ребёнок, который любит футбол, остаётся надолго и учится больше.'],
     tips: [
       ["Har mashg'ulotda albatta o'yin bo'lsin", 'В каждом занятии обязательно должна быть игра'],
-      ["Kuchsizlar ham ko'p to'p teginsin va gol ursin", 'Слабые тоже должны много касаться мяча и забивать'],
+      ["Kuchsizroq bolalar ham to'pga ko'p tegsin va gol ursin", 'Слабые тоже должны много касаться мяча и забивать'],
     ],
     sources: ['uefaRules', 'fifaGrass'],
   },
   {
     id: 'p3',
     title: ["Hammani qamrab oling", 'Включайте всех'],
-    idea: ["Mashg'ulot har xil darajadagi va har xil maqsaddagi bolalar uchun bo'lsin. Topshiriqni kuchli bola uchun qiyinlashtiring, zaif uchun osonlashtiring, lekin hamma bir o'yinda qatnashsin.", 'Занятие должно подходить детям любого уровня и мотивации. Усложняйте задание сильному и упрощайте слабому, но пусть все играют в одной игре.'],
+    idea: ["Mashg'ulot har xil darajadagi va har xil maqsaddagi bolalar uchun bo'lsin. Topshiriqni kuchli bola uchun qiyinlashtiring, zaifroq bola uchun osonlashtiring, lekin hamma bir o'yinda qatnashsin.", 'Занятие должно подходить детям любого уровня и мотивации. Усложняйте задание сильному и упрощайте слабому, но пусть все играют в одной игре.'],
     tips: [
       ["Bitta mashqqa «oson» va «qiyin» variant tayyorlang", 'Готовьте к упражнению «лёгкий» и «сложный» вариант'],
       ["Qizlar va yangilarga alohida e'tibor: qatnashishdagi to'siqlarni olib tashlang", 'Особое внимание девочкам и новичкам: убирайте барьеры для участия'],
@@ -308,7 +308,7 @@ export const DEV_PRINCIPLES: DevPrinciple[] = [
     title: ["Spiral: mavzuga qayta-qayta qaytish", 'Спираль: возвращаться к теме снова и снова'],
     idea: ["Asosiy mavzular (to'pni saqlash, oldinga olib chiqish, imkoniyat yaratish, to'pni qaytarish) bir marta o'tilmaydi. Har yoshda ularga qaytib, murakkabroq qilib o'rgatiladi.", 'Главные темы (владение, продвижение, создание моментов, отбор) не проходят один раз. В каждом возрасте к ним возвращаются и усложняют.'],
     tips: [
-      ["Kuzat → maqsad qo'y → rejala → o'tkaz → tahlil qil → o'zgartir", 'Наблюдай → поставь цель → спланируй → проведи → проанализируй → измени'],
+      ["Kuzat → maqsad qo'y → rejalashtir → o'tkaz → tahlil qil → o'zgartir", 'Наблюдай → поставь цель → спланируй → проведи → проанализируй → измени'],
       ["O'yinchi bir joyda «qotib» qolmasin, qiyinlikni asta oshiring", 'Не давайте игроку «застрять», постепенно повышайте сложность'],
     ],
     sources: ['fifaSpiral'],
@@ -325,7 +325,7 @@ export const DEV_PRINCIPLES: DevPrinciple[] = [
   },
   {
     id: 'p7',
-    title: ["Musobaqa — rivojlanish uchun", 'Соревнование — ради развития'],
+    title: ["Musobaqa rivojlanishga xizmat qilsin", 'Соревнование ради развития'],
     idea: ["Musobaqa qo'rqitmasin, motivatsiya bersin. U adolat, hurmat va jamoaviylikni o'rgatadi. Formati bolalarga mos bo'lishi kerak: kichik maydon, kam o'yinchi, hamma o'ynaydi.", 'Соревнование должно мотивировать, а не пугать. Оно учит честности, уважению и командности. Формат должен подходить детям: маленькое поле, мало игроков, играют все.'],
     tips: [
       ["Mashq ichiga ochko va kichik musobaqalar qo'shing", 'Добавляйте очки и мини-соревнования внутрь упражнений'],
@@ -346,7 +346,7 @@ export const DEV_PRINCIPLES: DevPrinciple[] = [
   },
   {
     id: 'p9',
-    title: ["Kam bola — ko'proq murabbiy vaqti", 'Меньше детей — больше внимания тренера'],
+    title: ["Bola kam bo'lsa, murabbiy e'tibori ko'p", 'Меньше детей — больше внимания тренера'],
     idea: ["Bir murabbiyga to'g'ri keladigan o'yinchilar qancha kam bo'lsa, har biri shuncha ko'p e'tibor oladi. Kuchli federatsiyalarda 9–11 yoshda bir murabbiyga taxminan 10 bola to'g'ri keladi.", 'Чем меньше игроков на тренера, тем больше внимания каждому. В сильных федерациях в 9–11 лет на тренера приходится около 10 детей.'],
     tips: [
       ["Katta guruhni 2–3 kichik maydonga bo'ling, yordamchi yoki ota-onani jalb qiling", 'Делите большую группу на 2–3 поля, привлекайте помощника или родителя'],
@@ -380,7 +380,7 @@ export const DEV_PRINCIPLES: DevPrinciple[] = [
     idea: ["Bosh zarbasi bosqichma-bosqich o'rgatiladi: sifat miqdordan muhimroq. To'g'ri to'p, bo'yin-kor mashqlari va sog'liq birinchi o'rinda.", 'Игру головой учат постепенно: качество важнее количества. Правильный мяч, упражнения для шеи и кора, здоровье прежде всего.'],
     tips: [
       ["Ho'l yoki juda qattiq to'p bilan bosh mashqi qilmang", 'Не тренируйте игру головой мокрым или перекачанным мячом'],
-      ["Bosh og'rig'i, bosh aylanishi, ko'ngil aynishi bo'lsa, darhol to'xtating, shu kuni qaytarmang, ota-onaga xabar bering, faqat shifokor ruxsati bilan qaytsin", 'При головной боли, головокружении или тошноте сразу остановите занятие, в тот же день не возвращайте ребёнка в игру, сообщите родителям; вернуть его можно только с разрешения врача'],
+      ["Bosh og'risa, aylansa yoki ko'ngil aynisa, mashg'ulotni darhol to'xtating. Bolani shu kuni o'yinga qaytarmang va ota-onasiga xabar bering. U faqat shifokor ruxsati bilan qaytadi", 'При головной боли, головокружении или тошноте сразу остановите занятие. В тот же день не возвращайте ребёнка в игру и сообщите родителям. Вернуть его можно только с разрешения врача'],
     ],
     sources: ['uefaHead'],
   },

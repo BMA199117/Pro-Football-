@@ -46,6 +46,7 @@ export function PlayerForm({ player, group, onClose }: { player?: Player; group:
     else { delete next.birth; const b = Number(born); if (b >= year - 60 && b <= year - 3) next.born = b; else delete next.born }
     if (!next.pos2 || next.pos2 === next.pos) delete next.pos2
     if (!next.foot) delete next.foot
+    if (!next.sex) delete next.sex
     if (!next.photo) delete next.photo
     // the old one-line parent field moves into the new fields
     if (next.parent && (next.parentName || next.parentPhone)) delete next.parent
@@ -79,7 +80,8 @@ export function PlayerForm({ player, group, onClose }: { player?: Player; group:
         <label className="full">{t('fullName')}<input id="fp-name" value={f.name} onChange={(e) => set('name', e.target.value)} required autoFocus={!player} /></label>
         <label>{t('birthDate')}<input id="fp-birth" type="date" value={birth} max={`${year - 3}-12-31`} onChange={(e) => setBirth(e.target.value)} /></label>
         {!birth && <label>{t('bornYear')}<input id="fp-born" type="number" inputMode="numeric" min={year - 60} max={year - 3} placeholder={String(year - 10)} value={born} onChange={(e) => setBorn(e.target.value)} /></label>}
-        <label className={birth ? '' : 'full'}>{t('school')}<input {...txt('school')} placeholder={t('schoolPh')} /></label>
+        <label>{t('sex')}<select id="fp-sex" value={f.sex ?? ''} onChange={(e) => set('sex', (e.target.value || undefined) as Player['sex'])}><option value="">—</option><option value="m">{t('sexM')}</option><option value="f">{t('sexF')}</option></select></label>
+        <label>{t('school')}<input {...txt('school')} placeholder={t('schoolPh')} /></label>
         <label>{t('playerPhone')}<input type="tel" {...txt('phone')} /></label>
 
         <h3 className="full pf-h">{t('secFootball')}</h3>

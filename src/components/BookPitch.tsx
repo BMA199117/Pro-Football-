@@ -109,7 +109,7 @@ function markLine(it: Extract<Item, ['mark', ...unknown[]]>, k: string): ReactNo
 }
 
 /** Equipment the coach can make bigger or smaller on the board. */
-export const SCALABLE = new Set(['cone', 'disc', 'dummy', 'pole', 'hurdle', 'arc', 'ladder', 'hoop', 'bib', 'mini', 'goal', 'flag', 'ball', 'text', 'traffic'])
+export const SCALABLE = new Set(['cone', 'disc', 'dummy', 'pole', 'hurdle', 'barrier', 'arc', 'ladder', 'hoop', 'bib', 'mini', 'goal', 'flag', 'ball', 'text', 'traffic'])
 const anchorOf = (it: Item): Pt => (it[0] === 'ladder' ? [((it[1] as number) + (it[3] as number)) / 2, ((it[2] as number) + (it[4] as number)) / 2] : [it[1] as number, it[2] as number])
 /** A field item drawn at its size (scaled around its own position). */
 export function fieldItem(it: Item, i: number, net: string, size = 1): ReactNode {
@@ -141,6 +141,14 @@ export function item(it: Item, i: number, net: string): ReactNode {
     case 'text': return <text key={k} x={it[1]} y={it[2]} fill="#fff" fontSize={6} fontWeight={700} textAnchor="middle" style={{ paintOrder: 'stroke' }} stroke="rgba(0,0,0,.35)" strokeWidth={1.2}>{it[3]}</text>
     case 'circle': return <circle key={k} cx={it[1]} cy={it[2]} r={it[3]} fill="none" stroke="#fff" strokeOpacity={0.8} strokeWidth={0.8} />
     case 'pole': return <g key={k}><ellipse cx={it[1] + 0.3} cy={it[2] + 2.3} rx={2.1} ry={0.7} fill="rgba(0,0,0,.25)" /><ellipse cx={it[1]} cy={it[2] + 2} rx={1.8} ry={0.75} fill="#C62F27" /><line x1={it[1]} y1={it[2] + 2} x2={it[1]} y2={it[2] - 6.5} stroke="#E3463B" strokeWidth={1.1} strokeLinecap="round" /><line x1={it[1] - 0.25} y1={it[2] + 1.5} x2={it[1] - 0.25} y2={it[2] - 6} stroke="rgba(255,255,255,.55)" strokeWidth={0.3} /></g>
+    case 'barrier': { const [, x, y] = it; return (
+      <g key={k} strokeLinecap="round">
+        <ellipse cx={x + 0.4} cy={y + 2} rx={5.4} ry={0.9} fill="rgba(0,0,0,.25)" />
+        <path d={`M${x - 4.2} ${y + 1.8}H${x - 2.6}M${x + 2.6} ${y + 1.8}H${x + 4.2}`} stroke="#2E3833" strokeWidth={0.8} />
+        <path d={`M${x - 3.4} ${y + 1.8}V${y - 2.4}M${x + 3.4} ${y + 1.8}V${y - 2.4}`} stroke="#5B6660" strokeWidth={0.75} />
+        <rect x={x - 4.6} y={y - 3.3} width={9.2} height={1.8} rx={0.5} fill="#F6D83A" stroke="#A88A0E" strokeWidth={0.3} />
+        <path d={`M${x - 1.6} ${y - 3.3}v1.8M${x + 1.6} ${y - 3.3}v1.8`} stroke="#E0453A" strokeWidth={0.9} strokeLinecap="butt" />
+      </g>) }
     case 'hurdle': return it[3]
       ? <path key={k} d={`M${it[1]} ${it[2] - 4}V${it[2] + 4}`} stroke="#F6D83A" strokeWidth={1.8} strokeLinecap="round" />
       : <path key={k} d={`M${it[1] - 4} ${it[2]}H${it[1] + 4}`} stroke="#F6D83A" strokeWidth={1.8} strokeLinecap="round" />
@@ -179,33 +187,80 @@ export function item(it: Item, i: number, net: string): ReactNode {
       const s = { stroke: '#fff', strokeOpacity: 0.92, strokeWidth: 0.75, fill: 'none' }
       const corners = (xs: number[]) => xs.map((cx) => [4, 106].map((cy) => <path key={cx + '-' + cy} d={`M${cx} ${cy + (cy < 50 ? 2 : -2)}A2 2 0 0 ${(cx < 100) === (cy < 50) ? 0 : 1} ${cx + (cx < 100 ? 2 : -2)} ${cy}`} />))
       const spot = (x: number, y: number, r = 0.75) => <circle cx={x} cy={y} r={r} fill="#fff" stroke="none" />
-      if (it[1] === 'full') return (
-        <g key={k} {...s}>
-          <rect x={4} y={4} width={192} height={102} /><line x1={100} y1={4} x2={100} y2={106} /><circle cx={100} cy={55} r={13} />
-          {spot(100, 55, 1)}
-          <rect x={4} y={30} width={24} height={50} /><rect x={172} y={30} width={24} height={50} />
-          <rect x={4} y={43} width={8} height={24} /><rect x={188} y={43} width={8} height={24} />
-          {spot(20, 55)}{spot(180, 55)}
-          <path d="M28 44.8A13 13 0 0 1 28 65.2" /><path d="M172 44.8A13 13 0 0 0 172 65.2" />
-          {corners([4, 196])}
-        </g>
-      )
-      if (it[1] === 'box') return (
-        <g key={k} {...s}>
-          <rect x={4} y={4} width={192} height={102} />
-          <rect x={118} y={8} width={78} height={94} /><rect x={170} y={34} width={26} height={42} />
-          {spot(144, 55, 1)}
-          <path d="M118 36A30 30 0 0 0 118 74" />
-          {corners([196])}
-        </g>
-      )
-      if (it[1] === 'mid') return (
-        <g key={k} {...s}>
-          <rect x={4} y={4} width={192} height={102} /><line x1={100} y1={4} x2={100} y2={106} /><circle cx={100} cy={55} r={24} />
-          {spot(100, 55, 1)}
-          <line x1={52} y1={4} x2={52} y2={106} strokeDasharray="3 2.4" strokeOpacity={0.55} /><line x1={148} y1={4} x2={148} y2={106} strokeDasharray="3 2.4" strokeOpacity={0.55} />
-        </g>
-      )
+      // Markings in FIFA sizes (105 x 68 m): the touchlines span y 4..106, so 1 m = 1.5 units across the pitch;
+      // along it 1 m = sx units. Circles use one radius between the two scales so they stay round.
+      /** one end of the pitch: goal line at x = g, the pitch running towards d (+1 to the right, -1 to the left) */
+      const end = (g: number, d: number, sx: number, sy: number, r: number, cy = 55) => {
+        const box = 16.5 * sx, ga = 5.5 * sx, ps = 11 * sx, bw = 20.16 * sy, gw = 9.16 * sy
+        const bx = g + d * box, dy = Math.sqrt(Math.max(0, r * r - (box - ps) ** 2))
+        return <>
+          <path d={`M${g} ${cy - bw}H${bx}V${cy + bw}H${g}`} />
+          <path d={`M${g} ${cy - gw}H${g + d * ga}V${cy + gw}H${g}`} />
+          {spot(g + d * ps, cy)}
+          {dy > 0 && <path d={`M${bx} ${cy - dy}A${r} ${r} 0 0 ${d > 0 ? 1 : 0} ${bx} ${cy + dy}`} />}
+        </>
+      }
+      if (it[1] === 'full') {
+        const sx = 192 / 105, r = 15
+        return (
+          <g key={k} {...s}>
+            <rect x={4} y={4} width={192} height={102} /><line x1={100} y1={4} x2={100} y2={106} /><circle cx={100} cy={55} r={r} />
+            {spot(100, 55, 1)}
+            {end(4, 1, sx, 1.5, r)}{end(196, -1, sx, 1.5, r)}
+            {corners([4, 196])}
+          </g>
+        )
+      }
+      if (it[1] === 'half' || it[1] === 'halfL') {
+        // one half of the full pitch above; the board zooms onto it (see viewOf)
+        const R = it[1] === 'half', sx = 192 / 105, r = 15, g = R ? 196 : 4, d = R ? -1 : 1
+        return (
+          <g key={k} {...s}>
+            <path d={`M100 4H${g}V106H100Z`} />
+            <path d={`M100 ${55 - r}A${r} ${r} 0 0 ${R ? 1 : 0} 100 ${55 + r}`} />{spot(100, 55, 1)}
+            {end(g, d, sx, 1.5, r)}
+            {corners([g])}
+          </g>
+        )
+      }
+      if (it[1] === 'halfT') {
+        // half pitch lying across, goal at the top: one scale both ways (52.5 m from y 4 to 106)
+        const m = 102 / 52.5, x0 = 100 - 34 * m, x1 = 100 + 34 * m, r = 9.15 * m
+        const box = 16.5 * m, bw = 20.16 * m, ga = 5.5 * m, gw = 9.16 * m, ps = 11 * m, dx = Math.sqrt(r * r - (box - ps) ** 2)
+        return (
+          <g key={k} {...s}>
+            <rect x={x0} y={4} width={x1 - x0} height={102} />
+            <path d={`M${100 - r} 106A${r} ${r} 0 0 1 ${100 + r} 106`} />{spot(100, 106, 1)}
+            <path d={`M${100 - bw} 4V${4 + box}H${100 + bw}V4`} />
+            <path d={`M${100 - gw} 4V${4 + ga}H${100 + gw}V4`} />
+            {spot(100, 4 + ps)}
+            <path d={`M${100 - dx} ${4 + box}A${r} ${r} 0 0 0 ${100 + dx} ${4 + box}`} />
+            <path d={`M${x0} 6A2 2 0 0 0 ${x0 + 2} 4`} /><path d={`M${x1 - 2} 4A2 2 0 0 0 ${x1} 6`} />
+          </g>
+        )
+      }
+      if (it[1] === 'box') {
+        // close-up of the penalty area: one scale both ways, the touchlines are off the picture
+        const sc = 2.3, r = 9.15 * sc, hx = 196 - 52.5 * sc
+        return (
+          <g key={k} {...s}>
+            <line x1={196} y1={4} x2={196} y2={106} />
+            {end(196, -1, sc, sc, r)}
+            <line x1={hx} y1={4} x2={hx} y2={106} /><circle cx={hx} cy={55} r={r} />{spot(hx, 55, 1)}
+          </g>
+        )
+      }
+      if (it[1] === 'mid') {
+        // middle third (35 m) of the pitch, open at both ends
+        const sx = 2.4, r = 16
+        return (
+          <g key={k} {...s}>
+            <line x1={4} y1={4} x2={196} y2={4} /><line x1={4} y1={106} x2={196} y2={106} />
+            <line x1={100} y1={4} x2={100} y2={106} /><circle cx={100} cy={55} r={r} />{spot(100, 55, 1)}
+            {[100 - 17.5 * sx, 100 + 17.5 * sx].map((x) => <line key={x} x1={x} y1={4} x2={x} y2={106} strokeDasharray="3 2.4" strokeOpacity={0.55} />)}
+          </g>
+        )
+      }
       if (it[1] === 'grid') return (
         <g key={k} {...s}>
           <rect x={20} y={10} width={160} height={90} />
@@ -275,10 +330,19 @@ export function playerDot(t: Team, at: Pt, l: string | undefined, k: string, siz
 }
 export const ballDot = (at: Pt, k: string, size = 1) => soccerBall(at[0], at[1], 2.6 * size, k)
 
+/** Visible part of the 200 x 110 drawing, as [x, width]: a half pitch shows only its half. */
+export type View = [number, number]
+const FULL_VIEW: View = [0, 200]
+export function viewOf(sc: { field: Item[] }): View {
+  const k = sc.field.find((it) => it[0] === 'pitch')?.[1]
+  return k === 'half' ? [96, 104] : k === 'halfL' ? [0, 104] : k === 'halfT' ? [30, 140] : FULL_VIEW
+}
+
 /** Pitch frame with grass and the defs shared by both views. */
-export function Frame({ id, children, maxHeight, svg }: { id: string; children: ReactNode; maxHeight?: number; svg?: React.SVGProps<SVGSVGElement> & { ref?: React.Ref<SVGSVGElement> } }) {
+export function Frame({ id, children, maxHeight, svg, view = FULL_VIEW }: { id: string; children: ReactNode; maxHeight?: number; svg?: React.SVGProps<SVGSVGElement> & { ref?: React.Ref<SVGSVGElement> }; view?: View }) {
+  const style = { maxHeight, '--ar': view[1] / 110, ...svg?.style } as React.CSSProperties
   return (
-    <svg className="pitch" viewBox="0 0 200 110" style={{ maxHeight }} role="img" aria-hidden="true" {...svg}>
+    <svg className="pitch" viewBox={`${view[0]} 0 ${view[1]} 110`} role="img" aria-hidden="true" {...svg} style={style}>
       <defs>
         <marker id={id + 'w'} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#fff" /></marker>
         <marker id={id + 'r'} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10Z" fill={LINE.run} /></marker>
@@ -325,7 +389,7 @@ export function BookStatic({ scene, maxHeight }: { scene: BookScene; maxHeight?:
   // balls at the start; a ball that only comes later shows where it enters
   const start = trs.map((t) => ballAt(scene, t, 0) ?? (() => { const k = t.findIndex((b) => b !== 0); return k >= 0 ? ballAt(scene, t, k) : null })()).filter(Boolean) as Pt[]
   return (
-    <Frame id={id} maxHeight={maxHeight}>
+    <Frame id={id} maxHeight={maxHeight} view={viewOf(scene)}>
       {scene.field.map((it, i) => fieldItem(it, i, id + 'net', scene.fs?.[i]))}
       <MarkPaths scene={scene} ms={marks(scene, 0, bookSteps(scene) - 1)} id={id} />
       {spreadAt(scene, 0).map(({ p, at }) => playerDot(p.t, at, p.l, 'p' + p.id, scene.ps))}
@@ -347,7 +411,7 @@ export function BookFrame({ scene, t, maxHeight, step, stepOpacity = 1 }: { scen
     for (const p of scene.players) { const a = posAt(scene, p, step), b = posAt(scene, p, step + 1); if (!p.quiet && Math.hypot(b[0] - a[0], b[1] - a[1]) > 1.5) movers.add(p.id) }
   }
   return (
-    <Frame id={id} maxHeight={maxHeight}>
+    <Frame id={id} maxHeight={maxHeight} view={viewOf(scene)}>
       {scene.field.map((it, i) => fieldItem(it, i, id + 'net', scene.fs?.[i]))}
       {step !== undefined && step > 0 && <MarkPaths scene={scene} ms={marks(scene, step - 1, Math.min(step, scene.steps - 1))} id={id} opacity={0.2} />}
       {step !== undefined && step < scene.steps - 1 && stepOpacity > 0 && <MarkPaths scene={scene} ms={marks(scene, step, step + 1)} id={id} opacity={stepOpacity} />}

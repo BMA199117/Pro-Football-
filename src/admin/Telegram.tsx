@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../sync'
+import { ChannelPosts } from './ChannelPosts'
 
 interface Status {
   error?: string
@@ -126,6 +127,8 @@ export function Telegram() {
         </div>
         <p className="muted small">«Botni sozlash» Telegram'ga sayt manzilini ({st.appUrl}), menyu tugmasini, buyruqlarni (/start, /help, /stop) va o'zbekcha/ruscha tavsifni yuboradi. Domen o'zgarsa, qayta bosing.</p>
       </section>
+
+      <ChannelPosts call={call} />
 
       <section className="panel">
         <h2 className="label">Murabbiylarga xabar yuborish</h2>
