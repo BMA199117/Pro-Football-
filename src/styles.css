@@ -1334,3 +1334,4 @@ th { font-size: 12.5px }
   .pp-cmp td[data-l]::before { content: attr(data-l); display: block; font-size: 11px; color: var(--muted) }
   .pp-cmp .pp-lv { min-width: 0; margin-top: 4px }
 }
+.src-link { align-self: flex-start; text-decoration: none }

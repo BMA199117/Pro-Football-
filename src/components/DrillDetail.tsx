@@ -15,6 +15,7 @@ import { ageText } from '../ages'
 import { DrillForm } from './DrillForm'
 import { DrillShare } from './DrillShare'
 import { PaywallBody } from '../premium/Locked'
+import { SOURCE_LINKS } from '../sources'
 
 export function DrillDetail({ drill: drill0, onClose, top }: { drill: Drill; onClose: () => void; top?: React.ReactNode }) {
   const { t, L, months, lang } = useT()
@@ -79,6 +80,9 @@ export function DrillDetail({ drill: drill0, onClose, top }: { drill: Drill; onC
       </div>
       <DrillViews id={drill.id} type={drill.dia} />
       {drill.video && <Video url={drill.video} />}
+      {drill.source && SOURCE_LINKS[drill.source] && (
+        <a className="btn ghost src-link" href={SOURCE_LINKS[drill.source]} target="_blank" rel="noopener noreferrer"><Ic n="link" />{t('openFifa')}</a>
+      )}
       {sceneOf(drill.id) && <LineKey scene={sceneOf(drill.id)!} label={(k) => t(({ run: 'kRun', drib: 'kDrib', pass: 'kPass', shot: 'kShot', lob: 'kLob' } as const)[k])} />}
       {L(drill.desc) && <p className="lead">{L(drill.desc)}</p>}
       {ben && (
