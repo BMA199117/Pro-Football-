@@ -1,7 +1,8 @@
 // Admin panel → "Telegram bot". Only for admins (checked with the same is_admin() as the rest of the app).
-// POST { action: 'status' | 'setup' | 'broadcast', ... } with Authorization: Bearer <admin's access token>.
+// POST { action: 'status' | 'setup' | 'broadcast' | 'posts_status' | 'channel_set' | 'posts_run', ... } with Authorization: Bearer <admin's access token>.
 import { config, json, tg, sb, isAdmin, bearer, webhookSecret } from './_lib.js'
 import { appUrl, openButton } from './webhook.js'
+import { getConfig, setConfig, processDue } from './cron.js'
 
 const BATCH = 30 // Cloudflare's free plan allows 50 outgoing requests per call
 
@@ -98,6 +99,32 @@ export async function onRequestPost({ request, env }) {
     if (gone.length) await sb(cfg, `/rest/v1/tg_users?tg_id=in.(${gone.join(',')})`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ blocked: true, subscribed: false }) })
     return json({ sent, failed, next: rows.length === BATCH ? rows[rows.length - 1].tg_id : null })
   }
+
+  /* ---------- scheduled channel posts (cron.js) ---------- */
+  if (body.action === 'posts_status') {
+    const [channel, cron] = await Promise.all([getConfig(cfg, 'channel'), getConfig(cfg, 'cron')])
+    return json({ channel: channel || null, lastRun: cron ? cron.last_run || null : null, tableMissing: !cron })
+  }
+
+  if (body.action === 'channel_set') {
+    // accept @name, t.me/name links or a numeric id (-100…)
+    let id = String(body.chat || '').trim().replace(/^https?:\/\/t\.me\//i, '').replace(/\/.*$/, '')
+    if (!id) return json({ error: 'bad_chat' }, 400)
+    if (!/^-?\d+$/.test(id) && !id.startsWith('@')) id = '@' + id
+    const chat = await tg(cfg.token, 'getChat', { chat_id: id })
+    if (!chat.ok) return json({ error: 'chat_not_found', detail: chat.description })
+    const me = await tg(cfg.token, 'getMe')
+    const member = await tg(cfg.token, 'getChatMember', { chat_id: chat.result.id, user_id: me.result.id })
+    const st = member.ok ? member.result : null
+    const canPost = st && (st.status === 'creator' || (st.status === 'administrator' && (chat.result.type !== 'channel' || st.can_post_messages)))
+    if (!canPost) return json({ error: 'bot_not_admin', title: chat.result.title || id })
+    const value = { chat_id: chat.result.id, title: chat.result.title || id, username: chat.result.username || null }
+    const saved = await setConfig(cfg, 'channel', value)
+    if (!saved.ok) return json({ error: 'save_failed', detail: saved.data })
+    return json({ ok: true, channel: value })
+  }
+
+  if (body.action === 'posts_run') return json(await processDue(cfg, url))
 
   return json({ error: 'bad_action' }, 400)
 }
