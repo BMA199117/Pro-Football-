@@ -211,6 +211,8 @@ const ROWS: Row[] = [
 
 // FIFA Training Centre sessions: free for every coach (see library-ftc.ts)
 ROWS.push(
+  ['ftcft', '11–12', 'U12', 'ftcFt', ["FIFA: to'pni birinchi teginishda yo'naltirish", 'FIFA: направление мяча первым касанием'],
+    ["Doirada badan qizdirish, qabul qilib zarba, 2×2 va sonlar bo'yicha o'yin", 'Разминка в круге, приём и удар, 2×2 и игра по числам'], ['ftcft-1', 'ftcft-2', 'ftcft-3', 'ftcft-4'], ['ftcft-5', 'ftcft-6'], ['ftcft-7']],
   ['ftc94', '9–10', 'U10', 'ftc94', ["FIFA: «Pas ber va harakatlan» (#94)", 'FIFA: «Отдай и двигайся» (#94)'],
     ["Pasdan keyin bo'sh joyga ochilish, qanot darvozachalari bilan 5×5", 'Открывание после паса, 5×5 с фланговыми воротцами'], ['ftc94-1'], ['ftc94-2'], ['ftc94-3']],
 )
