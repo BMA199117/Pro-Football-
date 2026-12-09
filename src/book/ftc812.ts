@@ -1,4 +1,4 @@
-import type { BookScene, More, Pt, Step } from './scene'
+import type { BookScene, More } from './scene'
 import { keepBall } from './more-util'
 import { S, settle, settleMore } from './ftc-util'
 
@@ -6,65 +6,8 @@ import { S, settle, settleMore } from './ftc-util'
  * FIFA Training Centre, Grassroots 8–12 sessions. FIFA gives the organisation in words only,
  * so the drawings follow the written organisation; sizes are our suggestion. Ids: ftc<number>-<part>.
  */
-const pairs = (xs: [number, number][], gap = 4): number[] => xs.flatMap(([x, y]) => [x, y - gap, x, y + gap])
 
 // ---------- #51 Training technique ----------
-// 1 — groups of three dribble through a corridor (inside and outside of the foot), weave and change direction,
-// then come back round the outside; the next three wait at the start.
-const CORR: BookScene['field'] = [['cones', 'y', [50, 38, 70, 38, 90, 38, 110, 38, 130, 38, 150, 38, 50, 72, 70, 72, 90, 72, 110, 72, 130, 72, 150, 72]]]
-const g51a: BookScene = {
-  ...S, steps: 5,
-  notes: {
-    0: ["Uch o'yinchi yo'lak bo'ylab oyoq ichi va tashqi tomoni bilan olib yuradi", 'Трое ведут мяч по коридору внутренней и внешней стороной стопы'],
-    2: ["Yo'nalishni keskin o'zgartiring", 'Резко смените направление'],
-    4: ["Tashqaridan qaytishda boshqa usulda olib yuring", 'Обратно по внешней стороне ведите мяч другим способом'],
-  },
-  field: CORR,
-  players: [
-    { id: 'a1', t: 'r', ball: true, p: [[40, 48], [[60, 46], [76, 52], [90, 46]], [[104, 52], [118, 44]], [[134, 50], [156, 48]], [[164, 36], [140, 26], [112, 24]]] },
-    { id: 'a2', t: 'r', ball: true, p: [[40, 55], [[58, 58], [74, 54], [88, 58]], [[100, 54], [116, 58]], [[134, 56], [158, 56]], [[166, 40], [150, 20], [126, 18]]] },
-    { id: 'a3', t: 'r', ball: true, p: [[40, 62], [[60, 64], [76, 60], [92, 65]], [[106, 62], [120, 66]], [[136, 64], [156, 64]], [[160, 76], [140, 86], [102, 86]]] },
-    { id: 'r4', t: 'b', ball: true, p: [[18, 44], [18, 44], [18, 44], [40, 48]] },
-    { id: 'r5', t: 'b', ball: true, p: [[18, 55], [18, 55], [18, 55], [40, 55]] },
-    { id: 'r6', t: 'b', ball: true, p: [[18, 66], [18, 66], [18, 66], [40, 62]] },
-  ],
-}
-// continuation: the next three do the same, the first three walk back to the start
-const m51a: More = {
-  n: 4,
-  p: {
-    r4: g51a.players[0].p.slice(1), r5: g51a.players[1].p.slice(1), r6: g51a.players[2].p.slice(1),
-    a1: [[84, 26], [[56, 30], [30, 36]], [18, 44]], a2: [[96, 18], [[66, 22], [36, 30]], [18, 55]], a3: [[74, 86], [[52, 82], [30, 74]], [18, 66]],
-  },
-}
-
-// 2 — four areas, a different way of moving the ball in each; groups rotate after a few minutes.
-const A4: BookScene['field'] = [['area', 20, 10, 75, 42, ''], ['area', 105, 10, 75, 42, ''], ['area', 20, 58, 75, 42, ''], ['area', 105, 58, 75, 42, ''],
-  ['text', 24, 16, '1'], ['text', 109, 16, '2'], ['text', 24, 64, '3'], ['text', 109, 64, '4']]
-const g51b: BookScene = {
-  ...S, steps: 5,
-  notes: {
-    0: ["1: oyoq ichi bilan pas. 2: olib yurib pas. 3: bir teginishda. 4: havodan uzatish", '1: пас внутренней стороной. 2: ведение и пас. 3: в одно касание. 4: передача верхом'],
-    4: ["Bir necha daqiqadan keyin guruhlar keyingi maydonchaga o'tadi", 'Через несколько минут группы переходят на следующую площадку'],
-  },
-  field: A4,
-  players: [
-    { id: 'r1', t: 'r', p: [[34, 24], [30, 34], [30, 34], [36, 26], [36, 26]] },
-    { id: 'r2', t: 'r', p: [[80, 22], [80, 22], [76, 32], [76, 32], [82, 24]] },
-    { id: 'r3', t: 'r', p: [[56, 44], [56, 44], [56, 44], [50, 40], [50, 40]] },
-    { id: 'b1', t: 'b', p: [[120, 22], [136, 30], [136, 30], [124, 26], [124, 26]] },
-    { id: 'b2', t: 'b', p: [[166, 22], [166, 22], [166, 24], [156, 40], [156, 40]] },
-    { id: 'b3', t: 'b', p: [[124, 44], [124, 44], [126, 44], [126, 44], [124, 44]] },
-    { id: 'y1', t: 'y', p: [[34, 72], [38, 82], [38, 82], [34, 72], [34, 72]] },
-    { id: 'y2', t: 'y', p: [[80, 70], [80, 70], [74, 80], [74, 80], [80, 70]] },
-    { id: 'y3', t: 'y', p: [[56, 92], [56, 92], [56, 92], [62, 88], [62, 88]] },
-    { id: 'w1', t: 'w', p: [[122, 72], [122, 72], [126, 80], [126, 80], [122, 74]] },
-    { id: 'w2', t: 'w', p: [[164, 70], [164, 70], [164, 70], [160, 82], [160, 82]] },
-    { id: 'w3', t: 'w', p: [[142, 94], [142, 94], [142, 94], [142, 94], [140, 92]] },
-  ],
-  balls: [['r1', 'r2', 'r3', 'r1', 'r2'], ['b1', 'b1', 'b2', 'b2', 'b3'], ['y1', 'y2', 'y3', 'y1', 'y2'], ['w1', 'w1', 'w2', 'w2', 'w3']],
-}
-
 // 3 — 3v3 with no goals: a team scores by hitting a cone at the opponents' end. Encourage 1v1 dribbling.
 const g51c: BookScene = {
   ...S, steps: 5,
@@ -129,32 +72,6 @@ const m54a: More = {
   b: [['p6', 'p6'], ['p1', 'p1'], ['p2', 'p2'], ['p3', 'p3'], [[114, 104], [114, 104]], ['p5', 'p5']],
 }
 
-// 2 — three teams, small gates all over the area; each team collects ten passes through gates.
-const GATES: Pt[] = [[65, 30], [100, 22], [135, 30], [65, 80], [100, 88], [135, 80], [100, 55]]
-const g54b: BookScene = {
-  ...S, steps: 5,
-  notes: {
-    0: ["Uch jamoa: har biri darvozachalar orqali 10 ta pas yig'adi", 'Три команды: каждая набирает 10 передач через воротца'],
-    1: ["Pas faqat darvozacha orasidan o'tsa hisoblanadi", 'Пас засчитывается, только если мяч прошёл через воротца'],
-  },
-  field: [['area', 30, 8, 140, 94, 'co'], ['cones', 'y', pairs(GATES)]],
-  players: [
-    { id: 'r1', t: 'r', p: [[52, 30], [52, 30], [58, 40], [56, 46], [54, 48]] },
-    { id: 'r2', t: 'r', p: [[80, 40], [78, 32], [[84, 42], [88, 52]], [88, 52], [86, 46]] },
-    { id: 'r3', t: 'r', p: [[118, 62], [114, 60], [113, 58], [112, 56], [[120, 48], [124, 40]]] },
-    { id: 'r4', t: 'r', p: [[48, 64], [50, 62], [58, 64], [68, 66], [72, 66]] },
-    { id: 'b1', t: 'b', p: [[122, 80], [122, 80], [122, 78], [118, 72], [116, 70]] },
-    { id: 'b2', t: 'b', p: [[152, 84], [150, 82], [148, 80], [[140, 90], [114, 92]], [112, 92]] },
-    { id: 'b3', t: 'b', p: [[82, 98], [84, 96], [86, 94], [88, 90], [88, 88]] },
-    { id: 'b4', t: 'b', p: [[150, 62], [152, 64], [156, 68], [154, 72], [150, 70]] },
-    { id: 'y1', t: 'y', p: [[88, 20], [88, 20], [88, 20], [92, 16], [94, 14]] },
-    { id: 'y2', t: 'y', p: [[116, 14], [114, 16], [112, 20], [[118, 26], [122, 30]], [122, 30]] },
-    { id: 'y3', t: 'y', p: [[156, 44], [152, 40], [150, 36], [148, 32], [148, 30]] },
-    { id: 'y4', t: 'y', p: [[40, 90], [44, 86], [48, 82], [50, 78], [50, 76]] },
-  ],
-  balls: [['r1', 'r2', 'r2', 'r3', 'r3'], ['b1', 'b1', 'b2', 'b2', 'b3'], ['y1', 'y1', 'y2', 'y2', 'y3']],
-}
-
 // 3 — 4v4 in a square, the third team stands in the corners as targets; points for passes to a corner player.
 const g54c: BookScene = {
   ...S, steps: 5,
@@ -191,40 +108,6 @@ const m54c: More = {
 }
 
 // ---------- #60 From building possession to goal-scoring ----------
-// 1 — volleyball by hand: two teams in their end zones, a free zone in the middle; throw into a space
-// the other team can't reach, catch it (2 points direct, 1 point after a bounce).
-const g60a: BookScene = {
-  ...S, steps: 5, noteOnly: [0, 2, 5],
-  notes: {
-    0: ["O'rtadagi zona bo'sh. Qizil o'yinchi to'pni raqib zonasidagi bo'sh joyga havodan tashlaydi", 'Средняя зона свободна. Красный игрок бросает мяч верхом в свободное место в зоне соперника'],
-    1: ["Ko'k o'yinchi to'pni yerga tushirmay ilib oladi: 2 ochko", 'Синий игрок ловит мяч без отскока: 2 очка'],
-    2: ["Ko'k o'yinchi to'pni qizillar zonasidagi bo'sh joyga tashlaydi", 'Синий игрок бросает мяч в свободное место в зоне красных'],
-    3: ["Bir sakrashdan keyin ilib olinsa, 1 ochko", 'Поймали после одного отскока: 1 очко'],
-    5: ["Qizil o'yinchi to'pni ko'klar zonasidagi bo'sh joyga tashlaydi", 'Красный игрок бросает мяч в свободное место в зоне синих'],
-  },
-  field: [['area', 30, 20, 140, 70, 'co'], ['line', 90, 20, 90, 90, true], ['line', 110, 20, 110, 90, true]],
-  players: [
-    { id: 'r1', t: 'r', p: [[72, 55]] },
-    { id: 'r2', t: 'r', p: [[50, 34]] },
-    { id: 'r3', t: 'r', p: [[48, 72]] },
-    { id: 'r4', t: 'r', p: [[72, 84], [72, 84], [70, 82], [64, 78], [60, 75]] },
-    { id: 'r5', t: 'r', p: [[76, 32]] },
-    { id: 'r6', t: 'r', p: [[38, 54]] },
-    { id: 'b1', t: 'b', p: [[128, 55]] },
-    { id: 'b2', t: 'b', p: [[150, 32], [143, 38], [141, 40], [141, 40]] },
-    { id: 'b3', t: 'b', p: [[150, 76]] },
-    { id: 'b4', t: 'b', p: [[128, 82]] },
-    { id: 'b5', t: 'b', p: [[124, 30]] },
-    { id: 'b6', t: 'b', p: [[160, 56]] },
-  ],
-  balls: [['r1', [140, 40, 2], 'b2', [61, 75, 2], 'r4']],
-}
-const m60a: More = {
-  n: 3,
-  p: { r4: [[64, 72], [66, 70]], b3: [[150, 76], [[148, 70], [146, 66]], [146, 66]], b6: [[156, 60], [154, 62]] },
-  b: [['r4', [146, 66, 2], 'b3']],
-}
-
 // 2 — 6v6 possession: ten passes in a row win a point, then the ball goes to the other team.
 const g60b: BookScene = {
   ...S, steps: 5,
@@ -392,31 +275,6 @@ const m61c: More = {
 }
 
 // ---------- #87 Find the gap ----------
-// 1 — number relay: four teams in lines, every player has a number; the coach calls a number and
-// those players run round their own team and back. First back wins a point for the team.
-const COLS: [number, 'r' | 'b' | 'y' | 'w'][] = [[46, 'r'], [82, 'b'], [118, 'y'], [154, 'w']]
-const relay = (x: number, n: number): Step[] => {
-  if (n === 3) return [[x, 60], [[x + 10, 60], [x + 10, 32]], [[x, 24], [x - 10, 32], [x - 10, 78]], [[x, 86], [x + 10, 78], [x + 10, 64]], [x, 60]]
-  return [[x, 30 + n * 10]]
-}
-const g87a: BookScene = {
-  ...S, steps: 5,
-  notes: {
-    0: ["Murabbiy raqamni aytadi: «3!»", 'Тренер называет номер: «3!»'],
-    1: ["Har jamoaning 3-raqami o'z jamoasini aylanib yuguradi", 'Номер 3 каждой команды обегает свою команду'],
-    4: ["Birinchi qaytgan o'yinchi jamoasiga 1 ochko", 'Команде первого вернувшегося 1 очко'],
-  },
-  field: [],
-  players: [
-    { id: 'co', t: 'c', l: 'T', p: [[100, 100]] },
-    ...COLS.flatMap(([x, t]) => [1, 2, 3, 4].map((n) => ({ id: `${t}${n}`, t, l: String(n), p: relay(x, n) }))),
-  ],
-}
-const m87a: More = {
-  n: 4,
-  p: Object.fromEntries(COLS.map(([x, t]) => [`${t}1`, [[[x + 10, 40], [x + 10, 78]], [[x, 86], [x - 10, 78], [x - 10, 32]], [[x, 24], [x + 10, 32], [x + 6, 38]], [x, 40]] as Step[]])),
-}
-
 // 2 — 3v1 round a triangle of cones: each side of the triangle is a goal; the keeper inside
 // follows the ball and covers the nearest side. Change the keeper every minute.
 const g87b: BookScene = {
@@ -463,16 +321,15 @@ const g87c: BookScene = {
 }
 
 export const FTC_812: Record<string, BookScene> = {
-  'ftc51-1': settle(g51a), 'ftc51-2': settle(g51b), 'ftc51-3': settle(g51c),
-  'ftc54-1': settle(g54a), 'ftc54-2': settle(g54b), 'ftc54-3': settle(g54c),
-  'ftc60-1': settle(g60a), 'ftc60-2': settle(g60b), 'ftc60-3': settle(g60c),
+  'ftc51-3': settle(g51c),
+  'ftc54-1': settle(g54a), 'ftc54-3': settle(g54c),
+  'ftc60-2': settle(g60b), 'ftc60-3': settle(g60c),
   'ftc61-1': settle(g61a), 'ftc61-2': settle(g61b), 'ftc61-3': settle(g61c),
-  'ftc87-1': settle(g87a), 'ftc87-2': settle(g87b), 'ftc87-3': settle(g87c),
+  'ftc87-2': settle(g87b), 'ftc87-3': settle(g87c),
 }
 export const MORE_FTC_812: Record<string, More> = {
-  'ftc51-1': settleMore(m51a, g51a), 'ftc51-2': keepBall(settle(g51b), 3, 60), 'ftc51-3': settleMore(m51c, g51c),
+  'ftc51-3': settleMore(m51c, g51c),
   'ftc54-1': settleMore(m54a, g54a), 'ftc54-3': settleMore(m54c, g54c),
-  'ftc60-1': settleMore(m60a, g60a), 'ftc60-2': keepBall(settle(g60b), 4), 'ftc60-3': settleMore(m60c, g60c),
+  'ftc60-2': keepBall(settle(g60b), 4), 'ftc60-3': settleMore(m60c, g60c),
   'ftc61-1': settleMore(m61a, g61a), 'ftc61-2': keepBall(settle(g61b), 3), 'ftc61-3': settleMore(m61c, g61c),
-  'ftc87-1': settleMore(m87a, g87a),
 }
