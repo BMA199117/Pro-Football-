@@ -109,6 +109,8 @@ export interface BookScene {
    * that stops everyone: [uz, ru].
    */
   notes?: Record<number, [string, string]>
+  /** steps whose note is the whole text (the generated lines would misread the move, e.g. players leaving their balls) */
+  noteOnly?: number[]
 }
 
 /**
