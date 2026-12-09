@@ -5,6 +5,9 @@
 --   tg_posts     one row per post: text, optional photo/video (public URL in the "media" bucket), when to send.
 --   tg_config    server-only settings: the channel ('channel'), the scheduler's secret and last run ('cron').
 --   Every 5 minutes pg_cron calls the site's /api/tg/cron (pg_net), which sends the posts that are due.
+--   Review: a post with approved = false is not sent. A day before its time the bot shows it to the
+--   reviewer (tg_config 'reviewer', linked from the admin panel) with "Chiqarish" / "Bekor qilish" buttons.
+--   Posts written in the admin panel are saved as approved; posts added by SQL wait for the review.
 --
 -- If the site moves to another domain, change the URL once:
 --   update public.tg_config set value = jsonb_set(value, '{url}', '"https://new-domain.uz"') where key = 'cron';
@@ -20,12 +23,17 @@ create table if not exists public.tg_posts (
   sent_at     timestamptz,
   message_id  bigint,
   error       text,
+  approved    boolean not null default false,
+  review_sent_at timestamptz,
   created_by  uuid default auth.uid() references auth.users(id) on delete set null,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now(),
   constraint tg_posts_not_empty check (length(text) > 0 or media_url is not null),
   constraint tg_posts_text_len check (length(text) <= 4096)
 );
+-- added later: safe on a table made by an older version of this file
+alter table public.tg_posts add column if not exists approved boolean not null default false;
+alter table public.tg_posts add column if not exists review_sent_at timestamptz;
 create index if not exists tg_posts_due on public.tg_posts(send_at) where status = 'scheduled';
 
 alter table public.tg_posts enable row level security;
@@ -58,7 +66,7 @@ begin
   update public.tg_posts p set status = 'sending', updated_at = now()
   where p.id in (
     select id from public.tg_posts
-    where status = 'scheduled' and send_at <= now()
+    where status = 'scheduled' and approved and send_at <= now()
     order by send_at, id
     limit greatest(1, least(n, 20))
     for update skip locked
@@ -84,4 +92,5 @@ $job$);
 
 select 'telegram posts: ok' as result,
        (select count(*) from public.tg_posts) as posts,
+       (select count(*) from public.tg_posts where status = 'scheduled' and not approved) as waiting_review,
        (select count(*) from cron.job where jobname = 'pf-tg-posts') as scheduler;

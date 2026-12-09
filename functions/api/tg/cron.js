@@ -5,6 +5,17 @@ import { config, json, tg, sb } from './_lib.js'
 
 const PER_RUN = 5 // posts per call; Cloudflare's free plan allows 50 outgoing requests per call
 const CAPTION = 1024 // Telegram's limit for a photo/video caption
+const REVIEW_AHEAD = 24 * 3600e3 // show a post to the reviewer this long before it goes out
+const REVIEWS_PER_RUN = 3
+
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
+const WEEKDAYS = ['yakshanba', 'dushanba', 'seshanba', 'chorshanba', 'payshanba', 'juma', 'shanba']
+/** "14-dekabr, dushanba, 19:00" in Tashkent time (UTC+5, no daylight saving). */
+export function tashkent(iso) {
+  const d = new Date(Date.parse(iso) + 5 * 3600e3)
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getUTCDate()}-${MONTHS[d.getUTCMonth()]}, ${WEEKDAYS[d.getUTCDay()]}, ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`
+}
 
 export const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -68,12 +79,48 @@ export async function sendPost(cfg, chatId, post, appUrl) {
   return { ok: true, message_id: id }
 }
 
+/** Show one post to the reviewer: the post itself as it will look in the channel, then the question with two buttons. */
+export async function sendReview(cfg, chatId, post) {
+  const shown = await sendPost(cfg, chatId, { ...post, button: false }, null)
+  const late = Date.parse(post.send_at) <= Date.now()
+  const head = shown.ok
+    ? `⬆️ <b>Shu post ${late ? 'tasdiqlangan zahoti' : tashkent(post.send_at) + ' da'} kanalga chiqadi.</b>`
+    : `⚠️ Postni ko'rsatib bo'lmadi (${escapeHtml(String(shown.error || '').slice(0, 200))}). Admin panelda tekshiring. Vaqti: ${tashkent(post.send_at)}.`
+  return tg(cfg.token, 'sendMessage', {
+    chat_id: chatId,
+    text: `${head}\nChiqarilsinmi? Tasdiqlamasangiz, chiqmaydi.`,
+    parse_mode: 'HTML',
+    reply_parameters: shown.ok ? { message_id: shown.message_id, allow_sending_without_reply: true } : undefined,
+    reply_markup: { inline_keyboard: [[{ text: '✅ Chiqarish', callback_data: `rv:ok:${Number(post.id)}` }, { text: '❌ Bekor qilish', callback_data: `rv:no:${Number(post.id)}` }]] },
+  })
+}
+
+/** Posts waiting for review whose time is less than a day away: each is shown to the reviewer once. */
+async function sendReviews(cfg) {
+  const reviewer = await getConfig(cfg, 'reviewer')
+  if (!reviewer || !reviewer.chat_id) return 0
+  const until = new Date(Date.now() + REVIEW_AHEAD).toISOString()
+  const r = await sb(cfg, `/rest/v1/tg_posts?select=id&status=eq.scheduled&approved=eq.false&review_sent_at=is.null&send_at=lte.${encodeURIComponent(until)}&order=send_at.asc&limit=${REVIEWS_PER_RUN}`)
+  if (!r.ok) return 0
+  let shown = 0
+  for (const { id } of r.data || []) {
+    // mark first, so a parallel run (scheduler + admin panel) does not show the same post twice
+    const c = await sb(cfg, `/rest/v1/tg_posts?id=eq.${Number(id)}&review_sent_at=is.null`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ review_sent_at: new Date().toISOString() }) })
+    const post = c.ok && Array.isArray(c.data) ? c.data[0] : null
+    if (!post) continue
+    await sendReview(cfg, reviewer.chat_id, post)
+    shown++
+  }
+  return shown
+}
+
 /** Send every post that is due (up to PER_RUN). Used by the scheduler and by the admin panel. */
 export async function processDue(cfg, appUrl) {
   const channel = await getConfig(cfg, 'channel')
   const cron = (await getConfig(cfg, 'cron')) || {}
   await setConfig(cfg, 'cron', { ...cron, last_run: new Date().toISOString() })
-  if (!channel || !channel.chat_id) return { sent: 0, failed: 0, note: 'no_channel' }
+  const reviews = await sendReviews(cfg)
+  if (!channel || !channel.chat_id) return { sent: 0, failed: 0, reviews, note: 'no_channel' }
 
   const claim = await sb(cfg, '/rest/v1/rpc/tg_claim_due_posts', { method: 'POST', body: JSON.stringify({ n: PER_RUN }) })
   if (!claim.ok) return { error: 'claim_failed', detail: claim.data }
@@ -88,7 +135,7 @@ export async function processDue(cfg, appUrl) {
     if (res.ok) sent++
     else failed++
   }
-  return { sent, failed }
+  return { sent, failed, reviews }
 }
 
 export async function onRequestPost({ request, env }) {
