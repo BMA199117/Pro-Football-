@@ -98,6 +98,10 @@ soatini belgilaysiz, server ularni Telegram kanalga o'zi joylaydi.
 1. Supabase → SQL Editor'da `supabase/telegram-posts.sql` ni ishga tushiring (jadval va har 5 daqiqalik jadvalchi: pg_cron + pg_net).
 2. Botni kanalga administrator qilib qo'shing («Xabar joylash» huquqi bilan).
 3. Admin panelda kanal manzilini (`@kanal_nomi`) yozib «Kanalni ulash» ni bosing.
+4. «Telegram'da tasdiqlashni ulash» ni bosing va botda «Start» ni bosing. Shundan keyin har bir post chiqishidan
+   bir kun oldin bot uni sizga shaxsiy chatda ko'rsatadi, ostida «✅ Chiqarish» va «❌ Bekor qilish» tugmalari bo'ladi.
+   Tasdiqlanmagan post kanalga chiqmaydi. Admin panelda yozilgan postlar tasdiqlangan hisoblanadi, SQL bilan qo'shilganlari
+   (`approved = false`) tasdiqni kutadi. Admin paneldagi «Tasdiqlash» tugmasi ham shu ishni qiladi.
 
 Rasmlar Supabase'ning `media` papkasiga yuklanadi (rasm 5 MB gacha, video 20 MB gacha). Sayt domeni o'zgarsa,
 `telegram-posts.sql` boshidagi izohdagi bitta `update` buyrug'ini ishga tushiring.

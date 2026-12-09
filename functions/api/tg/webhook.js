@@ -1,5 +1,6 @@
 // Telegram calls this for every message to the bot (set up from the admin panel: Telegram bot → "Botni sozlash").
-import { config, json, tg, webhookSecret, saveTgUser, langOf } from './_lib.js'
+import { config, json, tg, sb, webhookSecret, saveTgUser, langOf } from './_lib.js'
+import { getConfig, setConfig, tashkent } from './cron.js'
 
 export const TEXT = {
   uz: {
@@ -27,6 +28,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (request.headers.get('X-Telegram-Bot-Api-Secret-Token') !== (await webhookSecret(cfg.token))) return json({ ok: false }, 401)
 
   const update = await request.json().catch(() => null)
+  if (update && update.callback_query) {
+    if (!cfg.missing.length) await onReviewButton(cfg, update.callback_query)
+    return json({ ok: true })
+  }
   const msg = update && update.message
   // Someone blocked or unblocked the bot: stop or resume news for them.
   const member = update && update.my_chat_member
@@ -43,7 +48,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const cmd = String(msg.text || '').trim().split(/[\s@]/)[0].toLowerCase()
   const say = (text, markup) => tg(cfg.token, 'sendMessage', { chat_id: msg.chat.id, text, parse_mode: 'HTML', reply_markup: markup, link_preview_options: { is_disabled: true } })
 
-  if (cmd === '/start') {
+  const arg = String(msg.text || '').trim().split(/\s+/)[1] || ''
+  if (cmd === '/start' && arg.startsWith('rv_') && !cfg.missing.length) {
+    await linkReviewer(cfg, msg, arg.slice(3), say)
+  } else if (cmd === '/start') {
     if (!cfg.missing.length) waitUntil(saveTgUser(cfg, msg.from, { subscribed: true, blocked: false }))
     await say(t.hello(escapeHtml(msg.from.first_name || '')), openButton(lang, url))
   } else if (cmd === '/stop') {
@@ -58,3 +66,43 @@ export async function onRequestPost({ request, env, waitUntil }) {
 }
 
 export const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+/** /start rv_<code> from the link in the admin panel: this chat becomes the one that reviews channel posts. */
+async function linkReviewer(cfg, msg, code, say) {
+  const want = await getConfig(cfg, 'review_code')
+  const fresh = want && want.code && want.exp && Date.now() < Date.parse(want.exp)
+  if (!fresh || code.length !== want.code.length || code !== want.code) {
+    await say("Bu havola eskirgan. Admin panel → Telegram bot → «Telegram'da tasdiqlash» tugmasini qaytadan bosing.")
+    return
+  }
+  await setConfig(cfg, 'reviewer', { chat_id: msg.chat.id, name: [msg.from.first_name, msg.from.last_name].filter(Boolean).join(' ') || msg.from.username || '' })
+  await setConfig(cfg, 'review_code', { code: null })
+  await say("✅ Ulandi. Endi kanalga chiqadigan har bir post chiqishidan bir kun oldin shu yerga keladi. «✅ Chiqarish» bosmaguningizcha post kanalga chiqmaydi.")
+}
+
+/** "Chiqarish" / "Bekor qilish" under a post shown for review. */
+async function onReviewButton(cfg, cq) {
+  const answer = (text) => tg(cfg.token, 'answerCallbackQuery', { callback_query_id: cq.id, text })
+  const m = /^rv:(ok|no):(\d+)$/.exec(cq.data || '')
+  if (!m) return answer('')
+  const reviewer = await getConfig(cfg, 'reviewer')
+  if (!reviewer || Number(reviewer.chat_id) !== Number(cq.from.id)) return answer("Ruxsat yo'q")
+  const now = new Date().toISOString()
+  const patch = m[1] === 'ok' ? { approved: true, updated_at: now } : { status: 'failed', error: 'rejected', updated_at: now }
+  const r = await sb(cfg, `/rest/v1/tg_posts?id=eq.${Number(m[2])}&status=eq.scheduled`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(patch) })
+  const post = r.ok && Array.isArray(r.data) ? r.data[0] : null
+  let text, short
+  if (!r.ok) { short = 'Xato'; text = "⚠️ Saqlab bo'lmadi, birozdan keyin qayta bosing." }
+  else if (!post) { short = 'Rejada emas'; text = "Bu post endi rejada emas: yuborilgan, o'chirilgan yoki bekor qilingan." }
+  else if (m[1] === 'ok') {
+    short = 'Tasdiqlandi'
+    text = Date.parse(post.send_at) <= Date.now() ? '✅ Tasdiqlandi. 5 daqiqa ichida kanalga chiqadi.' : `✅ Tasdiqlandi. ${tashkent(post.send_at)} da kanalga chiqadi.`
+  } else {
+    short = 'Bekor qilindi'
+    text = "❌ Bekor qilindi, kanalga chiqmaydi. Admin panel → Telegram bot → «Xato» ro'yxatida tahrirlab, qayta yuborish mumkin."
+  }
+  await answer(short)
+  if (cq.message && r.ok) {
+    await tg(cfg.token, 'editMessageText', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, text })
+  }
+}

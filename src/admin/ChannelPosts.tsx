@@ -15,9 +15,11 @@ export interface TgPost {
   sent_at: string | null
   message_id: number | null
   error: string | null
+  approved: boolean
+  review_sent_at: string | null
 }
 interface Channel { chat_id: number; title: string; username: string | null }
-interface PostsStatus { channel?: Channel | null; lastRun?: string | null; tableMissing?: boolean; error?: string }
+interface PostsStatus { channel?: Channel | null; reviewer?: { name: string } | null; lastRun?: string | null; tableMissing?: boolean; error?: string }
 type Msg = { text: string; err?: boolean } | null
 type Call = <T>(body: Record<string, unknown>) => Promise<T>
 
@@ -107,7 +109,8 @@ export function ChannelPosts({ call }: { call: Call }) {
     const at = now ? new Date() : new Date(draft.at)
     if (Number.isNaN(at.getTime())) { setMsg({ text: 'Sana va vaqtni tanlang.', err: true }); return }
     setBusy(true); setMsg(null)
-    const row = { text, media_url: draft.media_url, media_type: draft.media_type, button: draft.button, send_at: at.toISOString(), status: 'scheduled', error: null, updated_at: new Date().toISOString() }
+    // written or checked here by the admin: no separate review in Telegram is needed
+    const row = { text, media_url: draft.media_url, media_type: draft.media_type, button: draft.button, send_at: at.toISOString(), status: 'scheduled', error: null, approved: true, updated_at: new Date().toISOString() }
     const { error } = draft.id
       ? await supabase.from('tg_posts').update(row).eq('id', draft.id)
       : await supabase.from('tg_posts').insert(row)
@@ -135,9 +138,33 @@ export function ChannelPosts({ call }: { call: Call }) {
   }
   const retry = async (p: TgPost) => {
     if (!supabase) return
-    await supabase.from('tg_posts').update({ status: 'scheduled', error: null, send_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', p.id)
+    await supabase.from('tg_posts').update({ status: 'scheduled', error: null, approved: true, send_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', p.id)
     const r = await call<{ sent?: number }>({ action: 'posts_run' }).catch(() => null)
     setMsg(r?.sent ? { text: 'Post kanalga yuborildi.' } : { text: 'Yana yuborilmadi. Sababini quyida ko\'ring.', err: true })
+    load()
+  }
+  const approve = async (p: TgPost) => {
+    if (!supabase) return
+    await supabase.from('tg_posts').update({ approved: true, updated_at: new Date().toISOString() }).eq('id', p.id)
+    setMsg({ text: Date.parse(p.send_at) <= Date.now() ? 'Tasdiqlandi: 5 daqiqa ichida kanalga chiqadi.' : `Tasdiqlandi: ${when(p.send_at)} chiqadi.` })
+    loadPosts()
+  }
+  const reviewNow = async (p: TgPost) => {
+    const r: { ok?: boolean; error?: string } = await call<{ ok?: boolean; error?: string }>({ action: 'review_send', id: p.id }).catch(() => ({ error: 'net' }))
+    setMsg(r.ok ? { text: "Post Telegram'ga yuborildi: botdagi chatni oching." } : { text: "Telegram'ga yuborib bo'lmadi" + (r.error === 'no_reviewer' ? ": avval yuqorida «Telegram'da tasdiqlash» ni ulang." : '.'), err: true })
+    loadPosts()
+  }
+  const linkReviewer = async () => {
+    setBusy(true); setMsg(null)
+    const r: { link?: string; error?: string } = await call<{ link?: string; error?: string }>({ action: 'review_link' }).catch(() => ({ error: 'net' }))
+    setBusy(false)
+    if (!r.link) { setMsg({ text: "Havola yaratib bo'lmadi: " + (r.error || ''), err: true }); return }
+    window.open(r.link, '_blank', 'noopener')
+    setMsg({ text: "Telegram ochildi: botda «Start» ni bosing. Keyin shu sahifani yangilang." })
+  }
+  const unlinkReviewer = async () => {
+    if (!confirm("Telegram'da tasdiqlash o'chirilsinmi? Tasdiqlanmagan postlar baribir chiqmaydi: ularni shu yerda «Tasdiqlash» bilan chiqarasiz.")) return
+    await call({ action: 'review_off' }).catch(() => null)
     load()
   }
   const edit = (p: TgPost, copy = false) => {
@@ -183,6 +210,16 @@ export function ChannelPosts({ call }: { call: Call }) {
           {st.lastRun ? <>Avtomatik jo'natuvchi oxirgi marta {ago(st.lastRun)} ishladi.</> : <>Avtomatik jo'natuvchi hali bir marta ham ishlamadi.</>}
           {stale && <> Agar 20 daqiqadan ko'p vaqt o'tgan bo'lsa, Supabase'da <code>telegram-posts.sql</code> ishga tushirilganini tekshiring. Bu sahifani ochganda ham vaqti kelgan postlar yuboriladi.</>}
         </p>
+        <h3 className="label" style={{ marginTop: 14 }}>Telegram'da tasdiqlash</h3>
+        {st.reviewer ? (
+          <p className="small">✅ Har bir post chiqishidan bir kun oldin {st.reviewer.name ? <b>{st.reviewer.name}</b> : 'sizga'} Telegram'da ko'rsatiladi. «✅ Chiqarish» bosilmaguncha post chiqmaydi. <button className="btn ghost small" onClick={unlinkReviewer}>O'chirish</button></p>
+        ) : (
+          <>
+            <p className="muted small">Ulang: har bir post chiqishidan bir kun oldin bot uni sizga shaxsiy chatda ko'rsatadi, ostida «Chiqarish» va «Bekor qilish» tugmalari bo'ladi.</p>
+            <button className="btn" disabled={busy} onClick={linkReviewer}>Telegram'da tasdiqlashni ulash</button>
+          </>
+        )}
+        <p className="muted small">Shu sahifada yozilgan postlar tasdiqlangan hisoblanadi. Tayyor SQL bilan qo'shilgan postlar tasdiqni kutadi.</p>
       </section>
 
       {draft ? (
@@ -256,10 +293,12 @@ export function ChannelPosts({ call }: { call: Call }) {
                   <div className="adm-main">
                     <b>{firstLine(p.text) || <span className="muted">(matnsiz)</span>}</b>
                     <span className="muted small">{when(p.status === 'sent' && p.sent_at ? p.sent_at : p.send_at)}</span>
-                    <span className="badges"><span className={STATUS[p.status][1]}>{STATUS[p.status][0]}</span></span>
-                    {p.error && <span className="small" style={{ color: 'var(--danger)' }}>{p.error === 'interrupted' ? "Yuborish uzilib qoldi. Kanalni tekshiring: post chiqmagan bo'lsa, qayta yuboring." : p.error}</span>}
+                    <span className="badges"><span className={STATUS[p.status][1]}>{STATUS[p.status][0]}</span>{p.status === 'scheduled' && !p.approved && <span className="badge cone">tasdiq kutilmoqda{p.review_sent_at ? " · Telegram'ga yuborilgan" : ''}</span>}</span>
+                    {p.error && <span className="small" style={{ color: 'var(--danger)' }}>{p.error === 'interrupted' ? "Yuborish uzilib qoldi. Kanalni tekshiring: post chiqmagan bo'lsa, qayta yuboring." : p.error === 'rejected' ? "Telegram'da «Bekor qilish» bosilgan. Tahrirlab, qayta yuborishingiz mumkin." : p.error}</span>}
                   </div>
                   <div className="adm-act">
+                    {p.status === 'scheduled' && !p.approved && <button className="btn small" onClick={() => approve(p)}>Tasdiqlash</button>}
+                    {p.status === 'scheduled' && !p.approved && st.reviewer && <button className="btn ghost small" onClick={() => reviewNow(p)}>Telegram'da ko'rish</button>}
                     {(p.status === 'scheduled' || p.status === 'failed') && <button className="btn small" onClick={() => edit(p)}>Tahrirlash</button>}
                     {p.status === 'failed' && <button className="btn ghost small" onClick={() => retry(p)}>Qayta yuborish</button>}
                     {link && <a className="btn ghost small" href={link} target="_blank" rel="noreferrer">Kanalda ko'rish</a>}

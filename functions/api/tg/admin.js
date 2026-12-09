@@ -1,8 +1,8 @@
 // Admin panel → "Telegram bot". Only for admins (checked with the same is_admin() as the rest of the app).
-// POST { action: 'status' | 'setup' | 'broadcast' | 'posts_status' | 'channel_set' | 'posts_run', ... } with Authorization: Bearer <admin's access token>.
+// POST { action: 'status' | 'setup' | 'broadcast' | 'posts_status' | 'channel_set' | 'posts_run' | 'review_link' | 'review_off' | 'review_send', ... } with Authorization: Bearer <admin's access token>.
 import { config, json, tg, sb, isAdmin, bearer, webhookSecret } from './_lib.js'
 import { appUrl, openButton } from './webhook.js'
-import { getConfig, setConfig, processDue } from './cron.js'
+import { getConfig, setConfig, processDue, sendReview } from './cron.js'
 
 const BATCH = 30 // Cloudflare's free plan allows 50 outgoing requests per call
 
@@ -20,7 +20,7 @@ async function runSetup(cfg, url) {
     steps.webhook = await tg(cfg.token, 'setWebhook', {
       url: new URL('/api/tg/webhook', url).href,
       secret_token: await webhookSecret(cfg.token),
-      allowed_updates: ['message', 'my_chat_member'],
+      allowed_updates: ['message', 'my_chat_member', 'callback_query'],
     })
     const cmds = (l) => [
       { command: 'start', description: l === 'ru' ? 'Открыть приложение' : 'Ilovani ochish' },
@@ -62,7 +62,8 @@ export async function onRequestPost({ request, env }) {
     const want = new URL('/api/tg/webhook', url).href
     // first open of the admin page on the live site: connect the bot by itself (no button needed)
     const live = url === (env.APP_URL ? env.APP_URL + '/' : 'https://pro-football.pages.dev/')
-    if (live && !(hook.ok && hook.result.url === want)) {
+    const hookOk = hook.ok && hook.result.url === want && (hook.result.allowed_updates || []).includes('callback_query')
+    if (live && !hookOk) {
       const r = await runSetup(cfg, url)
       if (r.ok) { const h2 = await tg(cfg.token, 'getWebhookInfo'); if (h2.ok) Object.assign(hook, h2) }
     }
@@ -102,8 +103,8 @@ export async function onRequestPost({ request, env }) {
 
   /* ---------- scheduled channel posts (cron.js) ---------- */
   if (body.action === 'posts_status') {
-    const [channel, cron] = await Promise.all([getConfig(cfg, 'channel'), getConfig(cfg, 'cron')])
-    return json({ channel: channel || null, lastRun: cron ? cron.last_run || null : null, tableMissing: !cron })
+    const [channel, cron, reviewer] = await Promise.all([getConfig(cfg, 'channel'), getConfig(cfg, 'cron'), getConfig(cfg, 'reviewer')])
+    return json({ channel: channel || null, reviewer: reviewer && reviewer.chat_id ? { name: reviewer.name || '' } : null, lastRun: cron ? cron.last_run || null : null, tableMissing: !cron })
   }
 
   if (body.action === 'channel_set') {
@@ -125,6 +126,35 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (body.action === 'posts_run') return json(await processDue(cfg, url))
+
+  /* ---------- review in Telegram: the admin sees each post a day before it goes out ---------- */
+  if (body.action === 'review_link') {
+    const me = await tg(cfg.token, 'getMe')
+    if (!me.ok) return json({ error: 'bad_token' })
+    // the buttons need callback_query updates: older setups did not ask for them
+    const hook = await tg(cfg.token, 'getWebhookInfo')
+    if (!(hook.ok && (hook.result.allowed_updates || []).includes('callback_query'))) await runSetup(cfg, url)
+    const bytes = crypto.getRandomValues(new Uint8Array(12))
+    const code = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('')
+    const saved = await setConfig(cfg, 'review_code', { code, exp: new Date(Date.now() + 3600e3).toISOString() })
+    if (!saved.ok) return json({ error: 'save_failed', detail: saved.data })
+    return json({ link: `https://t.me/${me.result.username}?start=rv_${code}` })
+  }
+
+  if (body.action === 'review_off') {
+    await setConfig(cfg, 'reviewer', { chat_id: null })
+    return json({ ok: true })
+  }
+
+  if (body.action === 'review_send') {
+    const reviewer = await getConfig(cfg, 'reviewer')
+    if (!reviewer || !reviewer.chat_id) return json({ error: 'no_reviewer' })
+    const r = await sb(cfg, `/rest/v1/tg_posts?id=eq.${Number(body.id)}&status=eq.scheduled`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ review_sent_at: new Date().toISOString() }) })
+    const post = r.ok && Array.isArray(r.data) ? r.data[0] : null
+    if (!post) return json({ error: 'not_found' })
+    const res = await sendReview(cfg, reviewer.chat_id, post)
+    return json(res.ok ? { ok: true } : { error: 'send_failed', detail: res.description })
+  }
 
   return json({ error: 'bad_action' }, 400)
 }
