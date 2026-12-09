@@ -2,19 +2,17 @@
  * A library drill is split in two:
  *  - the catalog card (name, age, category, minutes, players, equipment, a short teaser) ships with the app,
  *    so every coach sees what the library holds;
- *  - the details (full description, coaching points, the book drawing and its animation, body-figure
- *    exercises, "why useful") live on the server and reach only the coaches allowed to open the drill.
+ *  - the details (full description, coaching points, the book drawing and its animation,
+ *    "why useful") live on the server and reach only the coaches allowed to open the drill.
  */
 import type { Drill, Text } from '../types'
 import type { BookScene } from '../book/scene'
-import type { BodyProgram } from '../body/program'
 import type { Benefit } from '../skills'
 
 export interface Details {
   desc?: Text
   points?: Text[]
   scene?: BookScene
-  body?: BodyProgram
   benefit?: Benefit
   video?: string
 }
@@ -43,7 +41,6 @@ export function toDetails(d: Drill, extra: Omit<Details, 'desc' | 'points' | 'vi
   if (d.points?.length) out.points = d.points
   if (d.video) out.video = d.video
   if (extra.scene) out.scene = extra.scene
-  if (extra.body) out.body = extra.body
   if (extra.benefit) out.benefit = extra.benefit
   return out
 }

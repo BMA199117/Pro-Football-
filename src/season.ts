@@ -207,11 +207,11 @@ const FIFA_UNITS: SeasonUnit[] = [
 /* ---------- FIFA 8.1: strength through the year (table 14) and the weekly cycle, adult players ---------- */
 const PRO_UNITS: SeasonUnit[] = [
   { id: 'pr-1', kind: 'prep', weeks: 1, title: T("Tayyorgarlik (ekstensiv bosqich): 1-hafta", 'Подготовка (экстенсивная стадия): 1-я неделя'),
-    focus: T("Kuch: 1–2 mashg'ulot, 2 seriya. Asosiy chidamlilik (1–2-zona), o'z vazni bilan mustahkamlash.", 'Сила: 1–2 тренировки, 2 подхода. Основная выносливость (зоны 1–2), укрепление весом тела.'), tpl: ['pro7', 'pro4'] },
+    focus: T("Kuch: 1–2 mashg'ulot, 2 seriya. Asosiy chidamlilik (1–2-zona), o'z vazni bilan mustahkamlash.", 'Сила: 1–2 тренировки, 2 подхода. Основная выносливость (зоны 1–2), укрепление весом тела.'), tpl: ['pro7'] },
   { id: 'pr-2', kind: 'prep', weeks: 1, title: T("Tayyorgarlik (ekstensiv bosqich): 2-hafta", 'Подготовка (экстенсивная стадия): 2-я неделя'),
-    focus: T("Kuch: 2 mashg'ulot, 3 seriya. Aerob mashg'ulot (2–3-zona).", 'Сила: 2 тренировки, 3 подхода. Аэробная тренировка (зоны 2–3).'), tpl: ['pro4', 'pro1'] },
+    focus: T("Kuch: 2 mashg'ulot, 3 seriya. Aerob mashg'ulot (2–3-zona).", 'Сила: 2 тренировки, 3 подхода. Аэробная тренировка (зоны 2–3).'), tpl: ['pro1'] },
   { id: 'pr-3', kind: 'prep', weeks: 1, title: T("Tayyorgarlik (ekstensiv bosqich): 3-hafta", 'Подготовка (экстенсивная стадия): 3-я неделя'),
-    focus: T("Kuch: 2 mashg'ulot, 3–4 seriya. Aerob quvvat (3–4-zona), pliometrika haftada kamida 1 marta.", 'Сила: 2 тренировки, 3–4 подхода. Аэробная мощность (зоны 3–4), плиометрика не реже раза в неделю.'), tpl: ['pro4', 'pro2'] },
+    focus: T("Kuch: 2 mashg'ulot, 3–4 seriya. Aerob quvvat (3–4-zona), pliometrika haftada kamida 1 marta.", 'Сила: 2 тренировки, 3–4 подхода. Аэробная мощность (зоны 3–4), плиометрика не реже раза в неделю.'), tpl: ['pro2'] },
   { id: 'pr-4', kind: 'prep', weeks: 1, title: T("Tayyorgarlik: yengillashtirilgan hafta", 'Подготовка: разгрузочная неделя'),
     focus: T("Kuch: 1 mashg'ulot, 2–3 seriya (yuklama kamaytirilgan sikl).", 'Сила: 1 тренировка, 2–3 подхода (цикл со сниженной нагрузкой).'), tpl: ['pro7', 'pro1'] },
   { id: 'pr-5', kind: 'prep', weeks: 2, title: T("Musobaqa oldi (intensiv bosqich)", 'Перед соревнованиями (интенсивная стадия)'),
@@ -219,7 +219,7 @@ const PRO_UNITS: SeasonUnit[] = [
   { id: 'pr-6', kind: 'prep', weeks: 1, title: T("Musobaqa oldi: yengillashtirilgan hafta", 'Перед соревнованиями: разгрузочная неделя'),
     focus: T("Kuch: 1 mashg'ulot, 2 seriya. O'rtoqlik o'yinlari.", 'Сила: 1 тренировка, 2 подхода. Товарищеские матчи.'), tpl: ['pro6'] },
   { id: 'pr-7', kind: 'comp', weeks: 30, title: T("Musobaqa davri (maxsus bosqich)", 'Период соревнований (специальная стадия)'),
-    focus: T("Har hafta kuch 1–2 mashg'ulot, 2–3 seriya (kuchni saqlash). 1-kun (o'yindan keyin): tiklanish; 2-kun: kuch; 4–5-kun: portlovchi kuch va reaksiya. Tezlik haftasiga 2 marta, laktat ish haftada 1 marta, o'yindan 3 kun oldin emas.", 'Каждую неделю сила 1–2 тренировки, 2–3 подхода (поддержание). 1-й день (после матча): восстановление; 2-й день: сила; 4–5-й день: мощность и реактивность. Скорость 2 раза в неделю, лактатная работа раз в неделю, не за 3 дня до матча.'), tpl: ['pro7', 'pro4', 'pro3', 'pro8', 'pro6'] },
+    focus: T("Har hafta kuch 1–2 mashg'ulot, 2–3 seriya (kuchni saqlash). 1-kun (o'yindan keyin): tiklanish; 2-kun: kuch; 4–5-kun: portlovchi kuch va reaksiya. Tezlik haftasiga 2 marta, laktat ish haftada 1 marta, o'yindan 3 kun oldin emas.", 'Каждую неделю сила 1–2 тренировки, 2–3 подхода (поддержание). 1-й день (после матча): восстановление; 2-й день: сила; 4–5-й день: мощность и реактивность. Скорость 2 раза в неделю, лактатная работа раз в неделю, не за 3 дня до матча.'), tpl: ['pro7', 'pro3', 'pro8', 'pro6'] },
   { id: 'pr-8', kind: 'trans', weeks: 4, title: T("O'tish davri", 'Переходный период'),
     focus: T("Boshqa sport turlari, uzlukli yugurish yo'lagi, o'z vazni bilan umumiy tonus (haftasiga 1–2), egiluvchanlik.", 'Другие виды спорта, прерывистая полоса препятствий, общий тонус весом тела (1–2 раза в неделю), гибкость.') },
 ]

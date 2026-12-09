@@ -7,13 +7,12 @@
 import type { Drill } from './types'
 import { LIBRARY } from './library'
 import { BOOK_SCENES } from './book'
-import { BODY } from './body'
 import { BENEFITS } from './benefits'
 import type { Details } from './premium/split'
 
 export const PAYWALL_BUILD = false
 export const CATALOG: Drill[] = LIBRARY
 export const localDetails = (id: string): Details | undefined => {
-  const scene = BOOK_SCENES[id], body = BODY[id], benefit = BENEFITS[id]
-  return scene || body || benefit ? { scene, body, benefit } : undefined
+  const scene = BOOK_SCENES[id], benefit = BENEFITS[id]
+  return scene || benefit ? { scene, benefit } : undefined
 }

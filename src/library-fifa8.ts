@@ -2,92 +2,14 @@ import type { Row } from './library-books'
 
 /**
  * FIFA coaching manual, part 8 "Physical preparation":
- * 8.2 sections 8–11 (strengthening without and with load, special strength complexes, stretching; drawn as body figures, src/body)
- * and the pitch exercises described in the text of 8.1 (src/book/fifa81.ts).
+ * the pitch exercises described in the text of 8.1 (src/book/fifa81.ts).
+ * (The gym/mat exercises of 8.2 sections 8–11 were removed on 2026-12-09: only pitch drills stay.)
  * Mainly for players 15 and older; the heavy-load complexes are for adult (professional) players.
  */
 const U15 = 'U15+'
 const PRO = 'Pro'
-const MAT: [string, string] = ['Gilamcha (mat)', 'Коврик (мат)']
 
 export const FIFA_8: Row[] = [
-  // ---------- 8.2, section 8: stabilisation and strengthening with body weight ----------
-  ['f82-29', 'phys', 'warmup', U15, 15, '1+', 'fifa82',
-    ["Tana barqarorligi: orqa, yon va old (planka)", 'Стабилизация туловища: спина, бок, живот (планка)'],
-    ["Tana mushaklarini o'z vazni bilan mustahkamlash: chalqancha yotib tos va oyoqni ko'tarish (orqa guruh), yonboshlab tirsakka tayanib tanani tekis ushlash (yon guruh), tirsak va oyoq uchiga tayanib planka (qorin guruhi). Har bir holatda tana bir chiziqda turadi.",
-     'Укрепление мышц туловища весом тела: лёжа на спине поднять таз и ногу (дорсальная группа), лёжа на боку держать тело ровно на предплечье (латеральная группа), планка на предплечьях и носках (брюшная группа). В каждом положении тело вытянуто в одну линию.'],
-    MAT,
-    [["Tos tushib ketmasin, tana bir chiziqda tursin", 'Таз не проваливается, тело держится в одну линию'], ["Nafasni ushlamang, bir tekis nafas oling", 'Не задерживайте дыхание, дышите ровно'], ["Yoshlar holatni statik 10–30 s ushlab tursin", 'Юные держат положение статично по 10–30 с']]],
-  ['f82-30', 'phys', 'warmup', U15, 12, '1+', 'fifa82',
-    ["Yelka va qo'llarni mustahkamlash", 'Укрепление плеч и рук'],
-    ["O'z vazni bilan uch mashq: qo'llarga tayanib tanani tekis ushlab, yelkalarni oldinga-orqaga surish; skameyka chetiga orqa bilan tayanib tirsakni bukib-yozish (triseps); tizzaga tayanib yerdan qo'llarni bukib-yozish.",
-     'Три упражнения с весом тела: в упоре на руках с прямым телом смещать плечи вперёд-назад; в упоре сзади о край скамьи сгибать и разгибать руки (трицепс); отжимания с колен.'],
-    ['Gilamcha, skameyka', 'Коврик, скамья'],
-    [["Tirsaklar tanaga yaqin", 'Локти близко к телу'], ["Bel egilmaydi, qorin tarang", 'Поясница не прогибается, живот напряжён'], ["Harakatni dinamik, lekin nazorat bilan bajaring", 'Выполняйте динамично, но под контролем']]],
-  ['f82-31', 'phys', 'warmup', U15, 12, '1+', 'fifa82',
-    ['Qorin presi: yuqori, yon va pastki', 'Пресс: верхний, боковой и нижний'],
-    ["Chalqancha yotib uch mashq: tizzalar bukilgan holda yelkalarni ko'tarish (yuqori pres); yelkani qarama-qarshi tizzaga burish (yon pres); bukilgan oyoqlarni ko'krakka tortib tosni ko'tarish (pastki pres).",
-     'Три упражнения лёжа на спине: при согнутых коленях поднимать плечи (верхний пресс); тянуть плечо к противоположному колену (боковой пресс); подтягивать согнутые ноги к груди, отрывая таз (нижний пресс).'],
-    MAT,
-    [["Bo'yinni qo'l bilan tortmang", 'Не тяните шею руками'], ["Bel gilamchaga tegib tursin", 'Поясница прижата к коврику'], ["Ko'tarilishda nafas chiqaring", 'На подъёме выдыхайте']]],
-  ['f82-32', 'phys', 'warmup', U15, 12, '1+', 'fifa82',
-    ['Orqa, bel va dumba mushaklari', 'Мышцы спины, поясницы и ягодиц'],
-    ["Qorin bilan yotib qo'l va oyoqni ko'tarish (orqa); to'rt oyoqlab turib qarama-qarshi qo'l va oyoqni cho'zish (orqa va dumba); tizzada turib tanani oldinga egib, belni to'g'ri tutib qaytish (orqa va bel).",
-     'Лёжа на животе поднимать руки и ноги (спина); стоя на четвереньках вытягивать разноимённые руку и ногу (спина и ягодицы); стоя на коленях наклонять корпус вперёд и возвращать с прямой спиной (спина и поясница).'],
-    MAT,
-    [["Boshni yuqoriga tashlamang, qarash pastga", 'Голову не запрокидывать, взгляд вниз'], ["Bel doim to'g'ri", 'Спина всегда прямая'], ["Sekin va nazorat bilan bajaring", 'Выполняйте медленно и подконтрольно']]],
-  ['f82-33', 'phys', 'warmup', U15, 15, '1+', 'fifa82',
-    ['Oyoq va dumba mushaklarini mustahkamlash', 'Укрепление мышц ног и ягодиц'],
-    ["O'z vazni bilan: yonboshlab yuqoridagi va pastdagi oyoqni ko'tarish (uzoqlashtiruvchi va yaqinlashtiruvchi mushaklar), qorin bilan yotib tizzani bukish (son orqasi), o'tirib-turish va bir oyoqda o'tirish (oyoq yozuvchilari), gimnastika devorida oyoq uchiga ko'tarilish (boldir).",
-     'С весом тела: лёжа на боку поднимать верхнюю и нижнюю ногу (отводящие и приводящие мышцы), лёжа на животе сгибать колено (задняя поверхность бедра), приседания и приседание на одной ноге (разгибатели ног), подъём на носки у шведской стенки (икры).'],
-    ['Gilamcha, gimnastika devori', 'Коврик, шведская стенка'],
-    [["Tizza oyoq uchidan oldinga chiqmasin", 'Колено не выходит за носок'], ["Tizza ichkariga qaramasin", 'Колено не заваливается внутрь'], ["Ikkala oyoq teng ishlaydi", 'Обе ноги работают одинаково']]],
-  // ---------- 8.2, section 9: general strength with load, 12 stations ----------
-  ['f82-34', 'phys', 'warmup', U15, 30, '6–24', 'fifa82',
-    ["Umumiy kuch: 12 stansiya (yuk bilan)", 'Общая сила: 12 станций (с отягощением)'],
-    ["Trenajyor zalida 12 stansiya: yarim o'tirib-turish, pres, yotib siqish, yuk bilan qadam, bel, son orqasi, boldir, «dvorniklar», yuqori blok tortish, yaqinlashtiruvchi va uzoqlashtiruvchi mushaklar, ko'krak. Har stansiyada 3 × 10 marta (joyida) yoki aylanmada 2 × 20–30 s.",
-     'В тренажёрном зале 12 станций: полуприседания, пресс, жим лёжа, шаги с отягощением, поясница, задняя поверхность бедра, икры, «дворники», тяга верхнего блока, приводящие и отводящие мышцы, грудные мышцы. На станции 3 × 10 повторов или по кругу 2 × 20–30 с.'],
-    ["Shtanga, skameyka, trenajyorlar, step-platforma", 'Штанга, скамья, тренажёры, степ-платформа'],
-    [["Yaxshi badan qizdirishsiz kuch mashqi yo'q", 'Без хорошей разминки силовой работы нет'], ["Yarim o'tirishda yuk 80% maksimumdan oshmasin", 'В приседаниях не больше 80% максимума'], ["Oxirida cho'zilish majburiy", 'В конце обязательно растяжка']]],
-  // ---------- 8.2, section 10: special strength complexes (contrast method) ----------
-  ['f82-35', 'phys', 'warmup', PRO, 15, '1+', 'fifa82',
-    ["Maxsus kuch 1: o'tirish, chuqurlikka sakrash, to'siqlar, bosh bilan zarba", 'Спецсила 1: присед, прыжок в глубину, барьеры, удар головой'],
-    ["Kontrast usul: devorga tayanib izometrik o'tirish 30 s (yoki 70–80% yuk bilan 3–5 marta), qutidan tushib darhol yuqoriga sakrash, 5–8 to'siqdan pliometrik sakrash va bosh bilan kuchli aniq zarba 2–3 marta. Bitta kompleksda oyoqning maxsus kuchi va futbol harakati birga ishlanadi.",
-     'Контрастный метод: изометрический присед у стены 30 с (или 3–5 приседаний с 70–80%), спрыгивание с тумбы с немедленным выпрыгиванием, 5–8 плиометрических прыжков через барьеры и 2–3 резких точных удара головой. В одном комплексе специальная сила ног работает вместе с футбольным действием.'],
-    ["Quti (tumba), to'siqlar, shtanga, to'p", 'Тумба, барьеры, штанга, мяч'],
-    [["Har bir qismni portlovchi va tez bajaring", 'Каждую часть выполняйте взрывно и быстро'], ["Takrorlar orasida 1–2 daqiqa dam", 'Между повторами 1–2 мин отдыха'], ["Seriyalar orasida 3–5 daqiqa dam", 'Между сериями 3–5 мин отдыха']]],
-  ['f82-36', 'phys', 'warmup', PRO, 15, '1+', 'fifa82',
-    ["Maxsus kuch 2: bolgar hamlasi, qadam-sakrashlar, zarba", 'Спецсила 2: болгарский выпад, прыжки шагом, удар'],
-    ["Orqa oyoq qutida, shtanga bilan bir oyoqda o'tirib-turish (har oyoqqa 5–10, yengil yuk), so'ng 8–12 qadam-sakrash va o'ng hamda chap oyoq bilan kuchli aniq zarba.",
-     'Задняя нога на тумбе, приседания на одной ноге со штангой (5–10 на каждую ногу, небольшой вес), затем 8–12 прыжков шагом и резкий точный удар правой и левой.'],
-    ["Quti, yengil shtanga, to'plar, darvoza", 'Тумба, лёгкая штанга, мячи, ворота'],
-    [["Old tizza oyoq uchidan chiqmasin", 'Переднее колено не выходит за носок'], ["Sakrashda yerga yumshoq tushing", 'Приземляйтесь мягко'], ["Kuchli, lekin aniq uring", 'Бейте сильно, но точно']]],
-  ['f82-37', 'phys', 'warmup', PRO, 12, '2+', 'fifa82',
-    ["Maxsus kuch 3: qo'l bukib-yozish (otjimaniya), to'ldirilgan to'p, aut", 'Спецсила 3: отжимания, набивной мяч, вбрасывание'],
-    ["Yuqori tana uchun: 10–15 dinamik yoki 5–10 tez qo'l bukib-yozish (otjimaniya), 2–3 kg to'ldirilgan to'pni bosh ortidan 5–10 marta otish, so'ng sherik oyog'iga 3–6 ta tez va aniq aut.",
-     'Для верхней части тела: 10–15 динамичных или 5–10 быстрых отжиманий, 5–10 бросков набивного мяча 2–3 кг из-за головы, затем 3–6 резких точных вбрасываний на ногу партнёру.'],
-    ["To'ldirilgan to'p 2–3 kg, futbol to'plari", 'Набивной мяч 2–3 кг, футбольные мячи'],
-    [["Tana to'g'ri, bel egilmaydi", 'Корпус прямой, поясница не прогибается'], ["Otishda butun tana ishlaydi", 'В броске работает всё тело'], ["Autni qoidaga muvofiq tashlang", 'Вбрасывайте по правилам']]],
-  ['f82-38', 'phys', 'warmup', PRO, 12, '2+', 'fifa82',
-    ["Maxsus kuch 4: yon hamla, yon sakrashlar, uzun pas", 'Спецсила 4: боковой выпад, прыжки в сторону, длинный пас'],
-    ["Yengil shtanga (yoki tayoq) bilan har oyoqqa 5–10 yon hamla, halqalar ustidan yon tomonga 10–20 sakrash, so'ng o'ng va chap oyoq bilan 30–40 metrga havodan uzun aniq pas.",
-     'Боковые выпады с лёгкой штангой (или палкой) по 5–10 на каждую ногу, 10–20 прыжков в сторону через кольца, затем длинный точный пас верхом на 30–40 м правой и левой.'],
-    ["Yengil shtanga yoki tayoq, halqalar, to'plar", 'Лёгкая штанга или палка, кольца, мячи'],
-    [["Bel to'g'ri, qarash oldinga", 'Спина прямая, взгляд вперёд'], ["Sakrashlar tez va ritmik", 'Прыжки быстрые и ритмичные'], ["Pasni aniq sherikka bering", 'Отдавайте пас точно партнёру']]],
-  ['f82-39', 'phys', 'warmup', PRO, 12, '2+', 'fifa82',
-    ["Maxsus kuch 5: boldir, to'piq sakrashlari, bosh bilan zarba", 'Спецсила 5: икры, прыжки на голеностопе, удар головой'],
-    ["Shtanga bilan oyoq uchiga ko'tarilish (40–80 kg; yoki izometrik 1–3 × 15–20 s), konuslar ustidan oyoqlar tarang holda ikki oyoqda 10–20 sakrash, so'ng bosh bilan 3–5 aniq zarba.",
-     'Подъём на носки со штангой (40–80 кг; или изометрия 1–3 × 15–20 с), 10–20 прыжков на двух ногах через фишки с жёсткими голеностопами, затем 3–5 точных ударов головой.'],
-    ["Shtanga, konuslar, to'plar", 'Штанга, фишки, мячи'],
-    [["Sakrashda faqat to'piq ishlaydi, tizza deyarli bukilmaydi", 'В прыжках работает голеностоп, колени почти не сгибаются'], ["Yerga oyoq uchida tushing", 'Приземляйтесь на носки'], ["Yukni o'yinchi darajasiga qarab tanlang", 'Подбирайте вес по уровню игрока']]],
-  // ---------- 8.2, section 11: stretching after training ----------
-  ['f82-40', 'phys', 'warmup', U15, 12, '1+', 'fifa82',
-    ["Mashg'ulotdan keyin cho'zilish: 8 mashq", 'Растяжка после тренировки: 8 упражнений'],
-    ["Boldir, dumba, sonning old qismi, yaqinlashtiruvchi mushaklar, son va keng fassiya, orqaning yuqori va o'rta qismi, qo'l mushaklari uchun statik cho'zilish. Mashg'ulot oxirida har biri 15–30 s; badan qizdirishda dastlabki to'rttasi 5–10 s.",
-     'Статическая растяжка икр, ягодиц, передней поверхности бедра, приводящих мышц, бедра и широкой фасции, верхней и средней части спины, мышц рук. В конце тренировки по 15–30 с; в разминке первые четыре упражнения по 5–10 с.'],
-    MAT,
-    [["Silkitmasdan, sekin cho'zing", 'Тянитесь медленно, без рывков'], ["Tinch va bir tekis nafas oling", 'Дышите спокойно и ровно'], ["Og'riq bo'lsa cho'zmang", 'При боли в мышце не растягивайтесь']]],
-
   // ---------- 8.1: pitch exercises from the text ----------
   ['f81-1', 'phys', 'sprint', U15, 25, '2+', 'fifaPhys',
     ["Norvegiya intervali: 4 × 4 daqiqa", 'Норвежские интервалы: 4 × 4 минуты'],

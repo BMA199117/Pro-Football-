@@ -8,7 +8,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { LIBRARY } from '../src/library'
 import { BOOK_SCENES } from '../src/book'
-import { BODY } from '../src/body'
 import { BENEFITS } from '../src/benefits'
 import { TEMPLATES } from '../src/templates'
 import { SEASON_PROGRAMS } from '../src/season'
@@ -19,9 +18,9 @@ mkdirSync('src/generated', { recursive: true })
 mkdirSync('private', { recursive: true })
 
 const catalog = LIBRARY.map(toCatalog)
-const details = Object.fromEntries(LIBRARY.map((d) => [d.id, toDetails(d, { scene: BOOK_SCENES[d.id], body: BODY[d.id], benefit: BENEFITS[d.id] })]))
+const details = Object.fromEntries(LIBRARY.map((d) => [d.id, toDetails(d, { scene: BOOK_SCENES[d.id], benefit: BENEFITS[d.id] })]))
 const free = {
-  drill: defaultFreeDrills(LIBRARY, (id) => !!(BOOK_SCENES[id] || BODY[id])),
+  drill: defaultFreeDrills(LIBRARY, (id) => !!BOOK_SCENES[id]),
   plan: defaultFreePlans(TEMPLATES),
   season: firstPerAge(SEASON_PROGRAMS),
 }
