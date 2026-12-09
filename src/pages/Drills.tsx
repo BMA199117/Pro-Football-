@@ -25,12 +25,12 @@ const ageList = (r: string) => {
 export function Drills() {
   const { t, L } = useT()
   // drills drawn from the books first, so every card looks like its own exercise
-  const { scene, body, locked } = useContent()
+  const { scene, locked } = useContent()
   const access = useAccess()
   const paid = !hasPremium(access) // the coach sees free and closed drills
   const [pw, setPw] = useState<Drill | null>(null)
   const open = (d: Drill) => (!d.custom && locked(d.id) ? setPw(d) : setDetail(d))
-  const drills = [...useDrills()].sort((a, b) => Number(a.custom || !(scene(a.id) || body(a.id))) - Number(b.custom || !(scene(b.id) || body(b.id))))
+  const drills = [...useDrills()].sort((a, b) => Number(a.custom || !scene(a.id)) - Number(b.custom || !scene(b.id)))
     // without premium the free drills come first
     .sort((a, b) => Number(!a.custom && locked(a.id)) - Number(!b.custom && locked(b.id)))
   const [cat, setCat] = useState<Category | 'all'>('all')

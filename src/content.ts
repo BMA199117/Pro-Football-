@@ -12,7 +12,6 @@ import { kvGet, kvSet } from './kv'
 import type { Drill, KnowledgeCard, Template } from './types'
 import { CATALOG, localDetails } from './content-source'
 import type { BookScene } from './book/scene'
-import type { BodyProgram } from './body/program'
 import type { Benefit } from './skills'
 import { getAccess, isLocked, serverDetails, subscribeAccess, hasPremium } from './premium/access'
 import { toCatalog, type Details } from './premium/split'
@@ -100,7 +99,6 @@ export interface Content {
   scene: (id: string) => BookScene | undefined
   /** the drawing from the book (not the admin's), for the admin editor */
   bookScene: (id: string) => BookScene | undefined
-  body: (id: string) => BodyProgram | undefined
   benefit: (id: string) => Benefit | undefined
   /** the drill is closed for this coach (paid) */
   locked: (id: string) => boolean
@@ -162,7 +160,6 @@ function build(): Content {
     sources: Object.fromEntries(all.source.map((e) => [e.item.id, { title: e.item.title, author: e.item.author }])),
     scene: (id) => (locked(id) ? undefined : drillMap.get(id)?.scene ?? detailsOf(id)?.scene),
     bookScene: (id) => (locked(id) ? undefined : detailsOf(id)?.scene),
-    body: (id) => (locked(id) ? undefined : detailsOf(id)?.body),
     benefit: (id) => drillMap.get(id)?.benefit,
     locked,
     all,
