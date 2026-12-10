@@ -17,7 +17,14 @@ export interface TgPost {
   error: string | null
   approved: boolean
   review_sent_at: string | null
+  // supabase/instagram.sql (absent until it is run)
+  ig?: boolean
+  ig_media?: string[] | null
+  ig_status?: 'pending' | 'creating' | 'processing' | 'publishing' | 'sent' | 'failed' | 'skipped' | null
+  ig_error?: string | null
+  ig_permalink?: string | null
 }
+interface IgStatus { missing?: string[]; redirect?: string; account?: { username: string; expires_at: string; error: string | null } | null; error?: string }
 interface Channel { chat_id: number; title: string; username: string | null }
 interface PostsStatus { channel?: Channel | null; reviewer?: { name: string } | null; lastRun?: string | null; tableMissing?: boolean; error?: string }
 type Msg = { text: string; err?: boolean } | null
@@ -54,8 +61,26 @@ async function upload(file: File): Promise<{ url?: string; type?: 'photo' | 'vid
   return { url: supabase.storage.from('media').getPublicUrl(path).data.publicUrl, type }
 }
 
-interface Draft { id: number | null; text: string; media_url: string | null; media_type: 'photo' | 'video' | null; button: boolean; at: string }
-const emptyDraft = (): Draft => ({ id: null, text: '', media_url: null, media_type: null, button: true, at: toInput(tomorrowEvening()) })
+interface Draft { id: number | null; text: string; media_url: string | null; media_type: 'photo' | 'video' | null; button: boolean; at: string; ig: boolean; igMedia: boolean }
+const emptyDraft = (ig = false): Draft => ({ id: null, text: '', media_url: null, media_type: null, button: true, at: toInput(tomorrowEvening()), ig, igMedia: false })
+
+const IG_CAPTION = 2200
+const IG_STATUS: Record<string, [string, string]> = {
+  pending: ["Instagram: navbatda", 'badge cone'],
+  creating: ["Instagram: tayyorlanmoqda", 'badge cone'],
+  processing: ["Instagram: tayyorlanmoqda", 'badge cone'],
+  publishing: ["Instagram: chiqarilmoqda", 'badge cone'],
+  sent: ["Instagram: chiqdi", 'badge'],
+  failed: ["Instagram: xato", 'badge gray'],
+  skipped: ["Instagram: o'tkazildi", 'badge gray'],
+}
+const IG_BACK: Record<string, string> = {
+  ok: "Instagram ulandi. Endi «Instagram'ga ham» belgilangan postlar kanal bilan birga Instagram'ga ham chiqadi.",
+  denied: "Instagram'da ruxsat berilmadi. Qayta urinib, «Разрешить» ni bosing.",
+  expired: "Ulash havolasining muddati o'tdi. «Instagram'ni ulash» ni qayta bosing.",
+  not_configured: "Cloudflare'da IG_APP_ID va IG_APP_SECRET qo'yilmagan.",
+  save_failed: "Instagram ulandi, lekin saqlab bo'lmadi: Supabase'ni tekshiring.",
+}
 
 const STATUS: Record<TgPost['status'], [string, string]> = {
   scheduled: ['rejada', 'badge blue'],
@@ -72,6 +97,7 @@ export function ChannelPosts({ call }: { call: Call }) {
   const [chat, setChat] = useState('')
   const [msg, setMsg] = useState<Msg>(null)
   const [busy, setBusy] = useState(false)
+  const [ig, setIg] = useState<IgStatus | null>(null)
 
   const loadPosts = async () => {
     if (!supabase) return
@@ -81,10 +107,17 @@ export function ChannelPosts({ call }: { call: Call }) {
   const load = async () => {
     const s: PostsStatus = await call<PostsStatus>({ action: 'posts_status' }).catch(() => ({ error: 'no_function' }))
     setSt(s)
+    call<IgStatus>({ action: 'ig_status' }).then(setIg, () => setIg({ error: 'no_function' }))
     if (s.channel) setChat(s.channel.username ? '@' + s.channel.username : String(s.channel.chat_id))
     await loadPosts()
   }
   useEffect(() => {
+    // back from Instagram's "allow" page (functions/api/ig/callback.js): #admin?ig=ok
+    const back = new URLSearchParams(location.hash.split('?')[1] || '').get('ig')
+    if (back) {
+      setMsg(IG_BACK[back] ? { text: IG_BACK[back], err: back !== 'ok' } : { text: "Instagram'ni ulab bo'lmadi: " + back.replace(/^error:/, ''), err: true })
+      history.replaceState(null, '', location.pathname + '#admin')
+    }
     // opening this page also sends anything that is already due (a backup for the 5-minute scheduler)
     call({ action: 'posts_run' }).catch(() => null).finally(load)
   }, [])
@@ -110,12 +143,13 @@ export function ChannelPosts({ call }: { call: Call }) {
     if (Number.isNaN(at.getTime())) { setMsg({ text: 'Sana va vaqtni tanlang.', err: true }); return }
     setBusy(true); setMsg(null)
     // written or checked here by the admin: no separate review in Telegram is needed
-    const row = { text, media_url: draft.media_url, media_type: draft.media_type, button: draft.button, send_at: at.toISOString(), status: 'scheduled', error: null, approved: true, updated_at: new Date().toISOString() }
+    const igCols = draft.ig || (posts || []).some((p) => 'ig' in p) // the columns exist once instagram.sql is run
+    const row = { text, media_url: draft.media_url, media_type: draft.media_type, button: draft.button, send_at: at.toISOString(), status: 'scheduled', error: null, approved: true, updated_at: new Date().toISOString(), ...(igCols ? { ig: draft.ig && !!draft.media_url } : {}) }
     const { error } = draft.id
       ? await supabase.from('tg_posts').update(row).eq('id', draft.id)
       : await supabase.from('tg_posts').insert(row)
     if (error) {
-      setMsg({ text: error.message.includes('tg_posts') ? "Supabase'da tg_posts jadvali yo'q: telegram-posts.sql ni ishga tushiring." : "Saqlab bo'lmadi: " + error.message, err: true })
+      setMsg({ text: error.message.includes("'ig'") ? "Supabase'da Instagram ustunlari yo'q: instagram.sql ni ishga tushiring." : error.message.includes('tg_posts') ? "Supabase'da tg_posts jadvali yo'q: telegram-posts.sql ni ishga tushiring." : "Saqlab bo'lmadi: " + error.message, err: true })
       setBusy(false); return
     }
     setDraft(null)
@@ -143,6 +177,26 @@ export function ChannelPosts({ call }: { call: Call }) {
     setMsg(r?.sent ? { text: 'Post kanalga yuborildi.' } : { text: 'Yana yuborilmadi. Sababini quyida ko\'ring.', err: true })
     load()
   }
+  const igRetry = async (p: TgPost) => {
+    if (!supabase) return
+    if (!p.ig_status && !confirm("Shu post Instagram'ga chiqarilsinmi?")) return
+    await supabase.from('tg_posts').update({ ig: true, ig_status: 'pending', ig_error: null, ig_container: null, updated_at: new Date().toISOString() }).eq('id', p.id)
+    await call({ action: 'posts_run' }).catch(() => null)
+    setMsg({ text: "Instagram'ga yuborildi. Rasm bir daqiqada, video bir necha daqiqada chiqadi: ro'yxatda holatini ko'rasiz." })
+    loadPosts()
+  }
+  const igLink = async () => {
+    setBusy(true); setMsg(null)
+    const r: { url?: string; error?: string; missing?: string[] } = await call<{ url?: string; error?: string; missing?: string[] }>({ action: 'ig_link' }).catch(() => ({ error: 'net' }))
+    setBusy(false)
+    if (r.url) { location.href = r.url; return }
+    setMsg({ text: r.error === 'not_configured' ? `Cloudflare'da ${(r.missing || []).join(' va ')} qo'yilmagan.` : "Ulash havolasini yaratib bo'lmadi: " + (r.error || ''), err: true })
+  }
+  const igOff = async () => {
+    if (!confirm("Instagram uzilsinmi? Postlar faqat Telegram'ga chiqadi.")) return
+    await call({ action: 'ig_off' }).catch(() => null)
+    load()
+  }
   const approve = async (p: TgPost) => {
     if (!supabase) return
     await supabase.from('tg_posts').update({ approved: true, updated_at: new Date().toISOString() }).eq('id', p.id)
@@ -168,7 +222,7 @@ export function ChannelPosts({ call }: { call: Call }) {
     load()
   }
   const edit = (p: TgPost, copy = false) => {
-    setDraft({ id: copy ? null : p.id, text: p.text, media_url: p.media_url, media_type: p.media_type, button: p.button, at: toInput(copy ? tomorrowEvening() : new Date(p.send_at)) })
+    setDraft({ id: copy ? null : p.id, text: p.text, media_url: p.media_url, media_type: p.media_type, button: p.button, at: toInput(copy ? tomorrowEvening() : new Date(p.send_at)), ig: !!p.ig, igMedia: !copy && !!p.ig_media?.length })
     setMsg(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -220,6 +274,22 @@ export function ChannelPosts({ call }: { call: Call }) {
           </>
         )}
         <p className="muted small">Shu sahifada yozilgan postlar tasdiqlangan hisoblanadi. Tayyor SQL bilan qo'shilgan postlar tasdiqni kutadi.</p>
+
+        <h3 className="label" style={{ marginTop: 14 }}>Instagram</h3>
+        {!ig ? <p className="muted small">Tekshirilmoqda…</p> : ig.error ? null : ig.account ? (
+          <>
+            <p className="small">✅ Instagram: <a href={`https://instagram.com/${ig.account.username}`} target="_blank" rel="noreferrer">@{ig.account.username}</a>. «Instagram'ga ham» belgilangan postlar kanalga chiqqan zahoti Instagram'ga ham chiqadi. <button className="btn ghost small" onClick={igOff}>Uzish</button></p>
+            <p className="muted small">Ruxsat {when(ig.account.expires_at)} gacha, server uni o'zi yangilab turadi.{ig.account.error && <> Oxirgi yangilashda xato: {ig.account.error}. «Instagram'ni ulash» ni qayta bosing.</>}</p>
+            {ig.account.error && <button className="btn small" disabled={busy} onClick={igLink}>Instagram'ni qayta ulash</button>}
+          </>
+        ) : ig.missing?.length ? (
+          <p className="muted small">Instagram hali sozlanmagan: Cloudflare → pro-football → Settings → Variables and Secrets bo'limiga <code>IG_APP_ID</code> va <code>IG_APP_SECRET</code> qo'shing. Meta ilovasida «OAuth redirect URI» sifatida shu manzilni yozing: <code>{ig.redirect}</code></p>
+        ) : (
+          <>
+            <p className="muted small">Instagram'ga kirib, «Разрешить» ni bosasiz, parol saytga berilmaydi. Akkaunt professional («Автор» yoki «Бизнес») bo'lishi kerak.</p>
+            <button className="btn" disabled={busy} onClick={igLink}>Instagram'ni ulash</button>
+          </>
+        )}
       </section>
 
       {draft ? (
@@ -261,6 +331,15 @@ export function ChannelPosts({ call }: { call: Call }) {
             <input type="datetime-local" value={draft.at} onChange={(e) => setDraft({ ...draft, at: e.target.value })} style={{ display: 'block', marginTop: 4 }} />
           </label>
           <label className="check"><input type="checkbox" checked={draft.button} onChange={(e) => setDraft({ ...draft, button: e.target.checked })} /> Ostida «Ilovani ochish» tugmasi</label>
+          {ig?.account && (
+            <>
+              <label className="check"><input type="checkbox" checked={draft.ig && !!draft.media_url} disabled={!draft.media_url} onChange={(e) => setDraft({ ...draft, ig: e.target.checked })} /> Instagram'ga ham</label>
+              <p className="muted small">
+                {!draft.media_url ? "Instagram'ga faqat rasm yoki video bilan chiqadi." : draft.igMedia ? "Instagram'ga alohida 4:5 karusel rasmlari chiqadi." : draft.media_type === 'photo' ? "Rasm bo'yi eniga nisbatan 4:5 dan uzun bo'lmasin (masalan 1080×1350), aks holda Instagram qabul qilmaydi." : 'Video Reels bo\'lib chiqadi.'}
+                {draft.ig && plain.length > IG_CAPTION && <> Instagram izohi {IG_CAPTION} belgigacha: matn qisqartiriladi.</>}
+              </p>
+            </>
+          )}
           <div className="row" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
             <button className="btn" disabled={busy} onClick={() => save(false)}>{busy ? 'Saqlanmoqda…' : 'Rejalashtirish'}</button>
             <button className="btn ghost" disabled={busy || !st.channel} onClick={() => save(true)}>Hozir yuborish</button>
@@ -269,7 +348,7 @@ export function ChannelPosts({ call }: { call: Call }) {
         </section>
       ) : (
         <div className="row" style={{ justifyContent: 'flex-start', margin: '12px 0' }}>
-          <button className="btn" onClick={() => { setDraft(emptyDraft()); setMsg(null) }}>+ Yangi post</button>
+          <button className="btn" onClick={() => { setDraft(emptyDraft(!!ig?.account)); setMsg(null) }}>+ Yangi post</button>
         </div>
       )}
 
@@ -293,7 +372,8 @@ export function ChannelPosts({ call }: { call: Call }) {
                   <div className="adm-main">
                     <b>{firstLine(p.text) || <span className="muted">(matnsiz)</span>}</b>
                     <span className="muted small">{when(p.status === 'sent' && p.sent_at ? p.sent_at : p.send_at)}</span>
-                    <span className="badges"><span className={STATUS[p.status][1]}>{STATUS[p.status][0]}</span>{p.status === 'scheduled' && !p.approved && <span className="badge cone">tasdiq kutilmoqda{p.review_sent_at ? " · Telegram'ga yuborilgan" : ''}</span>}</span>
+                    <span className="badges"><span className={STATUS[p.status][1]}>{STATUS[p.status][0]}</span>{p.ig && (p.ig_status ? <span className={IG_STATUS[p.ig_status][1]}>{IG_STATUS[p.ig_status][0]}</span> : <span className="badge gray">+ Instagram</span>)}{p.status === 'scheduled' && !p.approved && <span className="badge cone">tasdiq kutilmoqda{p.review_sent_at ? " · Telegram'ga yuborilgan" : ''}</span>}</span>
+                    {p.ig_error && (p.ig_status === 'failed' || p.ig_status === 'skipped') && <span className="small" style={{ color: 'var(--danger)' }}>Instagram: {p.ig_error === 'interrupted' ? "yuborish uzilib qoldi, Instagram'ni tekshiring" : p.ig_error}</span>}
                     {p.error && <span className="small" style={{ color: 'var(--danger)' }}>{p.error === 'interrupted' ? "Yuborish uzilib qoldi. Kanalni tekshiring: post chiqmagan bo'lsa, qayta yuboring." : p.error === 'rejected' ? "Telegram'da «Bekor qilish» bosilgan. Tahrirlab, qayta yuborishingiz mumkin." : p.error}</span>}
                   </div>
                   <div className="adm-act">
@@ -302,6 +382,8 @@ export function ChannelPosts({ call }: { call: Call }) {
                     {(p.status === 'scheduled' || p.status === 'failed') && <button className="btn small" onClick={() => edit(p)}>Tahrirlash</button>}
                     {p.status === 'failed' && <button className="btn ghost small" onClick={() => retry(p)}>Qayta yuborish</button>}
                     {link && <a className="btn ghost small" href={link} target="_blank" rel="noreferrer">Kanalda ko'rish</a>}
+                    {p.ig_permalink && <a className="btn ghost small" href={p.ig_permalink} target="_blank" rel="noreferrer">Instagram'da ko'rish</a>}
+                    {ig?.account && p.status === 'sent' && p.media_url && (p.ig_status === 'failed' || !p.ig_status) && <button className="btn ghost small" onClick={() => igRetry(p)}>{p.ig_status === 'failed' ? "Instagram'ga qayta" : "Instagram'ga chiqarish"}</button>}
                     <button className="btn ghost small" onClick={() => edit(p, true)}>Nusxa</button>
                     {p.status !== 'sending' && <button className="btn ghost small danger" onClick={() => remove(p)}>O'chirish</button>}
                   </div>
