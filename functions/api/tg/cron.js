@@ -2,6 +2,7 @@
 // POST /api/tg/cron with the header X-Cron-Secret: Supabase pg_cron calls it every 5 minutes.
 // The admin panel runs the same sending through admin.js (action 'posts_run').
 import { config, json, tg, sb } from './_lib.js'
+import { processInstagram, images } from '../ig/_ig.js'
 
 const PER_RUN = 5 // posts per call; Cloudflare's free plan allows 50 outgoing requests per call
 const CAPTION = 1024 // Telegram's limit for a photo/video caption
@@ -84,7 +85,7 @@ export async function sendReview(cfg, chatId, post) {
   const shown = await sendPost(cfg, chatId, { ...post, button: false }, null)
   const late = Date.parse(post.send_at) <= Date.now()
   const head = shown.ok
-    ? `⬆️ <b>Shu post ${late ? 'tasdiqlangan zahoti' : tashkent(post.send_at) + ' da'} kanalga chiqadi.</b>`
+    ? `⬆️ <b>Shu post ${late ? 'tasdiqlangan zahoti' : tashkent(post.send_at) + ' da'} kanalga${post.ig ? " va Instagram'ga" : ''} chiqadi.</b>`
     : `⚠️ Postni ko'rsatib bo'lmadi (${escapeHtml(String(shown.error || '').slice(0, 200))}). Admin panelda tekshiring. Vaqti: ${tashkent(post.send_at)}.`
   return tg(cfg.token, 'sendMessage', {
     chat_id: chatId,
@@ -131,11 +132,17 @@ export async function processDue(cfg, appUrl) {
     const patch = res.ok
       ? { status: 'sent', sent_at: now, message_id: res.message_id, error: null, updated_at: now }
       : { status: 'failed', error: String(res.error).slice(0, 500), updated_at: now }
+    // Instagram follows the channel: only posts that reached Telegram, and only with a photo or video
+    if (res.ok && post.ig && !post.ig_status) {
+      const media = post.media_type === 'video' || images(post).length
+      Object.assign(patch, media ? { ig_status: 'pending' } : { ig_status: 'skipped', ig_error: "Instagram'ga faqat rasm yoki video bilan chiqadi" })
+    }
     await sb(cfg, `/rest/v1/tg_posts?id=eq.${Number(post.id)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) })
     if (res.ok) sent++
     else failed++
   }
-  return { sent, failed, reviews }
+  const ig = await processInstagram(cfg).catch((e) => ({ igError: String(e.message || e) }))
+  return { sent, failed, reviews, ...ig }
 }
 
 export async function onRequestPost({ request, env }) {
