@@ -6,6 +6,7 @@ import { sceneOf } from '../scene-of'
 import { ballAt, bookSteps, route, tracks, type BookScene } from '../book/scene'
 import { narrate } from '../book/narrate'
 import { BookFrame, BookStatic } from './BookPitch'
+import { Pitch3D } from './Pitch3D'
 import { useT } from '../hooks'
 import { useContent } from '../content'
 import { LockedPitch } from '../premium/Locked'
@@ -86,6 +87,8 @@ export function BookPlayer({ scene, autoPlay, maxHeight, fit }: { scene: BookSce
   // arrows are off by default: the drill plays like on a real pitch; the coach can turn them on (remembered)
   const [arrows, setArrows] = useState(() => { try { return localStorage.getItem('pf-anim-arrows') === '1' } catch { return false } })
   const clean = !arrows
+  // 3D look: tilted pitch with running figures (remembered)
+  const [d3, setD3] = useState(() => { try { return localStorage.getItem('pf-anim-3d') === '1' } catch { return false } })
   const [s, setS] = useState(0)
   const sRef = useRef(0)
   const { pres, movs, starts, moves, total } = timing(scene, slow, clean)
@@ -119,8 +122,8 @@ export function BookPlayer({ scene, autoPlay, maxHeight, fit }: { scene: BookSce
   return (
     <div className="apitch">
       {fit
-        ? <div className="apitch-fit"><BookFrame scene={scene} t={pos.t} step={pos.step} stepOpacity={pos.op} clean={clean} /></div>
-        : <BookFrame scene={scene} t={pos.t} step={pos.step} stepOpacity={pos.op} maxHeight={maxHeight} clean={clean} />}
+        ? <div className="apitch-fit">{d3 ? <Pitch3D scene={scene} t={pos.t} step={pos.step} stepOpacity={pos.op} arrows={arrows} /> : <BookFrame scene={scene} t={pos.t} step={pos.step} stepOpacity={pos.op} clean={clean} />}</div>
+        : d3 ? <Pitch3D scene={scene} t={pos.t} step={pos.step} stepOpacity={pos.op} arrows={arrows} maxHeight={maxHeight} /> : <BookFrame scene={scene} t={pos.t} step={pos.step} stepOpacity={pos.op} maxHeight={maxHeight} clean={clean} />}
       <div className="apitch-step" aria-live="polite">
         {pos.k < 0 ? tr('ready') : pos.k >= moves ? tr('finalPos') : `${tr('stepN')} ${shown} / ${moves}${pos.k >= bookSteps(scene) - 1 ? ' · ' + tr('cont') : ''}`}
       </div>
@@ -141,6 +144,10 @@ export function BookPlayer({ scene, autoPlay, maxHeight, fit }: { scene: BookSce
           setArrows(v); go(f * timing(scene, slow, !v).total)
           try { localStorage.setItem('pf-anim-arrows', v ? '1' : '0') } catch { /* private mode */ }
         }}>↗</button>
+        <button type="button" aria-pressed={d3} title={tr('view3d')} aria-label={tr('view3d')} onClick={() => {
+          setD3(!d3)
+          try { localStorage.setItem('pf-anim-3d', d3 ? '0' : '1') } catch { /* private mode */ }
+        }}>3D</button>
       </div>
     </div>
   )
