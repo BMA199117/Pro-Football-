@@ -21,7 +21,7 @@ const NUM_RU = ['', 'один', 'двое', 'трое', 'четверо', 'пя�
  * (the books draw keepers purple). Purple target players / neutrals (ids t…, n…) are not keepers.
  */
 let GK = new Set<string>()
-function findGk(sc: BookScene): Set<string> {
+export function findGk(sc: BookScene): Set<string> {
   return new Set(sc.players.filter((p) => {
     if (['gl', 'gr', 'gk'].includes(p.id) || (p.l ?? '').toUpperCase() === 'GK') return true
     if (/^g\d$/.test(p.id) && (p.t === 'y' || p.t === 'k')) return true
@@ -48,6 +48,8 @@ function group(ps: Player[], lang: Lang): string {
   return `${NUM_RU[n] ?? n} ${TEAM_GEN[t]}`
 }
 
+/** "ko'k 1, ko'k 2 va ko'k 3" / "синий 1, синий 2 и синий 3" */
+const names = (ps: Player[], lang: Lang) => { const w = ps.map((p) => who(p, lang)); return w.length < 2 ? w.join('') : w.slice(0, -1).join(', ') + (lang === 'uz' ? ' va ' : ' и ') + w[w.length - 1] }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const d2 = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
@@ -86,7 +88,14 @@ export function stepLines(sc: BookScene, k: number, lang: Lang): string[] {
   const pg = new Map<string, Ev[]>()
   for (const e of passes) { const key = e.a.t + e.b!.t; pg.set(key, [...(pg.get(key) ?? []), e]) }
   for (const [, es] of pg) {
-    if (es.length === 1 || es.every((e) => e.a.l && e.b!.l)) {
+    // many passes at once (several pairs or groups): one short line that still says who plays to whom
+    if (es.length > 3 && es.every((e) => e.a.l && e.b!.l)) {
+      const ta = es[0].a.t, tb = es[0].b!.t
+      const list = es.map((e) => `${e.a.l} → ${e.b!.l}`).join(', ')
+      out.push(uz ? `${cap(TEAM_NAME[ta][0])}lar${ta === tb ? '' : ` ${TEAM_NAME[tb][0]}larga`} pas beradi: ${list}` : `${cap(TEAM_GEN[ta].replace(/х$/, 'е'))} ${ta === tb ? 'передают' : `отдают ${TEAM_GEN[tb].replace(/х$/, 'м')}`}: ${list}`)
+      continue
+    }
+    if (es.length <= 3 || es.every((e) => e.a.l && e.b!.l)) {
       for (const e of es) {
         const a = who(e.a, lang), b = who(e.b!, lang)
         const onRun = runs(e.b!)
@@ -114,7 +123,7 @@ export function stepLines(sc: BookScene, k: number, lang: Lang): string[] {
     // [uz one, uz many, ru one, ru many]
     lob: ["to'pni havodan oshirib uzatadi", "to'pni havodan oshirib uzatadi", 'делает передачу верхом', 'делают передачу верхом'],
     space: ["to'pni bo'sh joyga uzatadi", "to'pni bo'sh joyga uzatadi", 'отдаёт мяч в свободную зону', 'отдают мяч в свободную зону'],
-    drib: ["to'pni olib boradi", "to'pni olib boradi", 'ведёт мяч', 'ведут мяч'],
+    drib: ["to'pni olib boradi", "o'z to'pini olib boradi", 'ведёт мяч', 'ведут свои мячи'],
     shot: ['darvozaga zarba beradi', 'darvozaga zarba beradi', 'бьёт по воротам', 'бьют по воротам'],
     get: ["to'pni oladi", "to'pni oladi", 'получает мяч', 'получают мяч'],
   }
@@ -123,9 +132,9 @@ export function stepLines(sc: BookScene, k: number, lang: Lang): string[] {
     const bt = new Map<Team, Player[]>()
     for (const e of es) bt.set(e.a.t, [...(bt.get(e.a.t) ?? []), e.a])
     for (const [, ps] of bt) {
-      const named = ps.length === 1 || (ps.length === 2 && ps.every((p) => p.l))
+      const named = ps.length === 1 || (ps.length <= 4 && ps.every((p) => p.l))
       const many = !named || ps.length > 1
-      const subj = named ? ps.map((p) => who(p, lang)).join(uz ? ' va ' : ' и ') : group(ps, lang)
+      const subj = named ? names(ps, lang) : group(ps, lang)
       const v = verb[kind][(uz ? 0 : 2) + (many ? 1 : 0)]
       if (kind === 'get' && ps.length === 1 && isCoach(ps[0])) out.push(uz ? "To'p murabbiyga qaytadi" : 'Мяч возвращается к тренеру')
       else out.push(`${subj} ${v}`)
@@ -179,13 +188,13 @@ export function narrate(sc: BookScene, lang: Lang): string[][] {
 
 const KEEP: Record<Lang, [RegExp, string][]> = {
   uz: [
-    [/to'pni olib boradi\.$/, "to'pni olib borishda davom etadi."],
+    [/olib boradi\.$/, 'olib borishda davom etadi.'],
     [/to'p egasiga yaqinlashib bosim beradi\.$/, 'bosimni davom ettiradi.'],
     [/bo'sh joyga ochiladi\.$/, "ochilishda davom etadi."],
     [/yuguradi\.$/, 'yugurishda davom etadi.'],
   ],
   ru: [
-    [/ведёт мяч\.$/, 'продолжает вести мяч.'], [/ведут мяч\.$/, 'продолжают вести мяч.'],
+    [/ведёт мяч\.$/, 'продолжает вести мяч.'], [/ведут мяч\.$/, 'продолжают вести мяч.'], [/ведут свои мячи\.$/, 'продолжают вести свои мячи.'],
     [/выходит на игрока с мячом\.$/, 'продолжает давить на игрока с мячом.'], [/выходят на игрока с мячом\.$/, 'продолжают давить на игрока с мячом.'],
     [/открывается под передачу\.$/, 'продолжает открываться.'], [/открываются под передачу\.$/, 'продолжают открываться.'],
     [/бежит\.$/, 'продолжает бег.'], [/бегут\.$/, 'продолжают бег.'],

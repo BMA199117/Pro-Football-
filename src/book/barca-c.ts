@@ -116,6 +116,9 @@ const bc125: BookScene = {
   balls: d125.balls([['bg', 'bcb', 'brb', 'bcm2', 'brb', 'bf']]),
   notes: { 3: ["Chetki himoyachi markaziy yarim himoyachi ortidan o'tib ketadi (overlap): raqib himoyasi uchun yangi muammo", 'Крайний защитник забегает за спину центрального полузащитника (обгон): у обороны соперника новая проблема'] },
 }
+// coach and spare ball sat below the picture's edge: put them on the touchline
+bc125.players = bc125.players.map((p) => (p.id === 'co' ? { ...p, p: [[116, 104]] } : p))
+bc125.field[1] = ['ball', 108, 104]
 
 export const BC_C: Record<string, BookScene> = { 'bc-89': bc89, 'bc-93': bc93, 'bc-105': bc105, 'bc-109': bc109, 'bc-125': bc125 }
 export const MORE_BC_C: Record<string, More> = {

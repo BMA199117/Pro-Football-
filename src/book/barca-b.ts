@@ -1,4 +1,4 @@
-import type { BookScene, More } from './scene'
+import type { BookScene, More, Pt, Step } from './scene'
 import { persp } from './barca-util'
 import { replay } from './more-util'
 
@@ -21,6 +21,16 @@ const bc44: BookScene = {
     b44.pl('d', 'y', undefined, [[478, 540], [455, 570], [560, 625], [610, 640], [590, 540], [560, 480], [565, 480]]),
   ],
   balls: b44.balls([['s1', 'r', 's1'], ['s3', 's3', 's3', 'r', 's3'], ['s5', 's5', 's5', 's5', 's5', 'r', 's5']]),
+}
+
+// second round: the receiver checks away from the marker again and plays back to all three servers in turn
+const more44: More = {
+  n: 6,
+  p: {
+    r: [[[500, 520], [410, 592]], [410, 592], [[520, 600], [650, 672]], [650, 672], [[620, 560], [592, 448]], [592, 448]].map((s) => (Array.isArray(s[0]) ? (s as [number, number][]).map(b44.pt) : b44.pt(s as [number, number]))),
+    d: ([[470, 548], [455, 572], [600, 628], [612, 642], [575, 520], [562, 482]] as [number, number][]).map(b44.pt),
+  },
+  b: [['r', 's1', 's1', 's1', 's1', 's1'], ['s3', 's3', 'r', 's3', 's3', 's3'], ['s5', 's5', 's5', 's5', 'r', 's5']],
 }
 
 // p46 Continuous passing and movement in 6 grids with 3 balls: pass and move straight away
@@ -166,6 +176,20 @@ const bc62: BookScene = {
   balls: r62.balls([['p1', 'p2', 'p4', 'p3', 'p2', 'd'], ['t1', 't3', 't5', 't2', 't4', 't1']]),
 }
 
+// The upper square comes out of the photo's perspective far above the pitch (off the picture): squeeze it
+// into the free space above the first square, and number its players 6–10 so the two groups read apart.
+{
+  const up = (q: Pt): Pt => [Math.round((62 + (q[0] - 58) * 76 / 82.5) * 10) / 10, Math.round((14 + (q[1] + 52.5) * 34 / 79) * 10) / 10]
+  const upStep = (s: Step): Step => (Array.isArray(s[0]) ? (s as Pt[]).map(up) : up(s as Pt))
+  bc62.field[1] = ['area', 62, 14, 76, 34, 'cb']
+  bc62.players = bc62.players.map((p) => {
+    if (/^t\d$/.test(p.id)) return { ...p, l: String(5 + Number(p.id[1])), p: p.p.map(upStep) }
+    if (p.id === 'p2') return { ...p, p: p.p.map((s, i) => (i === 5 ? [[101, 54], up([102, 12])] : s)) }
+    if (p.id === 'co') return { ...p, p: [[38, 55]] }
+    return p
+  })
+}
+
 // p67 "Invasion rondo" 8v2: 10 passes round the outside = 1 point, or dribble into the central square = 1 point
 const r67 = persp([[348, 395], [748, 395], [135, 780], [950, 780]], [40, 6, 160, 104], false)
 const bc67: BookScene = {
@@ -202,6 +226,8 @@ const bc69: BookScene = {
   ],
   balls: r69.balls([['y1', 'b2', 'y3', 'y2', 'b1', 'b3', 'y4']]),
 }
+// the coach stood above the picture's edge: put him beside the pitch
+bc69.players = bc69.players.map((p) => (p.id === 'co' ? { ...p, p: [[184, 55]] } : p))
 
 // p78 3v3 (+4 jokers) possession: the jokers move only along their side and play with the team on the ball (7v3)
 const r78 = persp([[283, 325], [803, 325], [122, 833], [962, 833]], SQ, false)
@@ -246,6 +272,7 @@ const bc80: BookScene = {
 
 export const BC_B: Record<string, BookScene> = { 'bc-44': bc44, 'bc-46': bc46, 'bc-48': bc48, 'bc-49': bc49, 'bc-52': bc52, 'bc-56': bc56, 'bc-59': bc59, 'bc-62': bc62, 'bc-67': bc67, 'bc-69': bc69, 'bc-78': bc78, 'bc-80': bc80 }
 export const MORE_BC_B: Record<string, More> = {
+  'bc-44': more44,
   // the pair swaps roles and attacks again
   'bc-49': replay(bc49, { a1: 'a2', a2: 'a1', x1: 'x2', x2: 'x1' }),
   // the next 5 passes, then two other players break out for the 2v1

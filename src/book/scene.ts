@@ -33,6 +33,8 @@ export interface Player {
   ball?: boolean
   /** draw no arrows for this player in the static diagram (e.g. followers) */
   quiet?: boolean
+  /** static diagram: draw this player's moves only before this step (later moves are animation only) */
+  drawTo?: number
 }
 
 /** pitch markings the board can show: whole pitch, either half, a penalty box close-up, the centre zone, a small-sided grid */
@@ -231,6 +233,7 @@ export function marks(sc: BookScene, from = 0, to = sc.steps - 1): Mark[] {
     if (p.quiet) continue
     let cur: Mark | null = null
     for (let k = from; k < to; k++) {
+      if (p.drawTo !== undefined && k >= p.drawTo) { cur = null; continue }
       const r = route(sc, p, k)
       const moved = dist(r[0], r[r.length - 1]) > 1.5 || r.length > 2
       if (!moved) { cur = null; continue }
@@ -254,11 +257,12 @@ export function marks(sc: BookScene, from = 0, to = sc.steps - 1): Mark[] {
  * Players drawn on top of each other read as one: push any two closer than gap apart
  * (each moves half the way, along the line between them), so every player stays visible.
  */
+/** Centre-to-centre distance that keeps two player markers (r = 4.4) from touching, at size 1. */
+export const GAP = 9.6
 export function spread(list: { p: Player; at: Pt }[], gap: number) {
-  for (let pass = 0; pass < 2; pass++) {
+  for (let pass = 0; pass < 4; pass++) {
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
       const a = list[i], b = list[j]
-      if (a.p.quiet || b.p.quiet) continue
       const dx = b.at[0] - a.at[0], dy = b.at[1] - a.at[1], dd = Math.hypot(dx, dy)
       if (dd >= gap) continue
       const [ux, uy] = dd > 0.01 ? [dx / dd, dy / dd] : [1, 0]
@@ -267,6 +271,8 @@ export function spread(list: { p: Player; at: Pt }[], gap: number) {
       b.at = [b.at[0] + ux * push, b.at[1] + uy * push]
     }
   }
+  // players standing on the picture's edge (a touchline queue, a coach) stay fully in view
+  for (const x of list) x.at = [x.at[0], Math.max(4.6, Math.min(105.4, x.at[1]))]
 }
 
 // ---------- the animation ----------
@@ -305,7 +311,7 @@ export function frameAt(sc: BookScene, t: number): Frame {
       x.at = [x.at[0] + v[0] * bump, x.at[1] + v[1] * bump]
     }
   }
-  spread(players, 6.4 * (sc.ps ?? 1))
+  spread(players, GAP * (sc.ps ?? 1))
   const atOf = (id: string) => players.find((x) => x.p.id === id)?.at
   const balls: Pt[] = [], trails: [Pt, Pt, boolean][] = []
   for (const tr of tracks(sc)) {
