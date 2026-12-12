@@ -1,4 +1,4 @@
-import { extend, type BookScene, type More } from './scene'
+import { extend, posAt, type BookScene, type More } from './scene'
 import { MORE_U6 } from './more-u6'
 import { MORE_U8 } from './more-u8'
 import { MORE_U10 } from './more-u10'
@@ -29,6 +29,8 @@ import { AD_SCENES, MORE_AD } from './pos-ad'
 import { VP_SCENES, MORE_VP } from './pos-vp'
 import { BC_A, MORE_BC_A } from './barca-a'
 import { keepBall } from './more-util'
+import { findGk } from './narrate'
+import type { Item, Pt } from './scene'
 import { BC_B, MORE_BC_B } from './barca-b'
 import { BC_C, MORE_BC_C } from './barca-c'
 import { FTC, MORE_FTC } from './ftc'
@@ -46,6 +48,52 @@ const KEEP: Record<string, [number, number, Record<string, string>?]> = {
   'bc-59': [90, 200, { b1: 'w', b2: 'w', nx: 'x' }], 'bc-46': [40, 200] }
 export const MORE: Record<string, More> = { ...MORE_U6, ...MORE_U8, ...MORE_U10, ...MORE_U12, ...MORE_F82, ...MORE_F81, ...MORE_RFS69, ...MORE_A14, ...MORE_A17, ...MORE_S100, ...MORE_PP, ...MORE_XA, ...MORE_IP, ...MORE_DZ, ...MORE_AD, ...MORE_VP, ...MORE_BC_A, ...MORE_BC_B, ...MORE_BC_C, ...MORE_FTC }
 
+/**
+ * Every field player gets a number, so the coach can follow who does what ("ko'k 3 pas beradi, to'pni ko'k 5 qabul qiladi").
+ * Teams whose players carry role letters from the book (A attacker, D defender…) keep them; keepers and coaches stay unnumbered.
+ * Numbers run left to right, top to bottom, at the start position.
+ */
+function numberPlayers(sc: BookScene): BookScene {
+  const gk = findGk(sc)
+  const field = sc.players.filter((p) => p.t !== 'c' && p.id !== 'co' && !gk.has(p.id))
+  const teams = new Map<string, typeof field>()
+  for (const p of field) teams.set(p.t, [...(teams.get(p.t) ?? []), p])
+  const label = new Map<string, string>()
+  for (const [, ps] of teams) {
+    if (ps.length < 2 || ps.some((p) => p.l)) continue
+    const st = (p: (typeof ps)[number]): Pt => { const s = p.p[0]; return (Array.isArray(s[0]) ? (s as Pt[])[(s as Pt[]).length - 1] : s) as Pt }
+    ;[...ps].sort((a, b) => st(a)[0] - st(b)[0] || st(a)[1] - st(b)[1]).forEach((p, i) => label.set(p.id, String(i + 1)))
+  }
+  return label.size ? { ...sc, players: sc.players.map((p) => (label.has(p.id) ? { ...p, l: label.get(p.id) } : p)) } : sc
+}
+
+/**
+ * Station letters must stay readable: a letter that a player stands on (at any step) moves to the free side of its cone.
+ */
+function placeLabels(sc: BookScene): BookScene {
+  const spots: Pt[] = []
+  for (const p of sc.players) for (let k = 0; k < sc.steps; k++) spots.push(posAt(sc, p, k))
+  const clear = (q: Pt) => Math.min(...spots.map((s) => Math.hypot(s[0] - q[0], s[1] - q[1] + 2)))
+  let changed = false
+  const field = sc.field.map((it): Item => {
+    if (it[0] !== 'text' || it[3].length > 2 || clear([it[1], it[2]]) >= 8.5) return it
+    // nearest free place (smallest shift that clears every player), else the clearest one in reach
+    let best: Pt = [it[1], it[2]], bestD = clear(best)
+    for (const r of [5, 7, 9, 11]) {
+      for (let a = 0; a < 16; a++) {
+        const q: Pt = [it[1] + Math.cos((a * Math.PI) / 8) * r, it[2] + Math.sin((a * Math.PI) / 8) * r]
+        if (q[0] < 3 || q[0] > 197 || q[1] < 5 || q[1] > 107) continue
+        const d = clear(q)
+        if (d > bestD) { best = q; bestD = d }
+      }
+      if (bestD >= 8.5) break
+    }
+    changed = true
+    return ['text', Math.round(best[0] * 10) / 10, Math.round(best[1] * 10) / 10, it[3]]
+  })
+  return changed ? { ...sc, field } : sc
+}
+
 export const BOOK_SCENES: Record<string, BookScene> = Object.fromEntries(
-  Object.entries(RAW).map(([id, sc]) => [id, MORE[id] ? extend(sc, MORE[id]) : id.startsWith('bc-') ? extend(sc, keepBall(sc, 4, ...(KEEP[id] ?? []))) : sc]),
+  Object.entries(RAW).map(([id, sc]) => [id, placeLabels(numberPlayers(MORE[id] ? extend(sc, MORE[id]) : id.startsWith('bc-') ? extend(sc, keepBall(sc, 4, ...(KEEP[id] ?? []))) : sc))]),
 )

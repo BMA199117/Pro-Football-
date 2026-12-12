@@ -1,4 +1,4 @@
-import type { BookScene, More } from './scene'
+import type { BookScene, More, Player, Pt } from './scene'
 import { persp } from './barca-util'
 import { replay } from './more-util'
 
@@ -165,26 +165,67 @@ const bc31: BookScene = {
   ],
 }
 
-// p33 Star pattern: run with the ball to the station opposite, hand it over, stay there (A→B→C→D→E→A)
+// p33 Star pattern: run with the ball to the next station of the star, give it to the player waiting there,
+// stay at that station (A→B→C→D→E→A). Player 6 starts with the 2nd ball when the 1st ball reaches C.
+// Every leg is two steps: the dribble, then the hand-over, so each move reads on its own.
 const st33 = persp([[283, 325], [803, 325], [122, 838], [963, 838]], SQ, false)
-const bc33: BookScene = {
-  ...S, steps: 6,
-  field: [st33.area(''), st33.cone([320, 778], 'y'), st33.cone([402, 778], 'y'), st33.cone([808, 568], 'y'), st33.cone([292, 520], 'y'), st33.cone([280, 565], 'y'),
-    st33.cone([688, 780], 'y'), st33.cone([770, 783], 'y'), st33.cone([518, 355], 'y'), st33.cone([574, 353], 'y'),
-    ['text', ...st33.pt([435, 795]), 'A'] as never, ['text', ...st33.pt([847, 515]), 'B'] as never, ['text', ...st33.pt([255, 505]), 'C'] as never,
-    ['text', ...st33.pt([803, 800]), 'D'] as never, ['text', ...st33.pt([473, 352]), 'E'] as never],
-  players: [
-    st33.pl('co', 'c', 'T', [[172, 490]]),
-    st33.pl('p1', 'b', '1', [[370, 745], [[560, 640], [770, 555]], [770, 555], [770, 555], [775, 560], [[560, 565], [360, 552]]]),
-    st33.pl('p2', 'b', '2', [[790, 528], [790, 528], [[560, 560], [345, 545]]]),
-    st33.pl('p3', 'b', '3', [[325, 518], [325, 518], [325, 518], [[520, 640], [700, 760]]]),
-    st33.pl('p4', 'b', '4', [[720, 752], [720, 752], [720, 752], [720, 752], [[620, 560], [545, 375]]]),
-    st33.pl('p5', 'b', '5', [[540, 335], [540, 335], [540, 335], [540, 335], [540, 335], [[460, 560], [385, 755]]]),
-    st33.pl('p6', 'b', '6', [[300, 755], [300, 755], [345, 760], [[560, 650], [765, 560]], [775, 548], [775, 548]]),
-    st33.pl('p7', 'b', undefined, [[255, 780], [255, 780], [300, 765], [345, 760], [345, 760], [345, 760]]),
-  ],
-  balls: st33.balls([['p1', 'p1', 'p2', 'p3', 'p4', 'p5'], ['p6', 'p6', 'p6', 'p6', 'p1', 'p1']]),
-}
+const bc33: BookScene = (() => {
+  type St = 'A' | 'B' | 'C' | 'D' | 'E'
+  const W: Record<St, Pt> = { A: [80, 87], B: [128, 58], C: [72, 59], D: [121, 87], E: [100.5, 24] }
+  const toward = (q: Pt, n: number): Pt => { const dx = 100 - q[0], dy = 55 - q[1], d = Math.hypot(dx, dy); return [q[0] + dx / d * n, q[1] + dy / d * n] }
+  /** where the dribbler stops: beside the waiting player, a little towards the middle */
+  const ARR: Record<St, Pt> = Object.fromEntries((Object.keys(W) as St[]).map((k) => [k, toward(W[k], 12)])) as Record<St, Pt>
+  const N = 15
+  const pos: Record<string, Pt[]> = {}
+  const start: Record<string, Pt> = { p1: W.A, p6: [71, 94], p7: [62, 98], p2: W.B, p3: W.C, p4: W.D, p5: W.E }
+  for (const id in start) pos[id] = Array(N).fill(start[id])
+  const set = (id: string, from: number, q: Pt) => { for (let k = from; k < N; k++) pos[id][k] = q }
+  /** leg: carrier dribbles at step k from his station to the next, hands over at k+1, and takes the waiting spot at k+2 */
+  const leg = (id: string, k: number, to: St) => { set(id, k, ARR[to]); if (k + 2 < N) set(id, k + 2, W[to]) }
+  const b1: string[] = Array(N).fill('p1'), b2: (string | 0)[] = Array(N).fill('p6')
+  const give = (b: (string | 0)[], k: number, id: string) => { for (let i = k; i < N; i++) b[i] = id }
+  // ball 1: 1 A→B, 2 B→C, 3 C→D, 4 D→E, 5 E→A, then 7 A→B, 6 B→C (continuation)
+  leg('p1', 1, 'B'); give(b1, 2, 'p2'); leg('p2', 3, 'C'); give(b1, 4, 'p3'); leg('p3', 5, 'D'); give(b1, 6, 'p4')
+  leg('p4', 7, 'E'); give(b1, 8, 'p5'); leg('p5', 9, 'A'); give(b1, 10, 'p7')
+  // when ball 1 reaches C (3 has it), 6 sets off with ball 2 and 7 steps up to the start
+  set('p7', 5, W.A); leg('p6', 5, 'B'); give(b2, 6, 'p1'); leg('p1', 7, 'C'); give(b2, 8, 'p2'); leg('p2', 9, 'D'); give(b2, 10, 'p3')
+  // continuation: both balls go round once more
+  leg('p7', 11, 'B'); give(b1, 12, 'p6'); leg('p6', 13, 'C'); give(b1, 14, 'p1')
+  leg('p3', 11, 'E'); give(b2, 12, 'p4'); leg('p4', 13, 'A'); give(b2, 14, 'p5')
+  // the A waiting spot is free again once 7 has left: 5 moves up from the side
+  set('p5', 11, W.A)
+  const pl = (id: string, l: string, extra: Partial<Player> = {}): Player => ({ id, t: 'b', l, p: pos[id].slice(0, 11), ...extra })
+  const notes: Record<number, [string, string]> = {
+    0: ["1-o'yinchi to'pni A dan B ga olib boradi", 'Игрок 1 ведёт мяч от A к B'],
+    1: ["1-o'yinchi to'pni B dagi 2-o'yinchiga beradi va B da qoladi", 'Игрок 1 отдаёт мяч игроку 2 на B и остаётся на B'],
+    2: ["2-o'yinchi to'pni B dan C ga olib boradi", 'Игрок 2 ведёт мяч от B к C'],
+    3: ["2-o'yinchi to'pni C dagi 3-o'yinchiga beradi va C da qoladi", 'Игрок 2 отдаёт мяч игроку 3 на C и остаётся на C'],
+    4: ["3-o'yinchi to'pni C dan D ga olib boradi. Birinchi to'p C ga yetdi: 6-o'yinchi ikkinchi to'p bilan A dan B ga yo'l oladi, 7-o'yinchi startga chiqadi", 'Игрок 3 ведёт мяч от C к D. Первый мяч дошёл до C: игрок 6 стартует со вторым мячом от A к B, игрок 7 выходит на старт'],
+    5: ["3-o'yinchi to'pni D dagi 4-o'yinchiga, 6-o'yinchi esa B dagi 1-o'yinchiga beradi", 'Игрок 3 отдаёт мяч игроку 4 на D, игрок 6 — игроку 1 на B'],
+    6: ["4-o'yinchi to'pni D dan E ga, 1-o'yinchi esa B dan C ga olib boradi", 'Игрок 4 ведёт мяч от D к E, игрок 1 — от B к C'],
+    7: ["4-o'yinchi to'pni E dagi 5-o'yinchiga, 1-o'yinchi esa C dagi 2-o'yinchiga beradi", 'Игрок 4 отдаёт мяч игроку 5 на E, игрок 1 — игроку 2 на C'],
+    8: ["5-o'yinchi to'pni E dan A ga, 2-o'yinchi esa C dan D ga olib boradi", 'Игрок 5 ведёт мяч от E к A, игрок 2 — от C к D'],
+    9: ["5-o'yinchi to'pni A dagi 7-o'yinchiga, 2-o'yinchi esa D dagi 3-o'yinchiga beradi: yulduz yopildi", 'Игрок 5 отдаёт мяч игроку 7 на A, игрок 2 — игроку 3 на D: звезда замкнулась'],
+    10: ["7-o'yinchi to'pni A dan B ga, 3-o'yinchi esa D dan E ga olib boradi", 'Игрок 7 ведёт мяч от A к B, игрок 3 — от D к E'],
+    11: ["7-o'yinchi to'pni B dagi 6-o'yinchiga, 3-o'yinchi esa E dagi 4-o'yinchiga beradi", 'Игрок 7 отдаёт мяч игроку 6 на B, игрок 3 — игроку 4 на E'],
+    12: ["6-o'yinchi to'pni B dan C ga, 4-o'yinchi esa E dan A ga olib boradi", 'Игрок 6 ведёт мяч от B к C, игрок 4 — от E к A'],
+    13: ["6-o'yinchi to'pni C dagi 1-o'yinchiga, 4-o'yinchi esa A dagi 5-o'yinchiga beradi", 'Игрок 6 отдаёт мяч игроку 1 на C, игрок 4 — игроку 5 на A'],
+  }
+  return {
+    ...S, steps: 11, notes, noteOnly: Object.keys(notes).map(Number),
+    field: [st33.area(''), st33.cone([320, 778], 'y'), st33.cone([402, 778], 'y'), st33.cone([808, 568], 'y'), st33.cone([292, 520], 'y'), st33.cone([280, 565], 'y'),
+      st33.cone([688, 780], 'y'), st33.cone([770, 783], 'y'), st33.cone([518, 355], 'y'), st33.cone([574, 353], 'y'),
+      ['text', 89, 100, 'A'], ['text', 141, 52, 'B'], ['text', 58, 52, 'C'], ['text', 131, 100, 'D'], ['text', 88, 14, 'E']],
+    players: [
+      st33.pl('co', 'c', 'T', [[172, 490]]),
+      pl('p1', '1', { drawTo: 1 }), pl('p2', '2', { drawTo: 3 }), pl('p3', '3', { drawTo: 5 }), pl('p4', '4', { drawTo: 7 }), pl('p5', '5', { drawTo: 9 }),
+      pl('p6', '6', { quiet: true }), pl('p7', '7', { quiet: true }),
+    ],
+    balls: [b1.slice(0, 11), b2.slice(0, 11)],
+    more: { n: N - 11, p: Object.fromEntries(Object.entries(pos).map(([id, q]) => [id, q.slice(11)])), b: [b1.slice(11), b2.slice(11)] },
+  } as BookScene & { more: More }
+})()
+const MORE_BC33: More = (bc33 as BookScene & { more: More }).more
 
 // p35 Six turns: dribble to a central cone, do the turn the coach calls ("outside cut"), accelerate to an outside cone
 const t35 = persp([[283, 333], [803, 333], [125, 840], [962, 840]], SQ, false)
@@ -261,6 +302,7 @@ const bc40: BookScene = {
 export const BC_A: Record<string, BookScene> = { 'bc-15': bc15, 'bc-16': bc16, 'bc-21': bc21, 'bc-22': bc22, 'bc-25': bc25, 'bc-26': bc26, 'bc-31': bc31, 'bc-33': bc33, 'bc-35': bc35, 'bc-37': bc37, 'bc-38': bc38, 'bc-40': bc40 }
 
 export const MORE_BC_A: Record<string, More> = {
+  'bc-33': MORE_BC33,
   // the next pair races (number 2s), then the 1v1 at speed by the next attacker/defender pairs
   'bc-37': replay(bc37, { b1: 'b2', w1: 'w2', b2: 'b3', w2: 'w3' }),
   'bc-38': replay(bc38, { a1: 'a3', d1: 'd3', a2: 'a4', d2: 'd4' }),

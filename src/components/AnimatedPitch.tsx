@@ -45,7 +45,7 @@ function load(sc: BookScene, k: number) {
   return { far, movers, balls }
 }
 
-export function timing(sc: BookScene, slow: boolean) {
+export function timing(sc: BookScene, slow: boolean, clean = false) {
   const base = Math.max(2.0, (sc.speed ?? 1.15) * 1.8)
   const moves = sc.steps - 1
   const pres: number[] = [], movs: number[] = [], starts: number[] = []
@@ -56,7 +56,8 @@ export function timing(sc: BookScene, slow: boolean) {
     // a step where everyone freezes (a coach's signal) is a short pause, not a long empty wait
     const still = far < 1.5 && balls === 0
     const mv = base * (still ? 0.55 : Math.min(2.2, Math.max(1, far / 45))) * (slow ? 1.8 : 1)
-    const pr = PRE * (1 + Math.min(0.7, Math.max(0, movers - 3) * 0.1 + Math.max(0, balls - 1) * 0.25)) * (slow ? 1.4 : 1)
+    // with arrows the coach first reads them; in the clean view there is only a short breath before the move
+    const pr = (clean ? 0.35 : PRE * (1 + Math.min(0.7, Math.max(0, movers - 3) * 0.1 + Math.max(0, balls - 1) * 0.25))) * (slow ? 1.4 : 1)
     starts.push(t); pres.push(pr); movs.push(mv)
     t += pr + mv + HOLD
   }
@@ -64,8 +65,8 @@ export function timing(sc: BookScene, slow: boolean) {
 }
 
 /** Where the animation is at second s: frame time t, the current step and how visible its arrows are. */
-export function at(sc: BookScene, s: number, slow: boolean) {
-  const { pres, movs, starts, moves } = timing(sc, slow)
+export function at(sc: BookScene, s: number, slow: boolean, clean = false) {
+  const { pres, movs, starts, moves } = timing(sc, slow, clean)
   if (s < START) return { t: 0, step: 0, op: 0, k: -1 }
   let k = 0
   while (k < moves && s >= starts[k] + pres[k] + movs[k] + HOLD) k++
@@ -82,9 +83,12 @@ export function BookPlayer({ scene, autoPlay, maxHeight, fit }: { scene: BookSce
   const story = narrate(scene, lang)
   const [playing, setPlaying] = useState(autoPlay && !reduceMotion())
   const [slow, setSlow] = useState(false)
+  // arrows are off by default: the drill plays like on a real pitch; the coach can turn them on (remembered)
+  const [arrows, setArrows] = useState(() => { try { return localStorage.getItem('pf-anim-arrows') === '1' } catch { return false } })
+  const clean = !arrows
   const [s, setS] = useState(0)
   const sRef = useRef(0)
-  const { pres, movs, starts, moves, total } = timing(scene, slow)
+  const { pres, movs, starts, moves, total } = timing(scene, slow, clean)
 
   useEffect(() => { sRef.current = 0; setS(0) }, [scene])
 
@@ -105,7 +109,7 @@ export function BookPlayer({ scene, autoPlay, maxHeight, fit }: { scene: BookSce
   }, [playing, total])
 
   const go = (v: number) => { sRef.current = v; setS(v) }
-  const pos = at(scene, s, slow)
+  const pos = at(scene, s, slow, clean)
   // jump to the end of a step (paused): the move is done and its arrows stay visible
   const toStep = (k: number) => { setPlaying(false); go(k < 0 ? 0 : starts[k] + pres[k] + movs[k] + 0.01) }
   const shown = pos.k < 0 ? 0 : Math.min(pos.k + 1, moves)
@@ -115,8 +119,8 @@ export function BookPlayer({ scene, autoPlay, maxHeight, fit }: { scene: BookSce
   return (
     <div className="apitch">
       {fit
-        ? <div className="apitch-fit"><BookFrame scene={scene} t={pos.t} step={pos.step} stepOpacity={pos.op} /></div>
-        : <BookFrame scene={scene} t={pos.t} step={pos.step} stepOpacity={pos.op} maxHeight={maxHeight} />}
+        ? <div className="apitch-fit"><BookFrame scene={scene} t={pos.t} step={pos.step} stepOpacity={pos.op} clean={clean} /></div>
+        : <BookFrame scene={scene} t={pos.t} step={pos.step} stepOpacity={pos.op} maxHeight={maxHeight} clean={clean} />}
       <div className="apitch-step" aria-live="polite">
         {pos.k < 0 ? tr('ready') : pos.k >= moves ? tr('finalPos') : `${tr('stepN')} ${shown} / ${moves}${pos.k >= bookSteps(scene) - 1 ? ' · ' + tr('cont') : ''}`}
       </div>
@@ -131,7 +135,12 @@ export function BookPlayer({ scene, autoPlay, maxHeight, fit }: { scene: BookSce
         <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? tr('pause') : tr('play')}>{playing ? '❚❚' : '▶'}</button>
         <button type="button" onClick={() => toStep(Math.min(done, moves - 1))} aria-label={tr('nextStep')} disabled={done >= moves}>⏭</button>
         <button type="button" onClick={() => { go(0); setPlaying(true) }} aria-label={tr('replay')}>↺</button>
-        <button type="button" aria-pressed={slow} onClick={() => { const f = s / total; setSlow(!slow); go(f * timing(scene, !slow).total) }} aria-label={tr('slow')}>½×</button>
+        <button type="button" aria-pressed={slow} onClick={() => { const f = s / total; setSlow(!slow); go(f * timing(scene, !slow, clean).total) }} aria-label={tr('slow')}>½×</button>
+        <button type="button" aria-pressed={arrows} title={tr('arrows')} aria-label={tr('arrows')} onClick={() => {
+          const f = s / total, v = !arrows
+          setArrows(v); go(f * timing(scene, slow, !v).total)
+          try { localStorage.setItem('pf-anim-arrows', v ? '1' : '0') } catch { /* private mode */ }
+        }}>↗</button>
       </div>
     </div>
   )

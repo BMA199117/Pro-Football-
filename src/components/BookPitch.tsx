@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { spread, arcCtl, bookSteps, frameAt, marks, posAt, smooth, tracks, ballAt, type BookScene, type ConeColor, type Dir, type Item, type Mark, type Pt, type Team } from '../book/scene'
+import { spread, GAP, arcCtl, bookSteps, frameAt, marks, posAt, smooth, tracks, ballAt, type BookScene, type ConeColor, type Dir, type Item, type Mark, type Pt, type Team } from '../book/scene'
 
 export const TEAM: Record<Team, { fill: string; stroke: string; text: string }> = {
   r: { fill: '#D9342B', stroke: '#fff', text: '#fff' },
@@ -138,7 +138,13 @@ export function item(it: Item, i: number, net: string): ReactNode {
     case 'mini': return goalShape(it[1], it[2], it[3], it[4] ?? 9, k, net, true)
     case 'line': return <line key={k} x1={it[1]} y1={it[2]} x2={it[3]} y2={it[4]} stroke="#fff" strokeOpacity={0.8} strokeWidth={0.8} strokeDasharray={it[5] ? '3 2' : undefined} />
     case 'zone': return <rect key={k} x={it[1]} y={it[2]} width={it[3]} height={it[4]} fill={it[5] ?? 'rgba(255,255,255,.13)'} stroke="#fff" strokeOpacity={0.6} strokeWidth={0.6} strokeDasharray="3 2" />
-    case 'text': return <text key={k} x={it[1]} y={it[2]} fill="#fff" fontSize={6} fontWeight={700} textAnchor="middle" style={{ paintOrder: 'stroke' }} stroke="rgba(0,0,0,.35)" strokeWidth={1.2}>{it[3]}</text>
+    case 'text':
+      // a station letter or number sits on a small white plate, so it reads on grass and beside players
+      if (it[3].length <= 2) {
+        const w = 3.2 + it[3].length * 3.2
+        return <g key={k}><rect x={it[1] - w / 2} y={it[2] - 6} width={w} height={7.6} rx={1.4} fill="#fff" stroke="rgba(0,0,0,.25)" strokeWidth={0.4} /><text x={it[1]} y={it[2]} fill="#16231C" fontSize={6} fontWeight={800} textAnchor="middle">{it[3]}</text></g>
+      }
+      return <text key={k} x={it[1]} y={it[2]} fill="#fff" fontSize={6} fontWeight={700} textAnchor="middle" style={{ paintOrder: 'stroke' }} stroke="rgba(0,0,0,.35)" strokeWidth={1.2}>{it[3]}</text>
     case 'circle': return <circle key={k} cx={it[1]} cy={it[2]} r={it[3]} fill="none" stroke="#fff" strokeOpacity={0.8} strokeWidth={0.8} />
     case 'pole': return <g key={k}><ellipse cx={it[1] + 0.3} cy={it[2] + 2.3} rx={2.1} ry={0.7} fill="rgba(0,0,0,.25)" /><ellipse cx={it[1]} cy={it[2] + 2} rx={1.8} ry={0.75} fill="#C62F27" /><line x1={it[1]} y1={it[2] + 2} x2={it[1]} y2={it[2] - 6.5} stroke="#E3463B" strokeWidth={1.1} strokeLinecap="round" /><line x1={it[1] - 0.25} y1={it[2] + 1.5} x2={it[1] - 0.25} y2={it[2] - 6} stroke="rgba(255,255,255,.55)" strokeWidth={0.3} /></g>
     case 'barrier': { const [, x, y] = it; return (
@@ -380,7 +386,7 @@ export function MarkPaths({ scene, ms, id, opacity = 1 }: { scene: BookScene; ms
   )
 }
 
-const spreadAt = (scene: BookScene, k: number) => { const l = scene.players.map((p) => ({ p, at: posAt(scene, p, k) })); spread(l, 6.4 * (scene.ps ?? 1)); return l }
+const spreadAt = (scene: BookScene, k: number) => { const l = scene.players.map((p) => ({ p, at: posAt(scene, p, k) })); spread(l, GAP * (scene.ps ?? 1)); return l }
 
 /** The drill as in the book: start positions and every movement as arrows. */
 export function BookStatic({ scene, maxHeight }: { scene: BookScene; maxHeight?: number }) {
@@ -403,13 +409,22 @@ export function BookStatic({ scene, maxHeight }: { scene: BookScene; maxHeight?:
  * step: the step whose arrows are drawn ahead of / during the movement (shown at stepOpacity);
  * the steps before it stay as faint traces, so the coach sees what has happened so far.
  */
-export function BookFrame({ scene, t, maxHeight, step, stepOpacity = 1 }: { scene: BookScene; t: number; maxHeight?: number; step?: number; stepOpacity?: number }) {
+export function BookFrame({ scene, t, maxHeight, step, stepOpacity = 1, clean }: { scene: BookScene; t: number; maxHeight?: number; step?: number; stepOpacity?: number; clean?: boolean }) {
   const id = 'bf' + useId().replace(/:/g, '')
   const f = frameAt(scene, t)
   const movers = new Set<string>()
+  // a small shuffle to keep an angle open is not a move worth a ring
   if (step !== undefined && step < scene.steps - 1) {
-    for (const p of scene.players) { const a = posAt(scene, p, step), b = posAt(scene, p, step + 1); if (!p.quiet && Math.hypot(b[0] - a[0], b[1] - a[1]) > 1.5) movers.add(p.id) }
+    for (const p of scene.players) { const a = posAt(scene, p, step), b = posAt(scene, p, step + 1); if (!p.quiet && Math.hypot(b[0] - a[0], b[1] - a[1]) > 4) movers.add(p.id) }
   }
+  // clean view: only the players and the ball move, as on a real pitch (no arrows, rings or ball trails)
+  if (clean) return (
+    <Frame id={id} maxHeight={maxHeight} view={viewOf(scene)}>
+      {scene.field.map((it, i) => fieldItem(it, i, id + 'net', scene.fs?.[i]))}
+      {f.players.map(({ p, at }) => playerDot(p.t, at, p.l, 'p' + p.id, scene.ps))}
+      {f.balls.map((b, i) => ballDot(b, 'b' + i, scene.bs))}
+    </Frame>
+  )
   return (
     <Frame id={id} maxHeight={maxHeight} view={viewOf(scene)}>
       {scene.field.map((it, i) => fieldItem(it, i, id + 'net', scene.fs?.[i]))}
