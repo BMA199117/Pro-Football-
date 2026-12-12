@@ -1318,3 +1318,149 @@ th { font-size: 12.5px }
   .pp-cmp .pp-lv { min-width: 0; margin-top: 4px }
 }
 .src-link { align-self: flex-start; text-decoration: none }
+
+/* ---- Tactics board, full-pitch layout (bd2): grass to the edges, team cards at the sides, tiles for menu and tools ---- */
+.board.bd2 { background: #1A1F1C }
+.bd-stage { --pt: 56px; --pb: 34px; --px: 112px; --sw: 48px; --sx: 0px; position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background-color: #5F9B3C; background-image: radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.08), rgba(255,255,255,0) 55%, rgba(0,0,0,.18)), linear-gradient(90deg, #6CA847 50%, transparent 50%); background-size: 100% 100%, calc(var(--sw)) 100%; background-position: 0 0, var(--sx) 0; background-repeat: no-repeat, repeat-x }
+.bd-fit { position: absolute; top: var(--pt); bottom: var(--pb); left: var(--px); right: var(--px); min-width: 0; min-height: 0 }
+.bd-fit.tb-fitbox > svg.pitch { border-radius: 0; filter: drop-shadow(0 0 0 transparent) }
+.bd-playbox { display: flex; left: 8px; right: 8px; top: 8px; bottom: 8px }
+.bd-playbox .tb-play { background: rgba(14, 22, 18, .55); border-radius: 12px; padding: 6px }
+.bd-stage .bd-hint { position: absolute; left: var(--px); right: var(--px); bottom: 6px; margin: 0 auto; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); font-size: 12px; line-height: 1.3; text-align: center; max-width: 760px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none }
+.bd-stage:has(.bd-playbox) .bd-hint { display: none }
+
+/* steps strip floating over the grass */
+.bd-steps { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 2 * var(--px) - 8px); display: flex; gap: 5px; align-items: center; padding: 5px; background: rgba(20, 26, 23, .82); border-radius: 999px; overflow-x: auto; scrollbar-width: none; box-shadow: 0 4px 14px rgba(0,0,0,.25); z-index: 2 }
+.bd-steps::-webkit-scrollbar { display: none }
+.bd-steps button { flex: none; border: 1px solid #3B423E; background: #2C322F; color: #e8ece9; border-radius: 999px; min-width: 34px; height: 32px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer }
+.bd-steps button[aria-pressed="true"] { background: var(--pitch); border-color: var(--pitch); color: #fff }
+.bd-steps .tb-add { border-style: dashed; background: transparent }
+.bd-steps .tb-delstep { padding: 0; color: #b9c2bd }
+
+/* team cards */
+.bd-team { position: absolute; top: 12px; width: 88px; display: flex; flex-direction: column; align-items: center; gap: 0; z-index: 3; touch-action: none }
+.bd-team-L { left: 12px }
+.bd-team-R { right: 12px }
+.bd-team > button { font: inherit; cursor: pointer; border: 0; color: #fff }
+.bd-fold { width: 46px; height: 34px; display: grid; place-items: center; background: #2A2F2C; border-radius: 12px 12px 0 0 }
+.bd-badge { width: 70px; height: 74px; display: grid; place-items: center; background: #2A2F2C; border-radius: 14px; padding: 0; box-shadow: 0 4px 12px rgba(0,0,0,.3) }
+.bd-badge svg { display: block }
+.bd-form { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 50px; padding: 4px 0 5px; background: #2A2F2C; border-radius: 0 0 12px 12px; font-size: 10.5px !important; color: #dfe5e1 !important }
+.bd-badge:hover, .bd-fold:hover, .bd-form:hover { background: #363C38 }
+.bd-toks { margin-top: 8px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; padding: 5px; background: rgba(20, 26, 23, .78); border-radius: 12px; max-height: calc(100vh - 330px); overflow-y: auto; scrollbar-width: none }
+.bd-toks > .tb-tok:first-child { grid-column: 1 / -1; justify-self: center }
+.bd-toks .tb-tok { width: 36px; height: 32px }
+
+/* menu and tools tiles */
+.bd-tile { position: absolute; bottom: 12px; width: 88px; height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 4px solid #2A2F2C; border-radius: 14px; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.3); z-index: 3 }
+.bd-tile-menu { left: 12px; background: #2F5A9A }
+.bd-tile-tools { right: 12px; background: #5B625E }
+.bd-tile[aria-expanded="true"] { border-color: #FFE45C }
+.bd-tile:hover { filter: brightness(1.1) }
+.bd-tileic { height: 30px; display: inline-flex; align-items: center }
+.bd-tileic .ic { width: 28px; height: 28px }
+.bd-tileic svg:not(.ic) { width: 44px; height: 18px }
+
+/* floating panels */
+.bd-panel { position: absolute; z-index: 6; width: min(300px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; background: #232826; color: #e8ece9; border: 1px solid #343B37; border-radius: 14px; padding: 10px 12px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 8px }
+.bd-p-menu { left: 112px; bottom: 12px }
+.bd-p-tools { right: 112px; bottom: 12px; width: min(330px, calc(100% - 24px)) }
+.bd-p-teamL { left: 112px; top: 12px }
+.bd-p-teamR { right: 112px; top: 12px }
+.bd-panel .tb-name { background: #161A18; color: #fff; border-color: #3B423E; flex: none }
+.bd-panel .tb-check, .bd-panel .tb-count, .bd-panel .tb-note { color: #b9c2bd; font-size: 12.5px; margin: 0 }
+.bd-panel .bd-back { align-self: flex-start; color: #e8ece9; border-color: #3B423E }
+.bd-cap { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #9aa59f }
+.bd-cols { display: flex; flex-wrap: wrap; gap: 6px }
+.bd-col { width: 32px; height: 32px; padding: 3px; border: 2px solid #3B423E; border-radius: 9px; background: #2C322F; cursor: pointer }
+.bd-col i { display: block; width: 100%; height: 100%; border-radius: 5px; border: 1px solid rgba(0,0,0,.25) }
+.bd-col[aria-pressed="true"] { border-color: #FFE45C }
+.bd-forms { display: flex; flex-wrap: wrap; align-items: center; gap: 5px }
+.bd-forms span { width: 40px; font-size: 12px; color: #9aa59f }
+.bd-forms button { border: 1px solid #3B423E; background: #2C322F; color: #e8ece9; border-radius: 8px; padding: 6px 9px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer }
+.bd-forms button:hover { border-color: #FFE45C }
+.bd-clear { align-self: flex-start; color: #e8ece9; border-color: #3B423E }
+.bd-row { display: flex; gap: 6px }
+.bd-row .tbb-act { flex: 1; flex-direction: row; gap: 8px; min-height: 40px; background: #2C322F; border: 0; color: #e8ece9; border-radius: 10px; font: inherit; font-size: 13px; cursor: pointer }
+.bd-row .tbb-act[aria-pressed="true"] { background: #2F6FB0; color: #fff }
+.bd-lines { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px; border-radius: 10px; background: #1B201D }
+.bd-lines.on { background: rgba(47,111,176,.25) }
+.bd-lines .tbb-grid button { color: #e8ece9; cursor: pointer }
+.bd-panel .tb-qkit { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0; background: transparent }
+.bd-flash { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(20,26,23,.9); color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 600; z-index: 7 }
+
+/* bottom bar: big icon + label buttons */
+.bd-bar { justify-content: center; padding: 8px 10px }
+.bd-bar .tbb-act, .bd-bar .tbb-big { min-width: 74px; font-size: 12.5px; gap: 4px; padding: 6px 8px }
+.bd-bar .tbb-actic, .bd-bar .tbb-bigic { height: 28px }
+.bd-bar .tbb-actic .ic { width: 26px; height: 26px }
+.bd-bar .tbb-actic > svg:not(.ic) { width: 26px; height: 26px }
+.bd-bar .tbb-act:disabled { opacity: .4; cursor: default; background: transparent }
+.bd-bar .bd-save .tbb-actic { color: #7DDC9A }
+.bd-vid { display: inline-flex; align-items: center; gap: 2px }
+.bd-vid .ic { width: 14px !important; height: 14px !important }
+.bd-bar .tbb-actic > .bd-vid > svg:not(.ic) { width: 26px; height: 26px }
+
+/* phone held sideways and other short screens */
+@media (max-height: 520px) {
+  .bd-stage { --pt: 46px; --pb: 6px; --px: 78px }
+  .bd-stage .bd-hint { display: none }
+  .bd-steps { top: 6px; padding: 3px }
+  .bd-steps button { height: 28px; min-width: 30px; padding: 0 9px; font-size: 12px }
+  .bd-team { top: 6px; width: 66px }
+  .bd-team-L { left: 6px } .bd-team-R { right: 6px }
+  .bd-fold { width: 40px; height: 24px }
+  .bd-badge { width: 54px; height: 52px; border-radius: 12px }
+  .bd-badge svg { width: 34px; height: 39px }
+  .bd-form { width: 44px; padding: 2px 0 3px }
+  .bd-form span { display: none }
+  .bd-toks { margin-top: 4px; padding: 3px; max-height: calc(100vh - 250px) }
+  .bd-toks .tb-tok { width: 28px; height: 26px }
+  .bd-toks .tb-tok svg { width: 22px; height: 22px }
+  .bd-tile { bottom: 6px; width: 66px; height: 58px; gap: 2px; font-size: 11px; border-width: 3px }
+  .bd-tile-menu { left: 6px } .bd-tile-tools { right: 6px }
+  .bd-tile svg { width: 24px; height: 24px }
+  .bd-tileic { height: 24px }
+  .bd-tileic svg:not(.ic) { width: 36px; height: 15px }
+  .bd-p-menu { left: 80px; bottom: 6px } .bd-p-tools { right: 80px; bottom: 6px }
+  .bd-p-teamL { left: 80px; top: 6px } .bd-p-teamR { right: 80px; top: 6px }
+  .bd-panel { max-height: calc(100% - 12px); padding: 8px 10px; gap: 6px }
+  .bd-bar { padding: 4px 6px }
+  .bd-bar .tbb-act, .bd-bar .tbb-big { min-width: 48px; padding: 3px 5px }
+}
+
+/* phone held upright: cards and tiles above and below the pitch */
+@media (orientation: portrait) and (max-width: 760px) {
+  .bd-stage { --pt: 100px; --pb: 112px; --px: 6px }
+  .bd-stage .bd-hint { display: none }
+  .bd-team { top: 8px; width: auto; flex-direction: row; align-items: stretch; gap: 0; flex-wrap: wrap; max-width: calc(50% - 12px) }
+  .bd-team-R { flex-direction: row-reverse }
+  .bd-fold { width: 30px; height: auto; border-radius: 12px 0 0 12px }
+  .bd-team-R .bd-fold { border-radius: 0 12px 12px 0 }
+  .bd-badge { width: 60px; height: 62px; border-radius: 0; box-shadow: none }
+  .bd-badge svg { width: 40px; height: 46px }
+  .bd-form { width: 54px; justify-content: center; border-radius: 0 12px 12px 0 }
+  .bd-team-R .bd-form { border-radius: 12px 0 0 12px }
+  .bd-toks { flex-basis: 100%; grid-template-columns: repeat(4, 1fr); max-height: none }
+  .bd-toks > .tb-tok:first-child { grid-column: auto; justify-self: auto }
+  .bd-toks .tb-tok { width: 100%; height: 30px }
+  .bd-tile { bottom: 8px; width: 74px; height: 70px; font-size: 11.5px; gap: 3px }
+  .bd-tile-menu { left: 8px } .bd-tile-tools { right: 8px }
+  .bd-steps { top: auto; bottom: 20px; max-width: calc(100% - 180px) }
+  .bd-p-menu, .bd-p-tools { left: 8px; right: 8px; width: auto; bottom: 86px; max-height: calc(100% - 100px) }
+  .bd-p-teamL, .bd-p-teamR { left: 8px; right: 8px; width: auto; top: 80px; max-height: calc(100% - 92px) }
+  .bd-bar { flex-wrap: wrap; justify-content: center; row-gap: 2px; overflow-x: visible; padding: 4px 4px }
+  .bd-bar .tbb-group { border-right: 0; padding-right: 0; margin-right: 0 }
+  .bd-bar .bd-opt { display: none }
+  .bd-bar .tbb-act, .bd-bar .tbb-big { min-width: 0; width: 62px; font-size: 11px; padding: 4px 2px }
+}
+/* the pitch's own grass is left out on the board, so its lines sit on the one grass of the whole screen */
+.bd-fit > svg.pitch > rect:nth-child(-n+13) { fill: transparent }
+@media (orientation: portrait) and (max-width: 760px) { .bd-bar .tbb-group { display: contents } }
+@media (orientation: portrait) and (max-width: 760px) { .bd-bar .tbb-group.bd-opt { display: none } }
+.bd-panel .btn.ghost { background: #2C322F; color: #e8ece9; border-color: #3B423E }
+.bd-panel .tb-qkit > span { display: block }
+.bd-panel .tb-qkit .tb-kitbtn { width: 100% }
+.bd-fit.bd-playbox { top: 8px; bottom: 8px; left: var(--px); right: var(--px) }
+.bd-playbox .tb-play { background: transparent; padding: 0 }
+@media (orientation: portrait) and (max-width: 760px) { .bd-fit.bd-playbox { top: 80px; bottom: 90px } }
