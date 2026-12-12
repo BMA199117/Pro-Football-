@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Ic } from './Icon'
 import { ballAt, marks, posAt, type BallStep, type BookScene, type ConeColor, type Item, type PitchKind, type Pt, type Step, type Team } from '../book/scene'
 import { Frame, MarkPaths, SCALABLE, TEAM, ballDot, fieldItem, item, playerDot, soccerBall, viewOf } from './BookPitch'
@@ -18,7 +18,13 @@ import type { Key } from '../i18n'
 /** move, pass, shot, lob, del, line, add:<team> or add:<kit key> */
 type Tool = string
 /** the bottom bar's panels */
-type Pop = null | 'players' | 'kit' | 'text' | 'field' | 'color'
+type Pop = null | 'players' | 'kit' | 'text' | 'field' | 'menu' | 'tools' | 'teamL' | 'teamR'
+/** panels that open above the bottom bar (the others float on the pitch) */
+const DOCK_POPS = new Set<Pop>(['players', 'kit', 'text', 'field'])
+/** colours a side's team can take */
+const SIDE_TEAMS: [Team, Key][] = [['b', 'bBlue'], ['r', 'bRed'], ['y', 'bYellow'], ['w', 'bWhite'], ['o', 'bOrange'], ['g', 'bGrey']]
+/** team shapes by number of players a side (keeper not counted in the shape) */
+const FORMATIONS: [number, string[]][] = [[11, ['4-4-2', '4-3-3', '4-2-3-1', '3-5-2', '3-4-3', '5-3-2']], [9, ['3-3-2', '3-2-3', '2-4-2']], [7, ['2-3-1', '3-2-1', '2-1-2-1']], [5, ['1-2-1', '2-2']]]
 type Hit = { kind: 'p'; id: string } | { kind: 'b'; i: number } | { kind: 'i'; i: number }
 
 const FIELDS: [PitchKind | 'free', Key][] = [['full', 'bFull'], ['half', 'bHalf'], ['halfL', 'bHalfL'], ['halfT', 'bHalfT'], ['box', 'bBox'], ['mid', 'bMid'], ['grid', 'bGrid'], ['free', 'bFree']]
@@ -138,6 +144,11 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
   /** the field item last tapped or moved, whose size the size buttons change */
   const [selItem, setSelItem] = useState<number | null>(null)
   const [pop, setPop] = useState<Pop>(null)
+  const [sides, setSides] = useState<Record<'L' | 'R', Team>>({ L: 'b', R: 'r' })
+  /** the team cards show their players list; open by default where there is room */
+  const [opened, setOpened] = useState(() => { const roomy = typeof window === 'undefined' || (window.innerHeight >= 500 && window.innerWidth >= 700); return { L: roomy, R: roomy } })
+  const stageRef = useRef<HTMLDivElement>(null)
+  const [flash, setFlash] = useState('')
   /** size given to new equipment */
   const [kitSize, setKitSize] = useState(() => (initial ? initial.bs ?? 1 : 0.75))
   const addItem = (it: Item) => { commit(withField(sc, [...fieldPairs(sc), [it, kitSize]])); setSelItem(sc.field.length) }
@@ -292,7 +303,72 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
       setVid((e as Error)?.name === 'AbortError' ? null : { err: true })
     }
   }
-  const save = () => { if (!name.trim()) { document.getElementById('tb-name')?.focus(); return } onSave(sc, name.trim()) }
+  const save = () => {
+    if (!name.trim()) { setPreview(false); setPop('menu'); setTimeout(() => document.getElementById('tb-name')?.focus(), 30); return }
+    onSave(sc, name.trim())
+  }
+  const newBoard = () => {
+    if ((sc.players.length || (sc.balls ?? []).length || sc.steps > 1) && !window.confirm(t('bNewAsk'))) return
+    commit(blankScene()); setS(0); setPreview(false); setPop(null); setSelItem(null)
+  }
+  /** the drawing of the step on screen as a picture: shared on phones, downloaded elsewhere */
+  const shareImage = async () => {
+    setPreview(false); setPop(null)
+    await new Promise((r) => setTimeout(r, 60))
+    const svg = svgRef.current
+    if (!svg) return
+    const W = 1600, H = Math.round((W * 110) / view[1]), CAP = 64
+    const copy = svg.cloneNode(true) as SVGSVGElement
+    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    copy.setAttribute('width', String(W)); copy.setAttribute('height', String(H))
+    copy.setAttribute('font-family', "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif")
+    copy.removeAttribute('style')
+    const img = new Image()
+    await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy)) }).catch(() => null)
+    const c = document.createElement('canvas')
+    c.width = W; c.height = H + CAP
+    const ctx = c.getContext('2d')!
+    ctx.fillStyle = '#163F2A'; ctx.fillRect(0, 0, W, H + CAP)
+    ctx.drawImage(img, 0, 0, W, H)
+    ctx.textBaseline = 'middle'
+    ctx.font = '600 28px system-ui, -apple-system, Segoe UI, Roboto, sans-serif'
+    ctx.fillStyle = '#fff'
+    ctx.fillText((name.trim() || t('board')) + (sc.steps > 1 ? ` · ${s === 0 ? t('bStart') : t('bStep') + ' ' + s}` : ''), 28, H + CAP / 2)
+    ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,.75)'
+    ctx.fillText('Pro Football', W - 28, H + CAP / 2)
+    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'))
+    if (!blob) return
+    const file = new File([blob], fileName() + '.png', { type: 'image/png' })
+    const nav = navigator as Navigator & { canShare?: (d: unknown) => boolean }
+    if (nav.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
+      try { await nav.share({ files: [file], title: name.trim() || t('board') }); return } catch (e) { if ((e as Error)?.name === 'AbortError') return }
+    }
+    const v = await import('./boardVideo')
+    v.saveFile(blob, file.name)
+    setFlash(t('bImgDone')); setTimeout(() => setFlash(''), 2200)
+  }
+  /** the grass around the pitch carries on the pitch's own stripes */
+  useLayoutEffect(() => {
+    const st = stageRef.current
+    if (!st) return
+    const fit = () => {
+      const svg = st.querySelector('svg.pitch') as SVGSVGElement | null
+      if (!svg) return
+      const a = st.getBoundingClientRect(), r = svg.getBoundingClientRect()
+      if (!r.width) return
+      const v = viewOf(sc)
+      const k = r.width / v[1]
+      st.style.setProperty('--sw', (k * 21.33).toFixed(2) + 'px')
+      st.style.setProperty('--sx', (r.left - a.left + (4 - v[0]) * k).toFixed(2) + 'px')
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(st)
+    const svg = st.querySelector('svg.pitch')
+    if (svg) ro.observe(svg)
+    return () => ro.disconnect()
+  })
+
 
   const hintKey: Key = tool === 'move' ? (s === 0 ? 'bHintStart' : 'bHintMove')
     : tool === 'del' ? 'bHintDel'
@@ -314,8 +390,8 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
       <span className="tbb-bigic" aria-hidden="true">{icon}</span><span>{label}</span>
     </button>
   )
-  const actBtn = (v: Tool, label: string, icon: React.ReactNode) => (
-    <button type="button" className="tbb-act" aria-pressed={!preview && tool === v} onClick={() => pick(v)} title={label}>
+  const actBtn = (v: Tool, label: string, icon: React.ReactNode, keep = false) => (
+    <button type="button" className="tbb-act" aria-pressed={!preview && tool === v} onClick={() => (keep ? (setTool(v), setPreview(false)) : pick(v))} title={label}>
       <span className="tbb-actic" aria-hidden="true">{icon}</span><span>{label}</span>
     </button>
   )
@@ -361,40 +437,116 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
       {l && <text y={2} textAnchor="middle" fontSize={5.4} fontWeight={700} fill={team === 'w' || team === 'y' ? '#1C2A22' : '#fff'}>{l}</text>}
     </svg>
   )
-  const rail = (side: 'L' | 'R') => {
-    const team: Team = side === 'L' ? 'b' : 'r'
-    const used = new Set(sc.players.filter((p) => p.t === team).map((p) => p.l))
-    const btn = (tm: Team, l: string | undefined, label: string, dim = false) => (
-      <button type="button" key={tm + (l ?? '')} className={'tb-tok' + (dim ? ' used' : '')} title={label} aria-label={label}
-        onPointerDown={(e) => railDown(e, tm, l, side)} onPointerMove={railMove} onPointerUp={railUp} onPointerCancel={railUp}>{token(tm, l)}</button>
+  /** each side's team: its colour can be changed; the left team attacks to the right */
+  const teamOf = (side: 'L' | 'R'): Team => sides[side]
+  const sideOfPt = (pt: Pt): 'L' | 'R' => (pt[0] < view[0] + view[1] / 2 ? 'L' : 'R')
+  /** a team's own players on the pitch (and the keeper standing in its half) */
+  const ofSide = (side: 'L' | 'R') => (p: BookScene['players'][number]) => p.t === teamOf(side) || (p.t === 'k' && sideOfPt(posAt(sc, p, 0)) === side)
+  /** put a whole team on the pitch in a formation, replacing that side's players */
+  const applyFormation = (side: 'L' | 'R', f: string) => {
+    const lines = f.split('-').map(Number)
+    const team = teamOf(side)
+    const kept = sc.players.filter((p) => !ofSide(side)(p))
+    const base: BookScene = { ...sc, players: kept, balls: (sc.balls ?? []).map((tr) => tr.map((b) => (typeof b === 'string' && !kept.some((p) => p.id === b) ? posAt(sc, sc.players.find((p) => p.id === b)!, 0) : b))) }
+    const mapX = (x: number) => view[0] + ((side === 'L' ? x : 200 - x) * view[1]) / 200
+    const add: BookScene['players'] = []
+    const keeper = { id: nextId({ ...base, players: [...kept, ...add] }, 'k'), t: 'k' as Team, p: [[mapX(10), 55] as Pt] }
+    add.push(keeper)
+    let n = 0
+    lines.forEach((cnt, k) => {
+      const x = lines.length === 1 ? 50 : 20 + (k * (80 - 20)) / (lines.length - 1)
+      const gap = cnt > 1 ? Math.min(24, 84 / (cnt - 1)) : 0
+      for (let i = 0; i < cnt; i++) {
+        n++
+        add.push({ id: nextId({ ...base, players: [...kept, ...add] }, team), t: team, l: String(n), p: [[Math.round(mapX(x) * 2) / 2, Math.round((55 + (i - (cnt - 1) / 2) * gap) * 2) / 2] as Pt] })
+      }
+    })
+    commit({ ...base, players: [...kept, ...add] })
+    setPop(null)
+  }
+  const clearSide = (side: 'L' | 'R') => {
+    let next = sc
+    sc.players.filter(ofSide(side)).forEach((p) => { next = removePlayer(next, p.id) })
+    commit(next); setPop(null)
+  }
+  const setSideTeam = (side: 'L' | 'R', tm: Team) => {
+    const old = teamOf(side)
+    const other = side === 'L' ? 'R' : 'L'
+    if (tm === old) return
+    // the other side swaps if it had this colour, so the two teams never share one
+    const swap = sides[other] === tm
+    setSides({ ...sides, [side]: tm, ...(swap ? { [other]: old } : {}) } as Record<'L' | 'R', Team>)
+    commit({ ...sc, players: sc.players.map((p) => (p.t === old ? { ...p, t: tm } : swap && p.t === tm ? { ...p, t: old } : p)) })
+  }
+  const badge = (tm: Team, size = 46) => (
+    <svg viewBox="0 0 40 46" width={size} height={size * 1.15} aria-hidden="true">
+      <path d="M20 2L37 8V22C37 33 29.5 40.5 20 44C10.5 40.5 3 33 3 22V8Z" fill={TEAM[tm].fill} stroke="#fff" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M14 14L17.5 12.5Q20 15 22.5 12.5L26 14L29 18.5L26 20.5L25 19.5V31H15V19.5L14 20.5L11 18.5Z" fill="none" stroke={tm === 'w' || tm === 'y' ? '#1C2A22' : '#fff'} strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  )
+  const team = (side: 'L' | 'R') => {
+    const tm = teamOf(side)
+    const open = opened[side]
+    const used = new Set(sc.players.filter((p) => p.t === tm).map((p) => p.l))
+    const btn = (t2: Team, l: string | undefined, label: string, dim = false) => (
+      <button type="button" key={t2 + (l ?? '')} className={'tb-tok' + (dim ? ' used' : '')} title={label} aria-label={label}
+        onPointerDown={(e) => railDown(e, t2, l, side)} onPointerMove={railMove} onPointerUp={railUp} onPointerCancel={railUp}>{token(t2, l)}</button>
     )
+    const name2 = t(side === 'L' ? 'bTeamL' : 'bTeamR')
+    const panel: Pop = side === 'L' ? 'teamL' : 'teamR'
     return (
-      <div className={'tb-rail tb-rail-' + side} role="group" aria-label={t(side === 'L' ? 'bBlue' : 'bRed')}>
-        {btn('k', undefined, t('bKeeper'))}
-        <div className="tb-toks">{Array.from({ length: 11 }, (_, i) => String(i + 1)).map((l) => btn(team, l, t(side === 'L' ? 'bBlue' : 'bRed') + ' ' + l, used.has(l)))}</div>
-        <div className="tb-rail-x">
-          {side === 'L' ? <>
-            {actBtn('move', t('bMove'), <Ic n="move" />)}
-            {linesGroup('tb-rail-lines')}
-            {actBtn('del', t('del'), <Ic n="erase" />)}
-          </> : <div className="tb-kit tb-qkit">
-            {kitBtn('add:ball', t('bBall'), ballIc)}
-            {QUICK_KIT.map((key) => { const k = KIT.find((x) => x.key === key); return k ? <span key={key}>{kitBtn('add:' + k.key, t(k.label) + (k.col ? ' · ' + t(k.col) : ''), kitIc(k))}</span> : null })}
-          </div>}
-        </div>
+      <div className={'bd-team bd-team-' + side + (open ? ' open' : '')} role="group" aria-label={name2} onPointerDown={(e) => e.stopPropagation()}>
+        <button type="button" className="bd-fold" aria-expanded={open} aria-label={t(open ? 'bFold' : 'bUnfold')} title={t(open ? 'bFold' : 'bUnfold')} onClick={() => setOpened({ ...opened, [side]: !open })}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={(side === 'L') === open ? 'M13 6l-6 6 6 6M19 6l-6 6 6 6' : 'M11 6l6 6-6 6M5 6l6 6-6 6'} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+        <button type="button" className="bd-badge" aria-label={name2 + ': ' + t('bTeamColor')} aria-expanded={pop === panel} onClick={() => setPop(pop === panel ? null : panel)}>{badge(tm)}</button>
+        <button type="button" className="bd-form" aria-label={t('bFormation')} aria-expanded={pop === panel} onClick={() => setPop(pop === panel ? null : panel)}>
+          <svg viewBox="0 0 34 20" width="34" height="20" aria-hidden="true"><rect x="1" y="1" width="32" height="18" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M17 1V19" stroke="currentColor" strokeWidth="1.2" /><circle cx="17" cy="10" r="3" fill="none" stroke="currentColor" strokeWidth="1.2" />{[[6, 6], [6, 14], [11, 10], [23, 10], [28, 6], [28, 14]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.6" fill="currentColor" />)}</svg>
+          <span>{t('bFormation')}</span>
+        </button>
+        {open && <div className="bd-toks">
+          {btn('k', undefined, t('bKeeper'))}
+          {Array.from({ length: 11 }, (_, i) => String(i + 1)).map((l) => btn(tm, l, name2 + ' ' + l, used.has(l)))}
+        </div>}
       </div>
     )
   }
-  const lineSet = (patch: Partial<typeof line>) => { setLine({ ...line, ...patch }); pick('line') }
+  const teamPanel = (side: 'L' | 'R') => (
+    <div className={'bd-panel bd-p-team' + side} role="dialog" aria-label={t(side === 'L' ? 'bTeamL' : 'bTeamR')} onPointerDown={(e) => e.stopPropagation()}>
+      <div className="tb-pophead"><b>{t(side === 'L' ? 'bTeamL' : 'bTeamR')}</b><button type="button" className="tb-x" onClick={() => setPop(null)} aria-label={t('cancel')}>✕</button></div>
+      <span className="bd-cap">{t('bTeamColor')}</span>
+      <div className="bd-cols">{SIDE_TEAMS.map(([tm, k]) => <button type="button" key={tm} className="bd-col" aria-pressed={teamOf(side) === tm} title={t(k)} aria-label={t(k)} onClick={() => setSideTeam(side, tm)}><i style={{ background: TEAM[tm].fill }} /></button>)}</div>
+      <span className="bd-cap">{t('bFormation')}</span>
+      <p className="tb-note">{t('bFormHint')}</p>
+      {FORMATIONS.map(([n, list]) => (
+        <div key={n} className="bd-forms"><span>{n}×{n}</span>{list.map((f) => <button type="button" key={f} onClick={() => applyFormation(side, f)}>{f}</button>)}</div>
+      ))}
+      <button type="button" className="btn ghost small bd-clear" onClick={() => clearSide(side)}><Ic n="erase" /> {t('bTeamClear')}</button>
+    </div>
+  )
+  const lineSet = (patch: Partial<typeof line>) => { setLine({ ...line, ...patch }); setTool('line'); setPreview(false) }
   const isLine = !preview && tool === 'line'
-  /** line and arrow tools: in the bottom bar on small screens, in the left rail on wide ones */
-  const linesGroup = (cls: string) => (
-          <div className={'tbb-group tbb-lines ' + cls + (isLine ? ' on' : '')} role="group" aria-label={t('bLines')}>
-            <div className="tbb-grid tbb-g3">{L_TYPES.map(([v, k]) => <button type="button" key={v} aria-pressed={isLine && line.type === v} title={t(k)} aria-label={t(k)} onClick={() => lineSet({ type: v })}>{lineIc(v + 'n' + line.col + line.w)}</button>)}</div>
-            <div className="tbb-grid tbb-g2">{L_ENDS.map(([v, k]) => <button type="button" key={v} aria-pressed={isLine && line.end === v} title={t(k)} aria-label={t(k)} onClick={() => lineSet({ end: v })}>{lineIc('s' + v + line.col + line.w)}</button>)}</div>
-            <div className="tbb-grid tbb-w">{[1, 2, 3, 4].map((w) => <button type="button" key={w} aria-pressed={isLine && line.w === w} aria-label={t('lWidth') + ' ' + w} onClick={() => lineSet({ w })}><i style={{ width: 2 + w * 2.5, height: 2 + w * 2.5 }} /></button>)}</div>
-            <button type="button" className="tbb-color" aria-label={t('bColor')} aria-expanded={pop === 'color'} onClick={() => setPop(pop === 'color' ? null : 'color')}><i style={{ background: L_COLS.find((c) => c[0] === line.col)?.[2] }} /></button>
-          </div>
+  /** the tools panel: move / delete, the line tool with its style, and quick equipment */
+  const toolsPanel = (
+    <div className="bd-panel bd-p-tools" role="dialog" aria-label={t('bTools')} onPointerDown={(e) => e.stopPropagation()}>
+      <div className="tb-pophead"><b>{t('bTools')}</b><button type="button" className="tb-x" onClick={() => setPop(null)} aria-label={t('cancel')}>✕</button></div>
+      <div className="bd-row">
+        {actBtn('move', t('bMove'), <Ic n="move" />, true)}
+        {actBtn('del', t('del'), <Ic n="erase" />, true)}
+      </div>
+      <span className="bd-cap">{t('bLines')}</span>
+      <div className={'bd-lines' + (isLine ? ' on' : '')} role="group" aria-label={t('bLines')}>
+        <div className="tbb-grid tbb-g3">{L_TYPES.map(([v, k]) => <button type="button" key={v} aria-pressed={isLine && line.type === v} title={t(k)} aria-label={t(k)} onClick={() => lineSet({ type: v })}>{lineIc(v + 'n' + line.col + line.w)}</button>)}</div>
+        <div className="tbb-grid tbb-g2">{L_ENDS.map(([v, k]) => <button type="button" key={v} aria-pressed={isLine && line.end === v} title={t(k)} aria-label={t(k)} onClick={() => lineSet({ end: v })}>{lineIc('s' + v + line.col + line.w)}</button>)}</div>
+        <div className="tbb-grid tbb-w">{[1, 2, 3, 4].map((w) => <button type="button" key={w} aria-pressed={isLine && line.w === w} aria-label={t('lWidth') + ' ' + w} onClick={() => lineSet({ w })}><i style={{ width: 2 + w * 2.5, height: 2 + w * 2.5 }} /></button>)}</div>
+        <div className="bd-cols">{L_COLS.map(([v, k, c]) => <button type="button" key={v} className="bd-col" aria-pressed={line.col === v} title={t(k)} aria-label={t(k)} onClick={() => lineSet({ col: v })}><i style={{ background: c }} /></button>)}</div>
+      </div>
+      <span className="bd-cap">{t('bQuick')}</span>
+      <div className="tb-kit tb-qkit">
+        {kitBtn('add:ball', t('bBall'), ballIc)}
+        {QUICK_KIT.map((key) => { const k = KIT.find((x) => x.key === key); return k ? <span key={key}>{kitBtn('add:' + k.key, t(k.label) + (k.col ? ' · ' + t(k.col) : ''), kitIc(k))}</span> : null })}
+      </div>
+    </div>
   )
   const playersIc = <svg viewBox="0 0 30 22" width="34" height="26"><circle cx="10" cy="11" r="7" fill={TEAM.r.fill} stroke="#fff" strokeWidth="1.6" /><circle cx="21" cy="11" r="7" fill={TEAM.b.fill} stroke="#fff" strokeWidth="1.6" /></svg>
   const kitBig = <svg viewBox="-9 -7 18 14" width="34" height="26">{item(['cone', 3.5, 0.5, 'o'], 0, fid + 'net')}{soccerBall(-3.5, 2, 3.2, 'kb', false)}</svg>
@@ -422,25 +574,20 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
     return <>{sizeRow(t(one !== null ? 'bSizeOne' : 'bSizeAll'), cur, 0.4, 2, set)}<p className="tb-note">{t(one !== null ? 'bSizeHintOne' : 'bSizeHintAll')}</p></>
   }
 
-  return (
-    <div className="board" role="dialog" aria-modal="true" aria-label={t('board')}>
-      <div className="tb-top">
-        <button type="button" className="btn ghost small tb-back" onClick={onClose}>← {t('back')}</button>
-        <input id="tb-name" className="tb-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('bName')} aria-label={t('name')} />
-        <div className="tb-top-btns">
-          <button type="button" className="btn ghost small" onClick={undo} disabled={!hist.length} title={t('bUndo')} aria-label={t('bUndo')}>↶</button>
-          {sc.steps > 1 && <button type="button" className="btn ghost small tb-dl" onClick={startVideo} title={t('vDownload')}><Ic n="download" />{t('vVideo')}{!hasPremium(access) && <Ic n="lock" />}</button>}
-          <button type="button" className="btn small" onClick={save}>{t('save')}</button>
-        </div>
-      </div>
+  const toolIc = tool === 'del' ? <Ic n="erase" /> : tool === 'line' ? lineIc(line.type + line.end + line.col + line.w) : <Ic n="move" />
+  const bigBtn = (label: string, icon: React.ReactNode, onClick: () => void, opts: { on?: boolean; dis?: boolean; cls?: string; title?: string } = {}) => (
+    <button type="button" className={'tbb-act' + (opts.cls ? ' ' + opts.cls : '')} aria-pressed={opts.on} disabled={opts.dis} onClick={onClick} title={opts.title ?? label}>
+      <span className="tbb-actic" aria-hidden="true">{icon}</span><span>{label}</span>
+    </button>
+  )
 
-      <div className="tb-stage" onPointerDown={() => pop && setPop(null)}>
+  return (
+    <div className="board bd2" role="dialog" aria-modal="true" aria-label={t('board')}>
+      <div className="bd-stage" ref={stageRef} onPointerDown={() => pop && setPop(null)}>
         {preview ? (
-          <div className="tb-play"><BookPlayer key={JSON.stringify(sc).length + ':' + sc.steps} scene={sc} autoPlay fit /></div>
+          <div className="bd-fit bd-playbox"><div className="tb-play"><BookPlayer key={JSON.stringify(sc).length + ':' + sc.steps} scene={sc} autoPlay fit /></div></div>
         ) : (
-          <div className="tb-field">
-          {rail('L')}
-          <div className="tb-fitbox">
+          <div className="bd-fit tb-fitbox">
           <Frame id={fid} view={view} svg={{ ref: svgRef, onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up, className: 'pitch tb-svg', style: { touchAction: 'none' }, 'aria-hidden': false, 'aria-label': t('board') }}>
             {sc.field.map((it, i) => fieldItem(it, i, fid + 'net', sc.fs?.[i]))}
             {selItem !== null && sc.field[selItem] && (() => { const it = sc.field[selItem]; const [x, y] = it[0] === 'ladder' ? [((it[1] as number) + (it[3] as number)) / 2, ((it[2] as number) + (it[4] as number)) / 2] : [it[1] as number, it[2] as number]; return <circle cx={x} cy={y} r={(it[0] === 'goal' ? 13 : it[0] === 'ladder' ? 10 : 6.5) * (sc.fs?.[selItem] ?? 1)} fill="none" stroke="#FFE45C" strokeWidth={0.6} strokeDasharray="1.6 1.2" pointerEvents="none" /> })()}
@@ -454,24 +601,49 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
             {ballsP.map((tr, i) => { const b = ballAt(sc, tr, s); return b ? ballDot(b, 'b' + i, sc.bs) : null })}
           </Frame>
           </div>
-          {rail('R')}
+        )}
+
+        {!preview && (
+          <div className="bd-steps" role="group" aria-label={t('stepsTitle')} onPointerDown={(e) => e.stopPropagation()}>
+            {Array.from({ length: sc.steps }, (_, k) => (
+              <button type="button" key={k} aria-pressed={s === k} onClick={() => setS(k)}>{k === 0 ? t('bStart') : `${k}`}</button>
+            ))}
+            <button type="button" className="tb-add" onClick={addStep}>+ {t('bStep')}</button>
+            {sc.steps > 1 && s > 0 && <button type="button" className="tb-delstep" onClick={delStep} aria-label={t('bDelStep')} title={t('bDelStep')}>✕</button>}
           </div>
         )}
-        {ghost && <div className="tb-ghost" style={{ left: ghost.x, top: ghost.y }}>{token(ghost.team, ghost.l, 34)}</div>}
-        <p className="tb-hint">{preview ? t('bHintPreview') : t(hintKey)}</p>
-      </div>
+        {!preview && team('L')}
+        {!preview && team('R')}
+        {!preview && pop === 'teamL' && teamPanel('L')}
+        {!preview && pop === 'teamR' && teamPanel('R')}
 
-      {!preview && (
-        <div className="tb-steps" role="group" aria-label={t('stepsTitle')}>
-          {Array.from({ length: sc.steps }, (_, k) => (
-            <button type="button" key={k} aria-pressed={s === k} onClick={() => setS(k)}>{k === 0 ? t('bStart') : `${k}`}</button>
-          ))}
-          <button type="button" className="tb-add" onClick={addStep}>+ {t('bStep')}</button>
-          {sc.steps > 1 && s > 0 && <button type="button" className="tb-delstep" onClick={delStep} aria-label={t('bDelStep')}>✕</button>}
-          <label className="tb-check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> {t('bAll')}</label>
-          <span className="tb-count">{sc.players.length} {t('bPl')} · {balls.length} {t('bBl')} · {sc.steps - 1} {t('bSt')}</span>
-        </div>
-      )}
+        <button type="button" className="bd-tile bd-tile-menu" aria-expanded={pop === 'menu'} onPointerDown={(e) => e.stopPropagation()} onClick={() => setPop(pop === 'menu' ? null : 'menu')}>
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.8V20h4.5v-5.5h3V20H18V9.8" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span>{t('bMenu')}</span>
+        </button>
+        {!preview && (
+          <button type="button" className="bd-tile bd-tile-tools" aria-expanded={pop === 'tools'} onPointerDown={(e) => e.stopPropagation()} onClick={() => setPop(pop === 'tools' ? null : 'tools')}>
+            <span className="bd-tileic" aria-hidden="true">{toolIc}</span>
+            <span>{t('bTools')}</span>
+          </button>
+        )}
+        {pop === 'menu' && (
+          <div className="bd-panel bd-p-menu" role="dialog" aria-label={t('bMenu')} onPointerDown={(e) => e.stopPropagation()}>
+            <div className="tb-pophead"><b>{t('bMenu')}</b><button type="button" className="tb-x" onClick={() => setPop(null)} aria-label={t('cancel')}>✕</button></div>
+            <button type="button" className="btn ghost small bd-back" onClick={onClose}>← {t('back')}</button>
+            <label className="bd-cap" htmlFor="tb-name">{t('bName')}</label>
+            <input id="tb-name" className="tb-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('bName')} onKeyDown={(e) => { if (e.key === 'Enter') save() }} />
+            <button type="button" className="btn small" onClick={save}><Ic n="check" /> {t('bKeep')}</button>
+            <label className="tb-check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> {t('bAll')}</label>
+            <span className="tb-count">{sc.players.length} {t('bPl')} · {balls.length} {t('bBl')} · {sc.steps - 1} {t('bSt')}</span>
+          </div>
+        )}
+        {!preview && pop === 'tools' && toolsPanel}
+
+        {ghost && <div className="tb-ghost" style={{ left: ghost.x, top: ghost.y }}>{token(ghost.team, ghost.l, 34)}</div>}
+        <p className="tb-hint bd-hint">{preview ? t('bHintPreview') : t(hintKey)}</p>
+        {flash && <div className="bd-flash" role="status">{flash}</div>}
+      </div>
 
       {wall && <PaywallModal why="generic" title={t('vPremium')} onClose={() => setWall(false)} />}
       {vid && (
@@ -498,7 +670,7 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
       )}
 
       <div className="tb-dock">
-        {pop && (
+        {pop && DOCK_POPS.has(pop) && (
           <div className="tb-pop" role="dialog" aria-label={pop}>
             {pop === 'players' && <>
               <div className="tb-pophead"><b>{t('bPlayers')}</b><button type="button" className="tb-x" onClick={() => setPop(null)} aria-label={t('cancel')}>✕</button></div>
@@ -531,23 +703,18 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
                 ))}
               </div>
             </>}
-            {pop === 'color' && <>
-              <div className="tb-pophead"><b>{t('bColor')}</b><button type="button" className="tb-x" onClick={() => setPop(null)} aria-label={t('cancel')}>✕</button></div>
-              <div className="tb-tools">{L_COLS.map(([v, k, c]) => <button type="button" key={v} className="tb-sw" aria-pressed={line.col === v} title={t(k)} aria-label={t(k)} onClick={() => lineSet({ col: v })}><i style={{ background: c }} /></button>)}</div>
-            </>}
           </div>
         )}
 
-        <div className="tb-bar" role="toolbar" aria-label={t('board')}>
-          <div className="tbb-group tbb-mode">
-            <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}><Ic n="edit" /><span>{t('bModeEdit')}</span></button>
-            <button type="button" aria-pressed={preview} disabled={sc.steps < 2} onClick={() => { setPop(null); setPreview(true) }} title={sc.steps < 2 ? t('bHintStart') : undefined}>▶<span>{t('bModeAnim')}</span></button>
+        <div className="tb-bar bd-bar" role="toolbar" aria-label={t('board')}>
+          <div className="tbb-group">
+            {bigBtn(t('bModeEdit'), <Ic n="edit" />, () => setPreview(false), { on: !preview })}
+            {bigBtn(t('bModeAnim'), <svg viewBox="0 0 24 24" width="24" height="24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg>, () => { setPop(null); setPreview(true) }, { on: preview, dis: sc.steps < 2, title: sc.steps < 2 ? t('bHintStart') : undefined })}
+            {bigBtn(t('bUndoShort'), <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14L4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>, undo, { dis: !hist.length, title: t('bUndo') })}
           </div>
-          <div className="tbb-group tb-dup">
+          <div className="tbb-group bd-opt">
             {actBtn('move', t('bMove'), <Ic n="move" />)}
-          </div>
-          {linesGroup('tb-dup')}
-          <div className="tbb-group tb-dup">
+            {bigBtn(t('bLine'), lineIc(line.type + line.end + line.col + line.w), () => { setTool('line'); setPreview(false); setPop('tools') }, { on: isLine })}
             {actBtn('del', t('del'), <Ic n="erase" />)}
           </div>
           <div className="tbb-group">
@@ -555,6 +722,12 @@ export function Board({ initial, name: name0 = '', onSave, onClose }: { initial?
             {popBtn('kit', t('bKit'), kitBig, tool.startsWith('add:') && tool.length > 5 && tool !== 'add:text')}
             {popBtn('text', t('bText'), <b className="tbb-T">T</b>, tool === 'add:text')}
             {popBtn('field', t('bField'), fieldIc, false)}
+          </div>
+          <div className="tbb-group">
+            {bigBtn(t('bNew'), <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5M12 11v6M9 14h6" /></svg>, newBoard, { cls: 'bd-opt' })}
+            {bigBtn(t('save'), <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"><path d="M4 4h13l3 3v13H4z" /><path d="M8 4v5h8V4M7 20v-6h10v6" /></svg>, save, { cls: 'bd-save' })}
+            {bigBtn(t('bShare'), <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3M7 8l5-5 5 5" /><path d="M5 12v8h14v-8" /></svg>, shareImage)}
+            {sc.steps > 1 && bigBtn(t('vVideo'), <span className="bd-vid"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"><rect x="3" y="6" width="13" height="12" rx="2" /><path d="M16 10.5l5-3v9l-5-3z" /></svg>{!hasPremium(access) && <Ic n="lock" />}</span>, startVideo, { title: t('vDownload') })}
           </div>
         </div>
       </div>
