@@ -70,7 +70,7 @@ export const DEV_STAGES: DevStage[] = [
     title: ["Futbolni sevib qolish", 'Влюбиться в футбол'],
     goal: ["Bola har mashg'ulotdan quvonch bilan qaytsin va yana kelishni xohlasin.", 'Ребёнок уходит с каждого занятия радостным и хочет прийти снова.'],
     profile: [
-      ["Diqqat qisqa: bitta topshiriq bir necha daqiqadan ortiq ushlab turmaydi", 'Внимание короткое: одно задание держит лишь несколько минут'],
+      ["Diqqati qisqa: bola bitta topshiriqqa bir necha daqiqadan ortiq e'tibor bera olmaydi", 'Внимание короткое: одно задание держит лишь несколько минут'],
       ["Hamma to'p ortidan yuguradi. Bu tabiiy: jamoa tushunchasi hali shakllanmagan", 'Все бегут за мячом. Это нормально: понятие команды ещё не сложилось'],
       ["O'yin va tasavvur orqali o'rganadi (ertak, obrazlar)", 'Учится через игру и воображение (сказки, образы)'],
     ],
@@ -80,7 +80,7 @@ export const DEV_STAGES: DevStage[] = [
         ["Olib yurish, to'xtatish, darvozaga zarba", 'Ведение, остановка, удар по воротам'],
       ],
       tactical: [
-        ["Qaysi darvozaga hujum qilamiz; to'pni yo'qotsak, qaytarib olamiz", 'Куда атакуем; если потеряли мяч, отбираем'],
+        ["Qaysi darvozaga hujum qilishni bilish va to'p yo'qotilsa, uni qaytarib olishga harakat qilish", 'Куда атакуем; если потеряли мяч, отбираем'],
         ["1×1 va kichik o'yinlarda o'zi qaror qilish", 'Сам принимает решения в 1×1 и маленьких играх'],
       ],
       physical: [
