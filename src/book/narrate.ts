@@ -37,7 +37,32 @@ export function who(p: Player, lang: Lang): string {
   if (isCoach(p)) return ['murabbiy', 'тренер'][i]
   if (isGk(p)) return ['darvozabon', 'вратарь'][i]
   const team = TEAM_NAME[p.t][i]
-  return p.l ? `${team} ${p.l}` : `${team} ${["o'yinchi", 'игрок'][i]}`
+  const where = PLACE.get(p.id)
+  return p.l ? `${where ? where[i] + ' ' : ''}${team} ${p.l}` : `${team} ${["o'yinchi", 'игрок'][i]}`
+}
+
+/**
+ * Players who share a label in one drill (three red "CB", two blue "DM") are told apart by where they
+ * stand on the screen at the start: "yuqoridagi qizil CB" / "верхний красный CB". Set by narrate().
+ */
+let PLACE = new Map<string, [string, string]>()
+const TOP: [string, string] = ['yuqoridagi', 'верхний'], MID: [string, string] = ["o'rtadagi", 'средний'], LOW: [string, string] = ['pastdagi', 'нижний']
+const LEFT: [string, string] = ['chapdagi', 'левый'], RIGHT: [string, string] = ["o'ngdagi", 'правый']
+function places(sc: BookScene): Map<string, [string, string]> {
+  const out = new Map<string, [string, string]>()
+  const groups = new Map<string, Player[]>()
+  for (const p of sc.players) if (p.l && !isCoach(p) && !isGk(p)) { const k = p.t + '|' + p.l; groups.set(k, [...(groups.get(k) ?? []), p]) }
+  for (const g of groups.values()) {
+    if (g.length < 2 || g.length > 3) continue
+    const at = g.map((p) => ({ p, q: posAt(sc, p, 0) }))
+    const ys = at.map((a) => a.q[1]).sort((a, b) => a - b)
+    const byY = ys.every((y, j) => j === 0 || y - ys[j - 1] >= 6)
+    const xs = at.map((a) => a.q[0]).sort((a, b) => a - b)
+    const byX = xs.every((x, j) => j === 0 || x - xs[j - 1] >= 6)
+    if (byY) at.sort((a, b) => a.q[1] - b.q[1]).forEach((a, j) => out.set(a.p.id, j === 0 ? TOP : j === g.length - 1 ? LOW : MID))
+    else if (byX && g.length === 2) at.sort((a, b) => a.q[0] - b.q[0]).forEach((a, j) => out.set(a.p.id, j === 0 ? LEFT : RIGHT))
+  }
+  return out
 }
 
 /** "ikki qizil o'yinchi" / "двое красных"; one player = his name. */
@@ -49,7 +74,13 @@ function group(ps: Player[], lang: Lang): string {
 }
 
 /** "ko'k 1, ko'k 2 va ko'k 3" / "синий 1, синий 2 и синий 3" */
-const names = (ps: Player[], lang: Lang) => { const w = ps.map((p) => who(p, lang)); return w.length < 2 ? w.join('') : w.slice(0, -1).join(', ') + (lang === 'uz' ? ' va ' : ' и ') + w[w.length - 1] }
+const names = (ps: Player[], lang: Lang) => {
+  const w = ps.map((p) => who(p, lang))
+  if (w.length < 2) return w.join('')
+  // two coaches (or two unnumbered players of one kind) read "both coaches", not "coach and coach"
+  if (ps.every(isCoach)) return lang === 'uz' ? 'ikkala murabbiy' : 'оба тренера'
+  return w.slice(0, -1).join(', ') + (lang === 'uz' ? ' va ' : ' и ') + w[w.length - 1]
+}
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const d2 = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
@@ -159,13 +190,20 @@ export function stepLines(sc: BookScene, k: number, lang: Lang): string[] {
     run: ['yuguradi', 'yuguradi', 'бежит', 'бегут'],
     chase: ["to'p tomon yuguradi", "to'p tomon yuguradi", 'бежит к мячу', 'бегут к мячу'],
   }
+  // one sentence per colour and kind of move: "Qizil 2 va qizil 3 ochiladi", not a line for every player
   const buckets = new Map<string, Player[]>()
-  for (const p of movers) { const key = kindOf(p) + '|' + (p.l && !isGk(p) ? p.id : p.t + (isGk(p) ? 'gk' : '')); buckets.set(key, [...(buckets.get(key) ?? []), p]) }
+  for (const p of movers) { const key = kindOf(p) + '|' + p.t + (isGk(p) ? 'gk' : ''); buckets.set(key, [...(buckets.get(key) ?? []), p]) }
+  const moves: [Mv, string][] = []
   for (const [key, ps] of buckets) {
     const kind = key.split('|')[0] as Mv
     const many = ps.length > 1
-    out.push(`${group(ps, lang)} ${MV[kind][(uz ? 0 : 2) + (many ? 1 : 0)]}`)
+    const subj = ps.length === 1 ? who(ps[0], lang) : ps.length <= 3 && ps.every((p) => p.l) ? names(ps, lang) : group(ps, lang)
+    moves.push([kind, `${subj} ${MV[kind][(uz ? 0 : 2) + (many ? 1 : 0)]}`])
   }
+  // a busy step: the players who only take up their places are summed up in one short line at the end
+  const busy = out.length + moves.length > 5 && moves.filter(([k]) => k === 'back').length > 1
+  for (const [kind, line] of moves) if (!busy || kind !== 'back') out.push(line)
+  if (busy) out.push(uz ? "qolganlar o'z o'rinlarini egallaydi" : 'остальные занимают позиции')
   // the coach changes place (e.g. moves to a new spot the players must find)
   const coaches = sc.players.filter((p) => isCoach(p) && runs(p) && !withBall.has(p.id))
   if (coaches.length) out.push(uz ? (coaches.length > 1 ? "murabbiylar maydonda yangi joyga o'tadi" : "murabbiy maydonda yangi joyga o'tadi") : (coaches.length > 1 ? 'тренеры переходят на новое место' : 'тренер переходит на новое место'))
@@ -174,6 +212,10 @@ export function stepLines(sc: BookScene, k: number, lang: Lang): string[] {
 
 /** All steps of a drill (step 1 = first movement). */
 export function narrate(sc: BookScene, lang: Lang): string[][] {
+  PLACE = places(sc)
+  try { return narrateIn(sc, lang) } finally { PLACE = new Map() }
+}
+function narrateIn(sc: BookScene, lang: Lang): string[][] {
   const steps = Array.from({ length: sc.steps - 1 }, (_, k) => stepLines(sc, k, lang))
   // the same action again in the next step reads as "keeps doing it", not a word-for-word repeat
   const said = steps.map((lines, k) => k === 0 ? lines : lines.map((l) => steps[k - 1].includes(l) ? keepOn(l, lang) : l))

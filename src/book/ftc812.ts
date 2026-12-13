@@ -282,16 +282,39 @@ const g87b: BookScene = {
   notes: {
     0: ["3×1: to'p uchburchakning istalgan tomonidan o'tsa, gol", '3×1: мяч, прошедший через любую сторону треугольника, это гол'],
     1: ["Darvozabon to'pga qarab eng yaqin tomonni yopadi", 'Вратарь смещается за мячом и закрывает ближнюю сторону'],
-    4: ["Darvozabon har daqiqada almashadi", 'Вратарь меняется каждую минуту'],
+    3: ["Darvozabon ulgurmadi: to'p chap tomondan o'tdi, bu gol", 'Вратарь не успел: мяч прошёл через левую сторону, это гол'],
   },
   field: [['area', 60, 15, 80, 80, 'co'], ['cones', 'r', [100, 37, 116, 64, 84, 64]], ['line', 100, 37, 116, 64, true], ['line', 116, 64, 84, 64, true], ['line', 84, 64, 100, 37, true]],
   players: [
     { id: 'a1', t: 'r', p: [[100, 22], [100, 22], [94, 20], [88, 22], [84, 24]] },
-    { id: 'a2', t: 'r', p: [[132, 76], [134, 78], [134, 78], [130, 74], [128, 72]] },
+    { id: 'a2', t: 'r', p: [[132, 76], [134, 78], [134, 78], [130, 66], [132, 50]] },
     { id: 'a3', t: 'r', p: [[68, 76], [66, 72], [64, 62], [64, 60], [66, 58]] },
-    { id: 'k', t: 'k', p: [[100, 52], [105, 56], [100, 60], [95, 54], [100, 60]] },
+    { id: 'k', t: 'k', p: [[100, 52], [100, 48], [106, 57], [103, 58], [100, 58]] },
   ],
-  balls: [['a1', 'a2', 'a3', 'a3', [124, 38, 1]]],
+  balls: [['a1', 'a2', 'a3', 'a3', [124, 44, 1]]],
+}
+// continuation: the ball goes round again, the keeper follows it and this time saves the shot, then throws it out
+const m87b: More = {
+  n: 6,
+  p: {
+    a2: [[130, 48], [132, 60], [132, 66], [130, 68], [126, 68], [126, 66]],
+    a1: [[92, 20], [98, 20], [110, 20], [116, 22], [116, 22], [116, 24]],
+    a3: [[64, 70], [68, 76], [70, 76], [72, 74], [72, 72], [70, 68]],
+    k: [[106, 52], [100, 46], [92, 58], [102, 60], [109, 57], [100, 54]],
+  },
+  b: [['a2', 'a1', 'a3', 'a2', [110, 57, 1], 'a1']],
+}
+// 3 — continuation: blue win the ball back and score in one of their own diagonal goals
+const m87c: More = {
+  n: 4,
+  p: {
+    b5: [[110, 72], [102, 80], [94, 80], [92, 78]],
+    b4: [[132, 74], [130, 74], [126, 72], [126, 72]],
+    b3: [[136, 66], [136, 68], [134, 70], [132, 70]],
+    r5: [[114, 82], [124, 80], [126, 76], [124, 76]],
+    r6: [[100, 76], [96, 72], [88, 72], [84, 74]],
+  },
+  b: [['b5', 'b4', 'b5', [90, 66, 1]]],
 }
 
 // 3 — 6v6, four goals back to back in the middle. Stages: any goal; only the two side-by-side goals
@@ -332,4 +355,5 @@ export const MORE_FTC_812: Record<string, More> = {
   'ftc54-1': settleMore(m54a, g54a), 'ftc54-3': settleMore(m54c, g54c),
   'ftc60-2': keepBall(settle(g60b), 4), 'ftc60-3': settleMore(m60c, g60c),
   'ftc61-1': settleMore(m61a, g61a), 'ftc61-2': keepBall(settle(g61b), 3), 'ftc61-3': settleMore(m61c, g61c),
+  'ftc87-2': settleMore(m87b, g87b), 'ftc87-3': settleMore(m87c, g87c),
 }

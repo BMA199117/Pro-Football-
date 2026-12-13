@@ -161,10 +161,11 @@ export const MORE_XA: Record<string, More> = {
   'xa-25': f25.more(3, {
     aWB: [[130, 300], [150, 250]], kDM: [[180, 380], [170, 300], [165, 260]], bWB: [[700, 330], [680, 270]], mDM: [[650, 380], [670, 310], [675, 280]],
   }, [['aWB', 'aWB', ['s', [184, 166]]], ['bWB', 'bWB', ['s', [626, 166]]]]),
-  // black wins the ball, counters into a small goal within 5 seconds; red counter-presses
-  'xa-30': f30.more(3, {
-    k6: [[137, 300], [120, 350]], dm2: [[180, 280], [140, 330]], cb1: [[113, 330], [110, 350]], k1: [[200, 150]],
-  }, [['gk', 'k6', ['s', [70, 388]]]]),
+  // black's keeper wins the ball, short to the centre-back, forward to the AM, small goal within 5 seconds; red counter-presses
+  'xa-30': f30.more(4, {
+    k1: [[227, 120], [210, 160], [205, 172], [205, 176]], k6: [[137, 280], [137, 300], [120, 350], [115, 358]],
+    dm2: [[205, 250], [180, 285], [140, 335], [135, 342]], cb1: [[113, 318], [113, 330], [110, 350], [110, 356]],
+  }, [['gk', 'k1', 'k6', ['s', [70, 388]]]]),
   // the wing-back crosses low; the striker and the far wing-back attack the box
   'xa-34': f34.more(2, {
     st: [[680, 145], [672, 138]], lw: [[600, 150], [610, 145]], rw: [[812, 165]], k2: [[660, 160], [668, 150]], k3: [[700, 170], [690, 150]],
