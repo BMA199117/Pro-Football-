@@ -56,7 +56,7 @@ function CoachApp() {
     <div className="app">
       <header className="mtop" aria-hidden="true"><span className="mbrand">{t('appName')}</span></header>
       <aside className="rail">
-        <div className="brand">{t('appName')}<small>{t('sub')}</small></div>
+        <div className="brand" title={t('appName')}><span className="pf-mark" aria-hidden="true"><span>PF</span></span><span className="brand-t">{t('appName')}<small>{t('sub')}</small></span></div>
         <nav className="nav">
           {TABS.map((k) => (
             <button key={k} aria-current={tab === k} onClick={() => setPrefs({ tab: k })}>{ICON[k]}<span>{t(k)}</span></button>

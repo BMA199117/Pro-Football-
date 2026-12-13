@@ -10,19 +10,22 @@ import { PHASES, type Drill } from '../types'
 import { dict } from '../i18n'
 import { firstName, useProfile } from '../profile'
 import { CoachAvatar } from '../components/ProfileForm'
+import { Ic } from '../components/Icon'
 
 const DAYS_UZ = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba']
 const DAYS_RU = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье']
 const MONTHS_RU_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
 
 /** phase colours that stay visible on the green card */
-const BAR = { warm: '#F59E5B', main: '#7EE2A8', cool: '#8DB6F0' } as const
+const BAR = { warm: '#F2A65A', main: '#3FB37A', cool: '#6C9BE0' } as const
 
 const I = {
   plan: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>,
   att: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 12.5l5 5L20 6.5" /></svg>,
   board: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="12" cy="12" r="3" /><path d="M12 5v14" /></svg>,
 }
+
+const PLAY = <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor" /></svg>
 
 /** Start screen: today's (or the next) session with a big start button, quick actions, this week and a tip. */
 export function Home() {
@@ -58,19 +61,22 @@ export function Home() {
     const when = next.date === today ? t('today') : `${days[weekdayIndex(d)]}, ${d.getDate()} ${months[d.getMonth()]}`
     card = (
       <section className="hm-today">
-        <p className="hm-kicker">{next.date === today ? t('todayS') : t('nextS')} · {when} · {next.time} · {next.group}</p>
+        <p className="hm-kicker">
+          <span><Ic n="clock" />{next.date === today ? t('today') : when}, {next.time}</span>
+          {next.group && <span><Ic n="user" />{next.group}{size > 0 && <>, {size} {t('playersShort')}</>}</span>}
+        </p>
         <h2 className="hm-title">{next.goal}</h2>
-        <p className="hm-facts">{count} {t('drillsShort')} · {total} {t('min')}{size > 0 && <> · {size} {t('playersShort')}</>}</p>
+        <p className="hm-facts">{count} {t('drillsShort')}, {total} {t('min')}</p>
         {total > 0 && (
-          <div className="hm-bar" aria-hidden="true">
+          <div className="hm-tl" aria-hidden="true">
             {PHASES.map((p) => {
               const m = next.phases[p].reduce((a, id) => a + (byId.get(id)?.min ?? 0), 0)
-              return <i key={p} style={{ width: `${(m / total) * 100}%`, background: BAR[p] }} />
+              return m > 0 && <div key={p} style={{ flexGrow: m }}><i style={{ background: BAR[p] }} /><b>{m} {t('min')}</b><span>{t(p)}</span></div>
             })}
           </div>
         )}
         <div className="hm-actions">
-          {total > 0 && <button className="btn big cone-btn" onClick={() => setRunning(true)}>▶ {t('start')}</button>}
+          {total > 0 && <button className="btn big cone-btn" onClick={() => setRunning(true)}>{PLAY}{t('start')}</button>}
           <button className="btn ghost light" onClick={() => openPlan(next.id)}>{t('openS')}</button>
         </div>
       </section>
