@@ -17,6 +17,7 @@ const gkR = (p: (Pt | Pt[])[] = [[191, 55]]) => P('gr', 'k', p)
 // p114 Winner stays on: 3 teams, the team that scores stays and restarts from its GK; the waiting team comes on and presses
 const winnerStays: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Birinchi gol urgan jamoa qoladi, yutqazgan chiqadi, kutayotgan jamoa kiradi.", "Команда, забившая первой, остаётся, проигравшая выходит, ожидающая входит."] },
   field: FULL,
   players: [
     P('gl', 'k', [[9, 55], [9, 55], [8, 54], [9, 55], [9, 55]]), gkR(),
@@ -39,6 +40,7 @@ const winnerStays: BookScene = {
 // p116 Bomber: 2×2 in the penalty area with neutral players on its edges; first to 2 goals wins
 const bomber: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Birinchi bo'lib 2 gol urgan jamoa g'olib bo'ladi, keyin jamoalar almashadi.", "Побеждает первая забившая 2 гола, затем смена."] },
   field: [['pitch', 'right'], GR],
   players: [
     gkR([[191, 55], [191, 55], [190, 50], [190, 48], [190, 48]]),
@@ -55,6 +57,7 @@ const bomber: BookScene = {
 // p119 Turn and burn: after a goal the scorer gets a second ball from the coach and must dribble at the other goal (no passing)
 const turnAndBurn: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Gol urilishi bilan murabbiy golchi hujumchiga yangi to'p beradi: u burilib, qarama-qarshi darvozaga yolg'iz olib boradi va pas bera olmaydi.", "Сразу после гола тренер даёт забившему новый мяч: он разворачивается и в одиночку идёт к противоположным воротам, передавать нельзя."] },
   field: [...FULL],
   players: [
     gkL(), gkR(),
@@ -74,6 +77,7 @@ const turnAndBurn: BookScene = {
 // p120 Long-range shooting: a goal from the own half counts three
 const longRange: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Odatiy gol 1 ochko, o'z yarmidan urilgan gol esa 3 ochko.", "Обычный гол — 1 очко, гол со своей половины — 3."] },
   field: [...FULL],
   players: [
     gkL(), gkR(),
@@ -92,6 +96,7 @@ const longRange: BookScene = {
 // p123 Top corner!: hoops in the top corners of the goal – a goal there counts several
 const topCorner: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Halqaga tekkan gol bir necha ochko beradi yoki darhol g'alaba keltiradi.", "Гол в «девятку» стоит несколько очков или сразу победу."] },
   field: [...FULL, ['hoop', 6, 50], ['hoop', 6, 60], ['hoop', 194, 50], ['hoop', 194, 60]],
   players: [
     gkL([[9, 55], [9, 55], [9, 56], [9, 57]]), gkR(),
@@ -110,6 +115,7 @@ const topCorner: BookScene = {
 // p125 3–2–1 finishing: a goal by striker 1 counts three, by 2 – two, by 3 – one
 const threeTwoOneFinish: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["1-hujumchining goli 3, 2-hujumchiniki 2, 3-hujumchiniki 1 ochko.", "Гол нападающего №1 — 3 очка, №2 — 2, №3 — 1."] },
   field: [...FULL],
   players: [
     gkL(), gkR(),
@@ -128,6 +134,7 @@ const threeTwoOneFinish: BookScene = {
 // p126 Out to the flank: blues (5) keep the ball in a diamond, reds (4) press, win it and counter down the flank
 const outToFlank: BookScene = {
   steps: 5, speed: 1.25, key: 'fifa',
+  notes: { 0: ["Qizillar bosadi yoki o'yinni yo'naltiradi, to'pni olgach esa qanot orqali tez qarshi hujum qiladi.", "Красные прессингуют или направляют игру, а после отбора быстро контратакуют через фланг."] },
   field: [['pitch', 'right'], GR, ['zone', 40, 4, 70, 48]],
   players: [
     gkR(),
@@ -147,6 +154,7 @@ const outToFlank: BookScene = {
 // p129 Beat your opponent: 3v3 with three goals – reds defend one and attack two; the scoring trio stays on
 const beatOpponent: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Gol urgan uchlik qoladi, raqibning keyingi uchligi kiradi.", "Забившая тройка остаётся, входит следующая тройка соперника."] },
   field: [['area', 30, 18, 140, 74, 'c'], ['line', 100, 18, 100, 92], ['goal', 30, 36, 'r', 10], ['goal', 30, 74, 'r', 10], ['goal', 170, 55, 'l', 10]],
   players: [
     P('g1', 'y', [[34, 36]]), P('g2', 'y', [[34, 74]]), P('g3', 'k', [[166, 55]]),
@@ -165,6 +173,7 @@ const beatOpponent: BookScene = {
 // p131 2×2 steering the play (waves): defender 1 presses and steers, defender 2 covers and blocks the line to goal
 const steer22: BookScene = {
   steps: 4, speed: 1.25, key: 'fifa',
+  notes: { 0: ["Har qizil himoyachi o'z zonasida turadi, shuning uchun 2×1 holatlari paydo bo'ladi: to'pga yaqin himoyachi bosadi, sherigi uni sug'urta qiladi.", "Каждый красный защитник держит свою зону, поэтому возникают ситуации 2×1: ближний к мячу прессингует, партнёр страхует."] },
   field: [['area', 40, 24, 120, 62, 'c'], ['line', 100, 24, 100, 86, true], ['mini', 40, 55, 'r', 10], ['mini', 160, 55, 'l', 10]],
   players: [
     P('a1', 'b', [[150, 34], [150, 34], [148, 36], [144, 38]]),
@@ -179,6 +188,7 @@ const steer22: BookScene = {
 // p132 Guard the square: 30 × 30 m with an 8 × 8 m inner square; score by passing through it, defenders protect it
 const guardSquare: BookScene = {
   steps: 4, speed: 1.25, key: 'fifa',
+  notes: { 0: ["To'p egasi bo'lgan jamoa ichki kvadrat orqali yoruvchi pas berishi yoki u yerda to'p qabul qilishi kerak; himoyadagi jamoa to'pni olib, nishon darvozaga uradi.", "Команда с мячом должна сыграть проникающим пасом через внутренний квадрат или принять мяч в нём; обороняющиеся отбирают и забивают в целевые ворота."] },
   field: [['area', 46, 6, 108, 98, 'c'], ['zone', 86, 40, 28, 30], ['mini', 46, 10, 'l', 8], ['mini', 154, 10, 'r', 8], ['mini', 46, 100, 'l', 8], ['mini', 154, 100, 'r', 8]],
   players: [
     P('b1', 'b', [[60, 90], [60, 90], [62, 88], [62, 88]]),
@@ -196,6 +206,7 @@ const guardSquare: BookScene = {
 // p133 Defending game (blocks of four): each four tries to pass through the other block to its strikers in the end zone
 const blocksOfFour: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["To'rtlik raqib bloki orqali o'z hujumchilariga yoruvchi pas berishga, raqib to'rtligi esa uni to'sishga va to'pni olib qo'yishga harakat qiladi.", "Четвёрка пытается проникающим пасом через блок соперника найти своих нападающих, четвёрка соперника блокирует и перехватывает."] },
   field: [['area', 20, 8, 160, 94, 'c'], ['line', 60, 8, 60, 102, true], ['line', 100, 8, 100, 102, true], ['line', 140, 8, 140, 102, true],
     ['mini', 20, 34, 'r', 9], ['mini', 20, 76, 'r', 9], ['mini', 180, 34, 'l', 9], ['mini', 180, 76, 'l', 9]],
   players: [
@@ -217,6 +228,7 @@ const blocksOfFour: BookScene = {
 // p137 Defending outnumbered: 3 reds against 6 blues – steer play to less dangerous areas, decide who goes to the ball
 const outnumbered: BookScene = {
   steps: 4, speed: 1.25, key: 'fifa',
+  notes: { 0: ["Himoyachilar o'yinni kam xavfli zonalarga yo'naltiradi va kim, qachon duelga chiqishini kelishadi.", "Защитники направляют игру в менее опасные зоны и договариваются, кто и когда идёт в единоборство."] },
   field: FULL,
   players: [
     gkL(), gkR([[191, 55], [191, 55], [190, 50], [189, 44]]),
@@ -236,6 +248,7 @@ const outnumbered: BookScene = {
 // p140 Man-marking: fixed pairs; if you beat your direct opponent and score, he leaves the game for 60 seconds
 const manMarking: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["O'z raqibini yengib gol ursa, raqib 60 soniyaga o'yindan chiqadi.", "Если игрок обыграл своего оппонента и забил, тот выбывает на 60 секунд."] },
   field: FULL,
   players: [
     gkL(), gkR(),
@@ -256,6 +269,7 @@ const manMarking: BookScene = {
 // p141 High press = goal counts two: winning the ball in the opponent's half and scoring counts double
 const highPressTwo: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Jamoa to'pni raqib yarmida olib qo'yib gol ursa, gol 2 ochko hisoblanadi.", "Если команда отобрала мяч на половине соперника и забила, гол стоит два."] },
   field: [...FULL, ['cones', 'o', [100, 4, 100, 30, 100, 55, 100, 80, 100, 106]]],
   players: [
     gkL(), gkR(),
@@ -274,6 +288,7 @@ const highPressTwo: BookScene = {
 // p145 Counter-pressing 4×2 → 4×6: reds keep a 4×2 rondo in the centre zone; when blues win it, reds counter-press at once
 const counterPress: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Qizillar 4×2 rondo o'ynaydi, ko'k ikkilik to'pni olishga harakat qiladi. Ko'klar to'pni olsa, uni chetdagi sheriklariga uzatadi.", "Красные играют рондо 4×2, синяя пара отбирает. Отобрав мяч, синие отдают его своим партнёрам на краях."] },
   field: [...FULL, ['zone', 78, 34, 44, 42]],
   players: [
     gkL(), gkR(),
@@ -294,6 +309,7 @@ const counterPress: BookScene = {
 // p147 Penalty under pressure: the game starts with a penalty – how do both teams handle the score afterwards?
 const penaltyPressure: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["O'yin penaltidan boshlanadi. Zarba beruvchi bosimni his qiladi; bir jamoa oldinga chiqadi yoki hisob tenglashadi.", "Игра начинается с пенальти. Бьющий чувствует давление; одна команда выходит вперёд или счёт остаётся равным."] },
   field: FULL,
   players: [
     gkL([[9, 55], [9, 55], [8, 50], [9, 55]]), gkR(),
@@ -312,6 +328,7 @@ const penaltyPressure: BookScene = {
 // p150 Ten balls: each team has 5 balls by its goal and starts every attack from its GK; balls in the net show the score
 const tenBalls: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["5 urinishdan keyin ko'p gol urgan jamoa g'olib.", "После 5 попыток побеждает команда, забившая больше."] },
   field: [...FULL, ['ball', 2, 30], ['ball', 2, 35], ['ball', 2, 40], ['ball', 198, 70], ['ball', 198, 75], ['ball', 198, 80], ['ball', 198, 85]],
   players: [
     gkL(), gkR(),
@@ -330,6 +347,7 @@ const tenBalls: BookScene = {
 // p153 2–0 or 0–2?: one team starts 2–0 up – who defends, who chases the game?
 const twoNil: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Oddiy 2 darvozali o'yin, lekin bir jamoa 2–0 hisobida boshlaydi.", "Обычная игра на двое ворот, но одна команда начинает при счёте 2–0."] },
   field: [...FULL, ['text', 100, 14, '0 : 2']],
   players: [
     gkL(), gkR(),
@@ -348,6 +366,7 @@ const twoNil: BookScene = {
 // p154 Constant overload: numbers change all the time – level 1 1×0 (from the GK), level 2 1×2, then 3×2, 4×3 and 4×4
 const overload: BookScene = {
   steps: 8, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Gol yoki to'p yo'qotilgandan keyin o'yin teskari tomonga boradi va har gal yangi o'yinchilar qo'shiladi: 1×2, 3×2, 4×3 va oxirida 4×4.", "После гола или потери игра идёт в обратную сторону и каждый раз добавляются игроки: 1×2, 3×2, 4×3 и в конце 4×4."] },
   field: FULL,
   players: [
     gkL([[9, 55], [9, 55], [9, 55], [8, 52], [9, 55], [9, 55], [9, 55], [9, 55]]), gkR([[191, 55], [191, 55], [191, 55], [191, 55], [191, 55], [191, 55], [191, 55], [190, 50]]),

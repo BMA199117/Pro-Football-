@@ -18,6 +18,7 @@ const gkR = (p: (Pt | Pt[])[] = [[191, 55]]) => P('gr', 'k', p)
 // p60 Build-up from the goal: 5×4, big goal + GK against two small goals, three zones
 const buildFromGoal: BookScene = {
   steps: 4, speed: 1.25, key: 'fifa',
+  notes: { 0: ["Qizillar o'rta zona orqali to'pni oldinga olib o'tib, 2 ta kichik darvozadan biriga uradi; ko'klar to'pni olsa katta darvozaga hujum qiladi.", "Красные через среднюю зону продвигают мяч и забивают в одни из двух малых ворот; синие после отбора атакуют большие ворота."] },
   field: [['area', 4, 4, 192, 102, 'c'], ['line', 68, 4, 68, 106, true], ['line', 132, 4, 132, 106, true], ['line', 4, 55, 68, 55, true],
     ['mini', 4, 30, 'r', 9], ['mini', 4, 80, 'r', 9], GR],
   players: [
@@ -38,6 +39,7 @@ const buildFromGoal: BookScene = {
 // p62 Build-up using the goalkeeper: a goal only counts if the own GK has touched the ball in the attack
 const viaKeeper: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Gol faqat shu hujumda o'z darvozaboni to'pga tekkan bo'lsa hisoblanadi.", "Гол засчитывается, только если в этой атаке мяча коснулся свой вратарь."] },
   field: FULL,
   players: [
     gkL(), gkR(),
@@ -56,6 +58,7 @@ const viaKeeper: BookScene = {
 // p64 Build-up with the holding midfielder: 4 targets + neutral #4 against a 2-2 press, three lanes, 2 small goals each end
 const viaSix: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Ko'klar 2+2 tarzda bosadi. Qizillar 6-raqam orqali bosimni yorib, qarshi tomondagi kichik darvozaga uradi.", "Синие прессингуют 2+2. Красные через опорного проходят прессинг и забивают в малые ворота на другой стороне."] },
   field: [['area', 10, 8, 180, 94, 'c'], ['line', 10, 39, 190, 39, true], ['line', 10, 71, 190, 71, true],
     ['mini', 10, 24, 'r', 9], ['mini', 10, 86, 'r', 9], ['mini', 190, 24, 'l', 9], ['mini', 190, 86, 'l', 9]],
   players: [
@@ -75,6 +78,7 @@ const viaSix: BookScene = {
 // p66 3×3 high press (waves): GK + 2 CB + CM build up against three pressers, then attack three target goals
 const highPress33: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Murabbiy to'pni darvozabonga oshirib bergani boshlash belgisi bo'ladi. Qizillar bosimdan chiqib kichik darvozaga uradi; keyingi uchlik (pushti) navbat kutadi.", "Сигнал к началу: тренер набрасывает мяч вратарю. Красные выходят из-под прессинга и забивают в малые ворота; следующая тройка (розовые) ждёт своей волны."] },
   field: [['pitch', 'right'], GR, ['mini', 60, 55, 'l', 9], ['mini', 64, 18, 'l', 9], ['mini', 64, 92, 'l', 9], ['ball', 30, 40], ['ball', 30, 46], ['ball', 34, 43]],
   players: [
     gkR([[190, 55], [190, 55], [189, 56], [189, 56], [189, 56]]),
@@ -92,6 +96,7 @@ const highPress33: BookScene = {
 // p67 Build-up using diamonds: CB–FB–CM–#10 on each side, one big goal, three target goals; flanks play independently
 const diamonds: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Romb ichida pas berib, bosimni chetlab o'tish va nishon darvozaga chiqish kerak.", "Передачами внутри ромба нужно обойти прессинг и выйти к целевым воротам."] },
   field: [['pitch', 'right'], GR, ['line', 60, 36, 196, 36, true], ['line', 60, 74, 196, 74, true],
     ['mini', 60, 55, 'l', 9], ['mini', 64, 18, 'l', 9], ['mini', 64, 92, 'l', 9]],
   players: [
@@ -115,6 +120,7 @@ const diamonds: BookScene = {
 // p69 Classic switch: a goal counts only after the ball has been in both flank zones
 const classicSwitch: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Gol faqat to'p hujum davomida ikkala qanot zonasida bo'lgan bo'lsa hisoblanadi.", "Гол засчитывается, только если мяч в этой атаке побывал в обеих фланговых зонах."] },
   field: [...FULL, ['line', 4, 24, 196, 24, true], ['line', 4, 86, 196, 86, true]],
   players: [
     gkL(), gkR(),
@@ -133,6 +139,7 @@ const classicSwitch: BookScene = {
 // p70 Four goals: each team defends 2 small goals and attacks 2; flank zones, no keepers
 const fourGoals: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Har jamoa 2 ta darvozani himoya qiladi va 2 tasiga hujum qiladi. To'p egasi qaysi darvoza «yopiq» ekanini ko'rib, o'yinni ochiq tomonga o'tkazadi.", "Каждая команда защищает двое ворот и атакует двое других. Владеющий мячом видит, какие ворота «закрыты», и переводит игру в открытую сторону."] },
   field: [['area', 6, 6, 188, 98, 'c'], ['line', 6, 26, 194, 26, true], ['line', 6, 84, 194, 84, true],
     ['mini', 6, 36, 'r', 10], ['mini', 6, 74, 'r', 10], ['mini', 194, 36, 'l', 10], ['mini', 194, 74, 'l', 10]],
   players: [
@@ -151,6 +158,7 @@ const fourGoals: BookScene = {
 // p73 Six goals: 2 big goals with keepers + 4 target goals in the flank zones; levels 1–4 (side goals, big goal, after a switch, after a cross)
 const sixGoals: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["O'yin «darajalar» bilan boradi: 1 — chetdagi darvozalardan biriga 2 gol (faqat qanotdan); 2 — katta darvozaga gol; 3 — o'yinni qanotdan qanotga o'tkazgandan keyin gol; 4 — oshirmadan keyin gol.", "Игра идёт по уровням: 1 — 2 гола в боковые ворота (только с фланга); 2 — гол в большие ворота; 3 — гол после перевода игры с фланга на фланг; 4 — гол после навеса."] },
   field: [...FULL, ['line', 4, 28, 196, 28, true], ['line', 4, 82, 196, 82, true],
     ['mini', 4, 15, 'r', 9], ['mini', 4, 95, 'r', 9], ['mini', 196, 15, 'l', 9], ['mini', 196, 95, 'l', 9]],
   players: [
@@ -172,6 +180,7 @@ const sixGoals: BookScene = {
 // p76 Back-to-back goals in the centre: score in either goal; quarters can be used for rules (switch before scoring)
 const backToBack: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Maydon markazida ikkita darvoza bir-biriga orqa qilib qo'yiladi; har jamoa ikkalasiga ham gol ura oladi.", "В центре поля двое ворот поставлены спина к спине; каждая команда может забивать в любые."] },
   field: [['area', 6, 6, 188, 98, 'c'], ['line', 6, 55, 194, 55, true], ['line', 100, 6, 100, 104, true], ['goal', 95, 55, 'l', 14], ['goal', 105, 55, 'r', 14]],
   players: [
     P('r1', 'r', [[166, 16], [166, 16], [164, 18], [162, 20]]),
@@ -189,6 +198,7 @@ const backToBack: BookScene = {
 // p79 Switch to score: 3×3 in one square above the box, 1×1 (#10) in the other, wingers #7 and #11 on the outside
 const switchToScore: BookScene = {
   steps: 4, speed: 1.25, key: 'fifa',
+  notes: { 0: ["Qizillar o'yinni o'tkazib gol urishi kerak: 1-sxema — 10-raqam orqali qo'shni kvadratga, keyin qanotga; 2-sxema — to'g'ridan-to'g'ri qanotga uzun pas.", "Красные должны перевести игру и забить: схема 1 — через №10 в соседний квадрат, затем на вингера; схема 2 — длинной передачей прямо на вингера."] },
   field: [['pitch', 'right'], GR, ['zone', 100, 6, 48, 48], ['zone', 100, 56, 48, 48]],
   players: [
     gkR(),
@@ -209,6 +219,7 @@ const switchToScore: BookScene = {
 // p81 Ball over the line: no goals – score by dribbling or passing into the end zone and controlling the ball there
 const overTheLine: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Gol hisoblanishi uchun to'pni zonaga olib kirish yoki zonaga yugurgan sherikka pas berish kerak, sherik to'pni nazoratda to'xtatadi.", "Гол засчитывается, если завести мяч в зону ведением или передать партнёру, вбегающему в зону, и тот остановит мяч под контролем."] },
   field: [['area', 14, 10, 172, 90, 'c'], ['zone', 14, 10, 30, 90], ['zone', 156, 10, 30, 90]],
   players: [
     P('r1', 'r', [[150, 22], [150, 22], [148, 24], [146, 26]]),
@@ -226,6 +237,7 @@ const overTheLine: BookScene = {
 // p82 Pass and supporting run: pass into the end zone for a runner; a second player supports to receive the square pass there
 const passAndSupport: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Gol uchun jamoa zonaga pas beradi, unga bir o'yinchi yuguradi, ikkinchisi yordamga yugurib, zonada ko'ndalang pas oladi.", "Чтобы забить, команда отдаёт передачу в зону, туда вбегает один игрок, а второй делает забегание в поддержку и получает в зоне поперечную передачу."] },
   field: [['area', 14, 10, 172, 90, 'c'], ['zone', 14, 10, 30, 90], ['zone', 156, 10, 30, 90]],
   players: [
     P('r1', 'r', [[136, 90], [136, 90], [134, 88], [132, 86]]),
@@ -247,6 +259,7 @@ const passAndSupport: BookScene = {
 // p84 Third-man run: a goal only counts after a "third man" combination
 const thirdMan: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Gol faqat «uchinchi o'yinchi» kombinatsiyasidan keyin hisoblanadi: A to'pni B ga beradi, B uni C ga tashlab beradi, C esa oldinga yugurgan D ga yoruvchi pas uzatadi.", "Гол засчитывается только после комбинации «на третьего»: A отдаёт B, B скидывает C, а C проникающей передачей находит D, который уже начал рывок."] },
   field: [...FULL, ['circle', 110, 40, 7]],
   players: [
     gkL(), gkR(),
@@ -265,6 +278,7 @@ const thirdMan: BookScene = {
 // p85 3×3 with end zones: score by passing to a partner who times the run into the end zone (over, round or through)
 const threeEndZones: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Gol urish uchun to'p zonaga o'z vaqtida yugurgan sherikka uzatilishi kerak.", "Чтобы забить, мяч нужно отдать партнёру, вовремя вбежавшему в зону."] },
   field: [['area', 30, 14, 140, 82, 'c'], ['zone', 30, 14, 26, 82], ['zone', 144, 14, 26, 82], ['mini', 30, 55, 'r', 10], ['mini', 170, 55, 'l', 10]],
   players: [
     P('r1', 'r', [[88, 30], [88, 30], [90, 32], [92, 34]]),
@@ -280,6 +294,7 @@ const threeEndZones: BookScene = {
 // p87 4×4+3 (positional game): two 12 × 12 m squares, reds on the outside, 3 yellow neutrals at the ends and in the middle
 const fourFourThree: BookScene = {
   steps: 5, speed: 1.15, key: 'fifa',
+  notes: { 0: ["Qizillar 3 neytral (sariq) bilan to'pni ushlaydi, ko'klar olib qo'yishga harakat qiladi. To'pni yo'qotgan jamoa darhol pressing qiladi, olgan jamoa esa chetlarga chiqadi.", "Красные вместе с 3 нейтральными (жёлтые) держат мяч, синие отбирают. Потерявшая мяч команда сразу прессингует, а отобравшая выходит на края."] },
   field: [['area', 40, 12, 120, 86, 'c'], ['line', 100, 12, 100, 98]],
   players: [
     P('r1', 'r', [[70, 12], [70, 12], [72, 12], [72, 12], [72, 12]]),
@@ -298,6 +313,7 @@ const fourFourThree: BookScene = {
 // p90 #10 in the diagonal pocket: 2×2 in one half, full-backs on the outside, #10 waits in the opposite pocket
 const diagonalPocket: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["10-raqam doim to'pga qarama-qarshi tomonda, diagonal «cho'ntak»da turadi va to'pni faqat o'sha yerda oladi.", "№10 всегда находится в диагональном «кармане» на стороне, противоположной мячу, и получает мяч только там."] },
   field: [['area', 40, 14, 120, 82, 'c'], ['line', 100, 14, 100, 96], ['line', 40, 55, 160, 55, true]],
   players: [
     P('t1', 'k', [[34, 55]]), P('t2', 'k', [[166, 55]]),
@@ -315,6 +331,7 @@ const diagonalPocket: BookScene = {
 // p91 Combination corridor: in the middle third touches are limited (1–2), free play in the end thirds
 const corridor: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Murabbiy teginishlarni cheklaydi (1 yoki 2), yakunlash zonalarida esa cheklov yo'q.", "Тренер ограничивает касания (1 или 2), а в зонах завершения ограничений нет."] },
   field: [...FULL, ['zone', 82, 4, 36, 102]],
   players: [
     gkL(), gkR(),
@@ -333,6 +350,7 @@ const corridor: BookScene = {
 // p93 The ideal pass: blues press high in the reds' half; reds break the press with a penetrating forward pass
 const idealPass: BookScene = {
   steps: 4, speed: 1.25, key: 'fifa',
+  notes: { 0: ["O'yin bir yarmida boshlanadi: ko'klar yuqori pressing qilib gol urishga intiladi, qizillar esa bosimni yorib, raqib yarmiga «ideal pas» berishga harakat qiladi.", "Игра начинается на одной половине: синие высоко прессингуют и стремятся забить, красные пытаются взломать прессинг «идеальной передачей» на половину соперника."] },
   field: [...FULL, ['cones', 'o', [100, 4, 100, 30, 100, 55, 100, 80, 100, 106]]],
   players: [
     gkL(), gkR(),
@@ -351,6 +369,7 @@ const idealPass: BookScene = {
 // p95 Through the thirds: players restricted to thirds – 1v1 up front, reds 3v4 in midfield, 2v1 at the back
 const throughThirds: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Bu misolda qizillar o'rta zonada ozchilikda (3×4): hujumda 1×1, himoyada 2×1. Qizillar yarim himoyachisi orqali to'pni oxirgi uchdan birga, hujumchiga yetkazishi kerak.", "В этом примере красные в меньшинстве в центре (3×4): в атаке 1×1, в обороне 2×1. Красные через полузащитника должны доставить мяч нападающему в последнюю треть."] },
   field: [...FULL, ['zone', 68, 4, 64, 102], ['text', 36, 12, '1×1'], ['text', 100, 12, '3×4'], ['text', 164, 12, '2×1']],
   players: [
     gkL(), gkR(),
@@ -373,6 +392,7 @@ const throughThirds: BookScene = {
 // p97 Three, two, one!: 3 touches in the own third, 2 in the middle, 1 in the final third
 const threeTwoOne: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Teginishlar uchdan birlarga qarab cheklanadi: o'z zonasida 3, o'rtada 2, oxirgi uchdan birda faqat 1 teginish.", "Касания ограничены по третям: в своей 3, в средней 2, в последней только 1."] },
   field: [...FULL, ['zone', 68, 4, 64, 102], ['text', 36, 12, '1'], ['text', 100, 12, '2'], ['text', 164, 12, '3']],
   players: [
     gkL(), gkR(),
@@ -393,6 +413,7 @@ const threeTwoOne: BookScene = {
 // p100 No back passes: the team in possession may not pass backwards – forward passes, runs and dribbling
 const noBackPass: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Cheklov: to'p egasi bo'lgan jamoa orqaga pas bera olmaydi.", "Ограничение: команда с мячом не может отдавать назад."] },
   field: FULL,
   players: [
     gkL(), gkR(),
@@ -411,6 +432,7 @@ const noBackPass: BookScene = {
 // p101 Wall pass to score: a goal only counts after a 1-2 (draw the defender, or the classic wall pass round him)
 const wallToScore: BookScene = {
   steps: 4, speed: 1.2, key: 'fifa',
+  notes: { 0: ["Gol faqat devor pasdan (1-2) keyin hisoblanadi.", "Гол засчитывается только после «стенки» (1-2)."] },
   field: FULL,
   players: [
     gkL(), gkR(),
@@ -429,6 +451,7 @@ const wallToScore: BookScene = {
 // p107 Playmaker: each team picks a playmaker who must be involved in every scoring attack
 const playmaker: BookScene = {
   steps: 5, speed: 1.2, key: 'fifa',
+  notes: { 0: ["U natijali hujumda to'pda qatnashgan bo'lishi shart, aks holda gol hisoblanmaydi.", "Он обязан участвовать в результативной атаке, иначе гол не засчитывается."] },
   field: [...FULL, ['circle', 124, 56, 9]],
   players: [
     gkL(), gkR(),
@@ -447,6 +470,7 @@ const playmaker: BookScene = {
 // p110 Counter-attack: narrow pitch – win the ball back and play forward quickly
 const counter: BookScene = {
   steps: 4, speed: 1.15, key: 'fifa',
+  notes: { 0: ["Kenglik yo'qligi tez va to'g'ri chiziqli hujumni rag'batlantiradi: to'pni olib qo'ygan jamoa darhol oldinga o'ynaydi.", "Отсутствие ширины провоцирует быструю прямолинейную атаку: отобрать мяч и сразу играть вперёд."] },
   field: [['area', 4, 26, 192, 58, 'c'], ['line', 100, 26, 100, 84], ['goal', 4, 55, 'r', 12], ['goal', 196, 55, 'l', 12], ['circle', 148, 56, 9]],
   players: [
     P('gl', 'y', [[9, 55]]), P('gr', 'k', [[191, 55]]),
