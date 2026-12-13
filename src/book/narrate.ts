@@ -116,6 +116,11 @@ export function stepLines(sc: BookScene, k: number, lang: Lang): string[] {
     if (pa && b !== 0 && typeof b !== 'string' && !isShot(b) && !isLob(b) && d2(at(pa, k), [b[0], b[1]]) < 7) continue
     if (pa && b !== 0 && typeof b !== 'string') { evs.push({ kind: isShot(b) ? 'shot' : isLob(b) ? 'lob' : 'space', a: pa }); continue }
     if (!pa && pb) evs.push({ kind: 'get', a: pb })
+    // a cross or a loose ball finished first time: whoever is at the ball shoots (header or volley)
+    if (!pa && a && typeof a !== 'string' && b !== 0 && typeof b !== 'string' && isShot(b)) {
+      const near = sc.players.filter((p) => !isCoach(p) && !isGk(p)).map((p) => [p, Math.min(d2(at(p, k), [a[0], a[1]]), d2(at(p, k + 1), [a[0], a[1]]))] as const).sort((x, y) => x[1] - y[1])[0]
+      if (near && near[1] < 10) evs.push({ kind: 'shot', a: near[0] })
+    }
   }
   const recv = new Set(evs.filter((e) => e.b || e.kind === 'get').map((e) => (e.b ?? e.a).id))
   const runs = (p: Player) => dist(p) > 6

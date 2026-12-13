@@ -12,6 +12,7 @@ const Q = (id: string, t: Team, at: Pt, l?: string): Player => ({ id, t, p: [at]
 // Build-up through the centre in zone 1: 4 + GK × 3, 35–40 × 40 m, a 2 m zone on the defenders' end line
 const buildCentre: BookScene = {
   steps: 5, speed: 1.2,
+  notes: { 0: ["Hujum darvozabondan boshlanadi; maqsad to'pni chiziq oldidagi zonaga olib kirish. Himoya to'pni olsa, tez hujum bilan darvozaga uradi", "Атака начинается от вратаря; цель — завести мяч в зону у линии. Отобрав мяч, защита быстро атакует ворота"] },
   field: [['area', 40, 10, 120, 90, 'c'], ['zone', 154, 10, 6, 90], ['goal', 40, 55, 'r', 16]],
   players: [
     P('g', 'k', [[44, 55], [46, 55], [46, 55], [45, 55], [45, 55]], '1'),
@@ -29,6 +30,7 @@ const buildCentre: BookScene = {
 // Build-up on the flank in zone 1: 4 + GK × 3; two 12–15 m zones on the flanks of the defenders' end line
 const buildFlank: BookScene = {
   steps: 5, speed: 1.2,
+  notes: { 0: ["Maqsad to'pni qanotdagi zonalardan biriga olib kirish", "Цель — завести мяч в одну из фланговых зон"] },
   field: [['area', 40, 10, 120, 90, 'c'], ['zone', 154, 10, 6, 26], ['zone', 154, 74, 6, 26], ['goal', 40, 55, 'r', 16]],
   players: [
     P('g', 'k', [[44, 55], [46, 55], [46, 55], [45, 55], [45, 55]], '1'),
@@ -46,6 +48,7 @@ const buildFlank: BookScene = {
 // Switching play in zone 1: 6 + GK × 4 in three lanes; no more than 3 passes in one lane
 const switchLanes: BookScene = {
   steps: 6, speed: 1.2,
+  notes: { 0: ["Bitta yo'lakda 3 tadan ortiq pas berib bo'lmaydi: o'yinni yo'lakdan yo'lakka o'tkazish kerak", "В одном коридоре не больше 3 передач: игру надо переводить из коридора в коридор"] },
   field: [['area', 34, 8, 132, 94, 'c'], ['line', 34, 39, 166, 39, true], ['line', 34, 71, 166, 71, true], ['zone', 160, 8, 6, 94], ['goal', 34, 55, 'r', 16]],
   players: [
     P('g', 'k', [[38, 55], [40, 55], [40, 55], [39, 55], [39, 55], [39, 55]], '1'),
@@ -66,6 +69,7 @@ const switchLanes: BookScene = {
 // 6 × 3 (+ 3 × 3 × 3): penetrating passes from one three to the other; on winning the ball the middle three attack 3 small goals
 const sixThree: BookScene = {
   steps: 5, speed: 1.2,
+  notes: { 0: ["Chetdagi uchliklar o'rtadagi himoya chizig'i orqali yoruvchi pas beradi; himoyachilar to'pni olsa, kichik darvozaga uradi", "Крайние тройки отдают проникающие передачи через линию обороны; защитники, отобрав, бьют в малые ворота"] },
   field: [['area', 60, 15, 80, 80, 'c'], ['mini', 56, 30, 'r', 6], ['mini', 56, 55, 'r', 6], ['mini', 56, 80, 'r', 6], ['mini', 144, 30, 'l', 6], ['mini', 144, 55, 'l', 6], ['mini', 144, 80, 'l', 6]],
   players: [
     P('a1', 'r', [[66, 26], [66, 30], [66, 30], [66, 30], [66, 30]]),
@@ -84,6 +88,7 @@ const sixThree: BookScene = {
 // 5 × 4 + 2 GK: attack through the centre in zone 2; cross the defenders' end line with the ball, then 1 against 1 with the keeper
 const crossLine54: BookScene = {
   steps: 6, speed: 1.2,
+  notes: { 0: ["Hujum qiluvchilar raqib chizig'ini to'p bilan kesib o'tib, darvozabon bilan yakkama-yakka chiqadi", "Атакующие пересекают линию соперника с мячом и выходят один на один с вратарём"] },
   field: [['area', 44, 10, 112, 90, 'c'], ['goal', 34, 55, 'r', 16], ['goal', 166, 55, 'l', 16]],
   players: [
     P('g', 'k', [[38, 55], [40, 55], [40, 55], [39, 55], [39, 55], [39, 55]], '1'),
@@ -104,6 +109,7 @@ const crossLine54: BookScene = {
 // 3 × 2 + GK: finishing through the centre; the defending pair counters into 2 small goals on the attackers' line
 const finish32: BookScene = {
   steps: 5, speed: 1.15,
+  notes: { 0: ["Uchlik darvozaga hujum qiladi; himoyachilar to'pni olsa, ikki kichik darvozadan biriga uradi", "Тройка атакует ворота; защитники, отобрав, бьют в одни из двух малых ворот"] },
   field: [['area', 50, 18, 104, 74, 'c'], ['mini', 50, 36, 'r', 6], ['mini', 50, 74, 'r', 6], ['goal', 154, 55, 'l', 16]],
   players: [
     P('a1', 'r', [[62, 40], [80, 36], [94, 34], [[110, 32], [122, 38]], [126, 40]]),
@@ -119,6 +125,7 @@ const finish32: BookScene = {
 // 4 × 2 + GK: goal after a cross; 30–35 × 50–55 m, 3 small goals on the attackers' line for the counter
 const cross42: BookScene = {
   steps: 6, speed: 1.15,
+  notes: { 0: ["Gol faqat qanotdan uzatmadan keyin hisoblanadi. Himoyachilar to'pni olsa, kichik darvozaga uradi", "Гол засчитывается только после передачи с фланга. Защита, отобрав мяч, бьёт в малые ворота"] },
   field: [['area', 30, 18, 140, 74, 'c'], ['mini', 30, 32, 'r', 6], ['mini', 30, 55, 'r', 6], ['mini', 30, 78, 'r', 6], ['goal', 170, 55, 'l', 16]],
   players: [
     P('a1', 'r', [[50, 55], [62, 54], [66, 52], [70, 52], [72, 54], [74, 54]]),
@@ -135,6 +142,7 @@ const cross42: BookScene = {
 // 1 + GK × 2: defending a fast attack outnumbered; the defender who wins the ball scores in one of 2 small goals
 const fast21: BookScene = {
   steps: 5, speed: 1.15,
+  notes: { 0: ["Ikki hujumchi tez hujum qiladi, himoyachi darvozabon bilan qarshi turadi; to'pni olsa, kichik darvozaga uradi", "Двое атакуют быстро, защитник с вратарём обороняется; отобрав мяч, бьёт в малые ворота"] },
   field: [['area', 50, 18, 104, 74, 'c'], ['mini', 50, 36, 'r', 6], ['mini', 50, 74, 'r', 6], ['goal', 154, 55, 'l', 16]],
   players: [
     P('a1', 'r', [[60, 44], [[78, 44], [96, 46]], [108, 48], [114, 46], [116, 46]], 'A'),
@@ -149,6 +157,7 @@ const fast21: BookScene = {
 // 8 × 4 (4 × 4 × 4): penetrating passes between two fours; the middle four presses and counters into 3 small goals
 const eightFour: BookScene = {
   steps: 5, speed: 1.2,
+  notes: { 0: ["To'rtliklar o'rtadagi himoya chizig'i orqali yoruvchi pas beradi; to'p yo'qotilsa, darhol bosim", "Четвёрки отдают проникающие передачи через линию обороны; при потере — сразу давление"] },
   field: [['area', 44, 18, 112, 74, 'c'], ['mini', 38, 30, 'r', 6], ['mini', 38, 55, 'r', 6], ['mini', 38, 80, 'r', 6], ['mini', 162, 30, 'l', 6], ['mini', 162, 55, 'l', 6], ['mini', 162, 80, 'l', 6]],
   players: [
     P('a1', 'r', [[50, 24], [50, 26], [50, 26], [50, 26], [50, 26]]),
@@ -170,6 +179,7 @@ const eightFour: BookScene = {
 // 7 × 5 + GK: goal after a cross from the flank; systems 2-2-3 against 1-4-1, 3 small goals for the counter
 const cross75: BookScene = {
   steps: 6, speed: 1.2,
+  notes: { 0: ["Gol faqat qanotdan uzatmadan keyin hisoblanadi. Himoya to'pni olsa, kichik darvozalarga tez hujum qiladi", "Гол только после передачи с фланга. Отобрав мяч, защита быстро атакует малые ворота"] },
   field: [['area', 30, 8, 140, 94, 'c'], ['mini', 30, 30, 'r', 6], ['mini', 30, 55, 'r', 6], ['mini', 30, 80, 'r', 6], ['goal', 170, 55, 'l', 16]],
   players: [
     P('a1', 'r', [[50, 40], [56, 38], [58, 38], [60, 40], [62, 40], [62, 40]]),
@@ -192,6 +202,7 @@ const cross75: BookScene = {
 // 7 + GK × 7: attack down the flank with an overlap; systems 1-2-3-1 against 1-4-3, 3 small goals for the counter
 const flank77: BookScene = {
   steps: 6, speed: 1.2,
+  notes: { 0: ["Maqsad qanotdan hujum qilib gol urish. Himoya to'pni olsa, kichik darvozalarga tez hujum qiladi", "Цель — забить после атаки по флангу. Отобрав мяч, защита быстро атакует малые ворота"] },
   field: [['area', 24, 8, 152, 94, 'c'], ['mini', 24, 30, 'r', 6], ['mini', 24, 55, 'r', 6], ['mini', 24, 80, 'r', 6], ['goal', 176, 55, 'l', 16]],
   players: [
     P('a1', 'r', [[42, 55], [48, 55], [52, 56], [54, 56], [56, 56], [56, 56]], ''),
