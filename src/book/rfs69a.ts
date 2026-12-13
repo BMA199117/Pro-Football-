@@ -79,6 +79,11 @@ const train: BookScene = {
 // 5 · Little houses – 2–3 taggers; a tagged player freezes with arms out until a team-mate touches their hand
 const houses: BookScene = {
   steps: 4, speed: 1.3,
+  notes: {
+    0: ["Ikki sariq quvlovchi. Quvlovchi qizil o'yinchiga qo'li bilan tegdi: u «uycha» bo'lib, qo'llarini yoyib qotib qoladi", 'Двое водящих (жёлтые). Водящий осалил красного: тот становится «домиком» и замирает, раскинув руки'],
+    1: ["Sherigi kelib, uning qo'liga tegadi va uni ozod qiladi", 'Партнёр подбегает, касается его руки и освобождает'],
+    2: ["Ozod bo'lgan o'yinchi yana qochadi", 'Освобождённый игрок снова убегает'],
+  },
   field: [CIRCLE],
   players: [
     P('t1', 'y', [[100, 55], [[90, 46], [80, 40]], [[92, 32], [104, 28]], [118, 34]]),
@@ -145,15 +150,22 @@ const hunters: BookScene = {
 // 10 · 1×1 "cross the line" – 10–15 × 8–10 m; the attacker scores by dribbling over the defender's end line; queues at both ends
 const F1: Item = ['area', 60, 30, 80, 50, 'c']
 const crossLine: BookScene = {
-  steps: 4, speed: 1.2,
+  steps: 5, speed: 1.2,
+  // book: free 1v1 on a 10–15 × 8–10 m field; a goal = dribbling over the opponent's end line;
+  // it always starts from one side (attacker v defender); after each game the players change sides
+  notes: {
+    0: ["1×1: hujumchi A to'p bilan chap chiziqdan boshlaydi, himoyachi D qarshi chiziqdan chiqadi", '1×1: нападающий A начинает с мячом от левой линии, защитник D выходит навстречу от правой'],
+    2: ["A to'p bilan D ning chizig'idan o'tdi: bu gol", 'A с мячом пересёк линию D: это гол'],
+    3: ["O'yin tugadi: ikkalasi qarama-qarshi tomonga, navbat oxiriga o'tadi", 'Игра окончена: оба переходят на противоположную сторону, в конец очереди'],
+  },
   field: [F1],
   players: [
-    P('a', 'r', [[64, 55], [[80, 52], [94, 56]], [[108, 44], [118, 38]], [[132, 38], [144, 40]]], 'A'),
-    P('d', 'w', [[136, 55], [116, 54], [112, 48], [116, 44]], 'D'),
-    { ...P('r2', 'r', [[52, 50]]), quiet: true }, { ...P('r3', 'r', [[52, 60]]), quiet: true },
-    { ...P('w2', 'w', [[148, 50]]), quiet: true }, { ...P('w3', 'w', [[148, 60]]), quiet: true },
+    P('a', 'r', [[62, 55], [[72, 54], [86, 55]], [[98, 52], [106, 62]], [[122, 66], [144, 64]], [[152, 74], [156, 70]]], 'A'),
+    P('d', 'w', [[138, 55], [114, 55], [104, 50], [122, 60], [[110, 78], [70, 84], [44, 70]]], 'D'),
+    { ...P('r2', 'r', [[50, 48]]), quiet: true }, { ...P('r3', 'r', [[50, 62]]), quiet: true },
+    { ...P('w2', 'w', [[150, 48]]), quiet: true }, { ...P('w3', 'w', [[150, 62]]), quiet: true },
   ],
-  balls: [['a', 'a', 'a', 'a']],
+  balls: [['a', 'a', 'a', 'a', [144, 64]]],
 }
 
 // 11 · Wolves and hares – the hare runs across the field with feints; the wolf from the other end tries to touch them
@@ -331,16 +343,25 @@ const crossfire: BookScene = {
 
 // 24 · Starts with a shot – pairs in 2 columns 10–15 m from a 3×2 m goal; the coach plays the ball forward, the player sprints after it and shoots
 const starts: BookScene = {
-  steps: 4, speed: 1.15,
-  field: [['goal', 176, 55, 'l', 14], ['ball', 92, 52], ['ball', 90, 57]],
+  steps: 5, speed: 1.15,
+  // book: pairs in two columns 10–15 m from a 3×2 m goal; the coach between the columns plays the ball forward 5–10 m,
+  // both players of the pair race for it, the first one shoots; after the shot each joins the other column
+  notes: {
+    0: ["Juftliklar ikki qatorda turadi. Murabbiy to'pni oldinga uzatadi, juftlikdagi ikkala o'yinchi to'p ortidan maksimal tezlikda yuguradi", 'Пары в двух колоннах. Тренер отдаёт мяч вперёд, оба игрока пары на максимальной скорости бегут за мячом'],
+    1: ["To'pga birinchi yetgan o'yinchi zarba beradi", 'Кто первым догнал мяч, тот бьёт'],
+    3: ["Zarbadan keyin har biri boshqa qatorga o'tadi, keyingi juftlik oldinga chiqadi", 'После удара каждый переходит в другую колонну, вперёд выходит следующая пара'],
+  },
+  field: [['goal', 176, 55, 'l', 14], ['ball', 84, 51], ['ball', 84, 59]],
   players: [
-    coach(96, 55),
-    P('a', 'r', [[104, 34], [[118, 36], [134, 44]], [138, 46], [[120, 26], [104, 18]]]),
-    { ...P('a2', 'r', [[94, 30]]), quiet: true }, { ...P('a3', 'r', [[84, 26]]), quiet: true },
-    P('b', 'w', [[104, 76], [104, 76], [104, 76], [104, 76]]),
-    { ...P('b2', 'w', [[94, 80]]), quiet: true }, { ...P('b3', 'w', [[84, 84]]), quiet: true },
+    coach(94, 55),
+    P('a', 'r', [[104, 38], [118, 46], [134, 52], [140, 52], [[148, 68], [120, 84], [80, 80]]]),
+    { ...P('a2', 'r', [[96, 36], [96, 36], [96, 36], [100, 37], [104, 38]]), quiet: true },
+    { ...P('a3', 'r', [[88, 34], [88, 34], [88, 34], [92, 35], [96, 36]]), quiet: true },
+    P('b', 'w', [[104, 72], [118, 64], [128, 60], [134, 58], [[146, 42], [120, 28], [80, 30]]]),
+    { ...P('b2', 'w', [[96, 74], [96, 74], [96, 74], [100, 73], [104, 72]]), quiet: true },
+    { ...P('b3', 'w', [[88, 76], [88, 76], [88, 76], [92, 75], [96, 74]]), quiet: true },
   ],
-  balls: [['co', [136, 46], 'a', [176, 52, 1]]],
+  balls: [['co', [128, 55], 'a', [175, 53, 1], [175, 53, 1]]],
 }
 
 // 25 · 1×1 into 2 small goals – 12–15 × 8–10 m; a 3 m zone in front of the defender's goal the defender may not enter

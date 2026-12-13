@@ -127,8 +127,16 @@ export function extend(sc: BookScene, m: More): BookScene {
   const n0 = sc.steps, n = n0 + m.n
   const players = sc.players.map((p) => (m.p[p.id] ? { ...p, p: [...pad(p.p, n0), ...m.p[p.id]] } : p))
   const old = sc.balls ?? []
+  // the continuation plays with its own ball(s): a book ball it does not mention stays where the book left it,
+  // on the ground, instead of going off with its last owner (two balls at one player's feet read as nonsense)
+  const ownBalls = (m.b ?? []).some((t) => t.length)
   const balls = [...old, ...(m.b ?? []).slice(old.length).map(() => [] as BallStep[])].map((t, i) => {
-    const base = i < old.length ? pad(t, n0) : (Array(n0).fill(0) as BallStep[])
+    let base = i < old.length ? pad(t, n0) : (Array(n0).fill(0) as BallStep[])
+    const last = base[n0 - 1]
+    if (i < old.length && ownBalls && !m.b?.[i]?.length && typeof last === 'string' && m.p[last]) {
+      const pl = sc.players.find((p) => p.id === last)
+      if (pl) base = [...base, end(pad(pl.p, n0)[n0 - 1])]
+    }
     return m.b?.[i]?.length ? [...base, ...m.b[i]] : base
   })
   return { ...sc, steps: n, book: sc.book ?? n0, players, balls }

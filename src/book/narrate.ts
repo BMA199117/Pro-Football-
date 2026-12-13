@@ -107,6 +107,8 @@ export function stepLines(sc: BookScene, k: number, lang: Lang): string[] {
     if (pa) withBall.add(pa.id)
     if (pa && pb && pa.id === pb.id) { if (dist(pa) > 3) evs.push({ kind: 'drib', a: pa }); continue }
     if (pa && pb) { evs.push({ kind: 'pass', a: pa, b: pb }); continue }
+    // a ball put down at the player's own feet (left behind when the next ball comes into play) is not a pass
+    if (pa && b !== 0 && typeof b !== 'string' && !isShot(b) && !isLob(b) && d2(at(pa, k), [b[0], b[1]]) < 7) continue
     if (pa && b !== 0 && typeof b !== 'string') { evs.push({ kind: isShot(b) ? 'shot' : isLob(b) ? 'lob' : 'space', a: pa }); continue }
     if (!pa && pb) evs.push({ kind: 'get', a: pb })
   }
@@ -132,6 +134,9 @@ export function stepLines(sc: BookScene, k: number, lang: Lang): string[] {
         const onRun = runs(e.b!)
         const from = isCoach(e.a) || isGk(e.a)
         const mate = e.a.t === e.b!.t && !e.a.l && !e.b!.l && !from && !isGk(e.b!)
+        // the ball goes to an opponent standing right next to the player: a tackle, not a pass
+        const won = !from && e.a.t !== e.b!.t && !isGk(e.b!) && d2(at(e.a, k + 1), at(e.b!, k + 1)) < 12
+        if (won) { out.push(uz ? `${b} to'pni olib qo'yadi, ${a} to'pni boy beradi` : `${b} отбирает мяч, ${a} теряет его`); continue }
         if (uz) {
           if (from) out.push(`${a} to'pni o'yinga kiritadi, to'pni ${b} ${onRun ? 'harakatda ' : ''}qabul qiladi`)
           else if (mate) out.push(`${a} sherigiga pas beradi${onRun ? ', sherigi to\'pni harakatda qabul qiladi' : ''}`)
@@ -173,10 +178,12 @@ export function stepLines(sc: BookScene, k: number, lang: Lang): string[] {
   }
 
   // ---- movement without the ball (receivers are already described) ----
-  const movers = sc.players.filter((p) => !p.quiet && !withBall.has(p.id) && !recv.has(p.id) && !isCoach(p) && runs(p))
+  // quiet players (queues, followers) only lose their arrows in the drawing: a long run of theirs is still told
+  const movers = sc.players.filter((p) => !withBall.has(p.id) && !recv.has(p.id) && !isCoach(p) && (p.quiet ? dist(p) > 12 : runs(p)))
   const nearBall = (p: Player) => balls.length ? Math.min(...balls.map((b) => d2(at(p, k + 1), b))) < Math.min(...balls.map((b) => d2(at(p, k), b))) - 3 : false
   type Mv = 'open' | 'press' | 'run' | 'back' | 'chase'
   const kindOf = (p: Player): Mv => {
+    if (p.quiet) return 'back'
     if (!balls.length) return 'run'
     if (!attack.size) return nearBall(p) ? 'chase' : 'back'
     if (attack.has(p.t)) return 'open'
