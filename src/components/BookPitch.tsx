@@ -475,8 +475,8 @@ export function BookFrame({ scene, t, maxHeight, step, stepOpacity = 1, clean, f
   return (
     <Frame id={id} maxHeight={maxHeight} view={viewOf(scene)}>
       <FieldLayer scene={scene} id={id} />
-      {step !== undefined && step > 0 && <MarkPaths scene={scene} ms={marks(scene, step - 1, Math.min(step, scene.steps - 1))} id={id} opacity={0.2} />}
-      {step !== undefined && step < scene.steps - 1 && stepOpacity > 0 && <MarkPaths scene={scene} ms={marks(scene, step, step + 1)} id={id} opacity={stepOpacity} />}
+      {step !== undefined && step > 0 && <MarkPaths scene={scene} ms={drawn(marks(scene, step - 1, Math.min(step, scene.steps - 1)))} id={id} opacity={0.2} />}
+      {step !== undefined && step < scene.steps - 1 && stepOpacity > 0 && <MarkPaths scene={scene} ms={drawn(marks(scene, step, step + 1))} id={id} opacity={stepOpacity} />}
       {f.trails.map(([a, b, shot], i) => { const y = styleOf(scene)[shot ? 'shot' : 'pass']; return <line key={'t' + i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={y.stroke} strokeOpacity={0.75} strokeWidth={y.width} strokeDasharray={y.dash} strokeLinecap="round" /> })}
       {f.players.filter(({ p }) => movers.has(p.id)).map(({ p, at }) => <circle key={'h' + p.id} cx={at[0]} cy={at[1]} r={6.6 * (scene.ps ?? 1)} fill="none" stroke="#FFE45C" strokeWidth={0.9} strokeOpacity={0.9} />)}
       {f.players.map(({ p, at }) => playerDot(p.t, at, p.l, 'p' + p.id, scene.ps))}

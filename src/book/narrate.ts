@@ -217,10 +217,15 @@ export function stepLines(sc: BookScene, k: number, lang: Lang): string[] {
     const subj = ps.length === 1 ? who(ps[0], lang) : ps.length <= 3 && ps.every((p) => p.l) ? names(ps, lang) : group(ps, lang)
     moves.push([kind, `${subj} ${MV[kind][(uz ? 0 : 2) + (many ? 1 : 0)]}`])
   }
-  // a busy step: the players who only take up their places are summed up in one short line at the end
-  const busy = out.length + moves.length > 5 && moves.filter(([k]) => k === 'back').length > 1
-  for (const [kind, line] of moves) if (!busy || kind !== 'back') out.push(line)
-  if (busy) out.push(uz ? "qolganlar o'z o'rinlarini egallaydi" : 'остальные занимают позиции')
+  // a short, orderly caption (as in the pro drills): the ball's action first, then the one off-ball move that matters most.
+  // Players who only take up their places are mentioned only when nothing else happens in the step.
+  const rank: Record<Mv, number> = { press: 0, open: 1, chase: 2, run: 3, back: 4 }
+  const sorted = [...moves].sort((a, b) => rank[a[0]] - rank[b[0]])
+  const real = sorted.filter(([k]) => k !== 'back')
+  if (out.length) { if (real.length) out.push(real[0][1]) }
+  else if (real.length) out.push(...real.slice(0, 2).map(([, l]) => l))
+  else if (sorted.length === 1) out.push(sorted[0][1])
+  else if (sorted.length > 1) out.push(uz ? "o'yinchilar o'z o'rinlarini egallaydi" : 'игроки занимают позиции')
   // the coach changes place (e.g. moves to a new spot the players must find)
   const coaches = sc.players.filter((p) => isCoach(p) && runs(p) && !withBall.has(p.id))
   if (coaches.length) out.push(uz ? (coaches.length > 1 ? "murabbiylar maydonda yangi joyga o'tadi" : "murabbiy maydonda yangi joyga o'tadi") : (coaches.length > 1 ? 'тренеры переходят на новое место' : 'тренер переходит на новое место'))

@@ -410,10 +410,10 @@ export function frameAt(sc: BookScene, t: number, flow?: number[]): Frame {
       if (trs0.some((tr) => tr[k] === p.id || tr[k + 1] === p.id)) continue
       const b = ballNow.reduce((m, q) => (dist(q, x.at) < dist(m, x.at) ? q : m))
       const d = dist(b, x.at)
-      if (d < 4 || d > 55) continue
+      if (d < 4 || d > 35) continue
       const u: Pt = [(b[0] - x.at[0]) / d, (b[1] - x.at[1]) / d]
       const side = (p.id.charCodeAt(p.id.length - 1) % 2 ? 1 : -1)
-      const v: Pt = team && p.t === team ? [-u[1] * side * 1.8, u[0] * side * 1.8] : [u[0] * 2.4, u[1] * 2.4]
+      const v: Pt = team && p.t === team ? [-u[1] * side * 0.9, u[0] * side * 0.9] : [u[0] * 1.3, u[1] * 1.3]
       x.at = [x.at[0] + v[0] * bump, x.at[1] + v[1] * bump]
     }
   }

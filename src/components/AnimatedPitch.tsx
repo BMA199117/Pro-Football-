@@ -93,7 +93,9 @@ class Fallback3D extends Component<{ flat: ReactNode; children: ReactNode }, { f
   render() { return this.state.failed ? this.props.flat : this.props.children }
 }
 const hasWebGL = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } }
-const read3d = () => { try { return localStorage.getItem('pf-anim-3d') === '1' } catch { return false } }
+/** The 3D view is not finished (waiting for better motion data): hidden unless switched on by hand with localStorage pf-3d-preview = 1. */
+const SHOW_3D = (() => { try { return localStorage.getItem('pf-3d-preview') === '1' } catch { return false } })()
+const read3d = () => { try { return SHOW_3D && localStorage.getItem('pf-anim-3d') === '1' } catch { return false } }
 
 /** The book animation: step by step, with the arrows of each step shown before it plays. */
 export function BookPlayer({ scene, autoPlay, maxHeight, fit }: { scene: BookScene; autoPlay: boolean; maxHeight?: number; fit?: boolean }) {
@@ -169,12 +171,12 @@ export function BookPlayer({ scene, autoPlay, maxHeight, fit }: { scene: BookSce
           setArrows(v); go(f * tot, tot)
           try { localStorage.setItem('pf-anim-arrows', v ? '1' : '0') } catch { /* private mode */ }
         }}>↗</button>}
-        <button type="button" aria-pressed={three} title={tr('view3d')} aria-label={tr('view3d')} onClick={() => {
+        {SHOW_3D && <button type="button" aria-pressed={three} title={tr('view3d')} aria-label={tr('view3d')} onClick={() => {
           const v = !three, f = s / total
           const tot = timing(scene, false, v || !arrows).total
           setThree(v); go(f * tot, tot)
           try { localStorage.setItem('pf-anim-3d', v ? '1' : '0') } catch { /* private mode */ }
-        }}>3D</button>
+        }}>3D</button>}
       </div>
     </div>
   )
