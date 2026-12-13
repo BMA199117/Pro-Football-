@@ -33,6 +33,7 @@ const circuit = fifa({
 // 1.2 Running with the ball – blue run with the ball one way and pass to yellow running the other way
 const loop = fifa({
   steps: 4, speed: 1.3,
+  notes: { 0: ["Uchrashganda bir teginishda pas almashadi (yoki qo'ldan tashlab, zarba yoki bosh bilan qaytarish).", "При встрече обмениваются пасом в одно касание (или набрасывание рукой с ударом с лёта или головой)."] },
   field: [FULL, ['cones', 'r', [36, 22, 164, 22, 36, 88, 164, 88]]],
   players: [
     { id: 'b1', t: 'b', p: [[40, 16], [80, 16], [120, 16], [160, 16]] },
@@ -62,6 +63,11 @@ const halves = fifa({
 // 1.4 6v6 + neutral GK (fartlek) – four small flag goals, one big goal in the middle; the third team runs around
 const sixes = fifa({
   steps: 5, speed: 1.2,
+  notes: {
+    0: ["2 jamoa 6×6 o'ynaydi: kichik darvozaga gol pas bilan yoki to'pni olib o'tib uriladi, markaziy darvozaga esa o'z yarmidan zarba bilan.", "Две команды играют 6×6: в малые ворота забивают пасом или проводят мяч, в центральные бьют со своей половины."],
+    3: ["Ko'k 1 to'pni bayroqchalar orasidan olib o'tadi: kichik darvozaga gol. To'q sariq jamoa maydon atrofida yugurishda davom etadi.", "Синий 1 проводит мяч между флажками: гол в малые ворота. Оранжевая команда продолжает бег вокруг поля."],
+  },
+  noteOnly: [3],
   field: [FULL, ['line', 30, 20, 170, 20, true], ['line', 30, 90, 170, 90, true], ['flag', 30, 30], ['flag', 30, 44], ['flag', 30, 66], ['flag', 30, 80], ['flag', 170, 30], ['flag', 170, 44], ['flag', 170, 66], ['flag', 170, 80], ['flag', 100, 48], ['flag', 100, 62]],
   players: [
     P('g', 'r', [[100, 55]]),
@@ -135,6 +141,7 @@ const posSprint = fifa({
 // 3.1 Endurance game 8v9 – score by dribbling through the small flag goals on the flanks; sprints behind the zone
 const flankGoals = fifa({
   steps: 5, speed: 1.15,
+  notes: { 0: ["Gol to'pni darvoza orqali olib o'tib uriladi.", "Гол засчитывается, если провести мяч через ворота."] },
   field: [FULL, ['flag', 60, 12], ['flag', 60, 22], ['flag', 60, 88], ['flag', 60, 98], ['flag', 130, 12], ['flag', 130, 22], ['flag', 130, 88], ['flag', 130, 98], ['cone', 160, 30, 'r'], ['cone', 160, 60, 'r'], ['cone', 160, 90, 'r']],
   players: [
     P('b1', 'b', [[106, 20], [106, 20], [100, 24]]), P('b2', 'b', [[96, 40], [96, 40], [90, 50]]), P('b3', 'b', [[90, 64], [90, 64], [86, 70], [[78, 84], [66, 92]], [50, 94]]), P('b4', 'b', [[110, 70]]), P('b5', 'b', [[78, 36]]),
@@ -147,6 +154,7 @@ const flankGoals = fifa({
 // 3.2 7v7 possession in three numbered zones – GKs play only with their feet and stay behind the zone
 const threeZones = fifa({
   steps: 5, speed: 1.1,
+  notes: { 0: ["7×7 va faqat oyoq bilan o'ynaydigan 2 darvozabon (zona ortida).", "7×7 и 2 вратаря, играющих только ногами (за зоной)."] },
   field: [FULL, ['line', 40, 4, 40, 106, true], ['line', 80, 4, 80, 106, true], ['line', 120, 4, 120, 106, true], ['text', 60, 14, '3'], ['text', 100, 14, '2'], ['text', 140, 14, '1'], ['ball', 172, 60], ['ball', 176, 54], ['ball', 168, 66]],
   players: [
     P('co', 'c', [[170, 55]], 'T'), P('g1', 'r', [[26, 55]]), P('g2', 'r', [[96, 40]]),
@@ -159,6 +167,7 @@ const threeZones = fifa({
 // 3.3 5v5 (aerobic power) – a goal counts only when all attackers are over the half-way line
 const fiveHalf = fifa({
   steps: 5, speed: 1.15,
+  notes: { 0: ["Gol hujumchi jamoaning hammasi o'rta chiziqdan o'tganda hisoblanadi; raqibdan kimdir o'z yarmida qolib ketsa, gol ikki baravar.", "Гол засчитывается, если вся атакующая команда пересекла среднюю линию; если кто-то из соперников остался в чужой половине, гол двойной."] },
   field: [['area', 30, 10, 140, 90], ['line', 100, 10, 100, 100, true], ['goal', 30, 55, 'r', 16], ['goal', 170, 55, 'l', 16], ['ball', 92, 106], ['ball', 98, 106]],
   players: [
     P('co', 'c', [[106, 106]], 'T'), P('g1', 'r', [[36, 55]]), P('g2', 'r', [[164, 55], [164, 55], [164, 55], [164, 55], [164, 62]]),
@@ -171,6 +180,7 @@ const fiveHalf = fifa({
 // 3.4 4v4 (maximal aerobic power) – GK restarts quickly with one touch; extra players at the sides
 const fourMax = fifa({
   steps: 4, speed: 1.15,
+  notes: { 0: ["To'p chiqqanda to'pli jamoaning darvozaboni uni darhol bir teginishda o'yinga kiritadi.", "Когда мяч выходит, вратарь команды с мячом сразу вводит его в одно касание."] },
   field: [['area', 40, 16, 120, 78], ['goal', 40, 55, 'r', 14], ['goal', 160, 55, 'l', 14], ['ball', 34, 30], ['ball', 34, 80], ['ball', 166, 30], ['ball', 166, 80]],
   players: [
     P('g1', 'r', [[46, 55]]), P('g2', 'r', [[154, 55], [154, 55], [154, 55], [154, 60]]),
@@ -236,6 +246,7 @@ const speedBall = fifa({
 // 5.1 Speed exercise with a finish – A runs with the ball into the box to score or square to B; a defender chases
 const speedFinish = fifa({
   steps: 5, speed: 1.15,
+  notes: { 0: ["A 10 m yugurib ikkinchi konusgacha to'pni olib boradi va jarima maydonida gol uradi yoki birga yugurgan B ga uzatadi.", "A пробегает 10 м до второй фишки с мячом и в штрафной бьёт по воротам или отдаёт стартовавшему одновременно B."] },
   field: [HALF, GOAL_R, ['cones', 'r', [64, 34, 64, 76, 90, 40, 90, 70]]],
   players: [
     P('g', 'r', [[190, 55], [190, 55], [190, 55], [190, 60]]),
@@ -250,6 +261,7 @@ const speedFinish = fifa({
 // 5.2 Speed in a game situation – A passes into B at the box edge, B lays it back, A runs on and crosses to C; a defender blocks
 const speedCross = fifa({
   steps: 6, speed: 1.15,
+  notes: { 0: ["A B ga yerdan uzatadi, B qaytaradi, A yugurib kelib C ga oshirma beradi; himoyachi oshirmaga xalaqit beradi.", "A пасует B по земле, B возвращает, A с хода навешивает на C; защитник мешает навесу."] },
   field: [HALF, GOAL_R],
   players: [
     P('g', 'r', [[190, 55], [190, 55], [190, 55], [190, 55], [186, 50]]),
@@ -259,7 +271,7 @@ const speedCross = fifa({
     P('d', 'y', [[130, 64], [130, 64], [146, 80], [160, 82]]),
     P('q', 'b', [[100, 96]]), P('q2', 'y', [[90, 30]]),
   ],
-  balls: [['A', 'B', 'A', 'A', [178, 54], [196, 52]]],
+  balls: [['A', 'B', 'A', 'A', [178, 54], [196, 52, 1]]],
 })
 
 // 5.3 Speed with shots – two goals, the first two players pass sideways and sprint to finish at the opposite goal
@@ -280,6 +292,7 @@ const speedShots = fifa({
 // 5.4 Game + counter-attack – 5v5 to two small goals each; on the signal the team in possession has 10 s for the big goal
 const counter = fifa({
   steps: 5, speed: 1.15,
+  notes: { 0: ["5×5 da raqibning ikki kichik darvozasiga o'ynaladi (1 ochko); ishorada to'pli jamoa 10 soniyada katta darvozaga hujum qiladi (3 ochko).", "5×5 на двое малых ворот соперника (1 очко); по сигналу команда с мячом за 10 секунд атакует большие ворота (3 очка)."] },
   field: [FULL, ['line', 120, 4, 120, 106, true], ['flag', 30, 22], ['flag', 30, 34], ['flag', 30, 76], ['flag', 30, 88], ['flag', 110, 22], ['flag', 110, 34], ['flag', 110, 76], ['flag', 110, 88], ['ball', 64, 100], ['ball', 70, 100]],
   players: [
     P('g', 'r', [[190, 55], [190, 55], [190, 55], [190, 50]]), P('g2', 'r', [[176, 66]]),
@@ -307,6 +320,7 @@ const lactic = fifa({
 // 6.2 Scoring exercise – slalom, then finish the pass from C 2–3 times in a row
 const slalomShot = fifa({
   steps: 5, speed: 1.15,
+  notes: { 0: ["A lar burchak tomonga yugurib slalom qiladi va C dan kelgan to'pni 2–3 marta ketma-ket uradi.", "Игроки A бегут к углу штрафной, проходят слалом и 2–3 раза подряд бьют после паса C."] },
   field: [HALF, GOAL_R, ['cones', 'r', [130, 22, 120, 30, 130, 38, 130, 72, 120, 80, 130, 88]]],
   players: [
     P('g', 'r', [[190, 55], [190, 55], [190, 55], [190, 48]]),
@@ -321,6 +335,7 @@ const slalomShot = fifa({
 // 6.3 1v1 – the attacker from the centre tries to score against the defender; wall passes with B and C allowed
 const oneVOne = fifa({
   steps: 5, speed: 1.15,
+  notes: { 0: ["Hujumchi markazdan himoyachiga qarshi 1×1 da gol urishga harakat qiladi, chetdagi B va C bilan devor o'ynashi mumkin.", "Нападающий из центра играет 1×1 против защитника, может сыграть в стенку с B и C по бокам."] },
   field: [HALF, GOAL_R, ['ball', 60, 46], ['ball', 60, 52], ['ball', 60, 58], ['ball', 60, 64]],
   players: [
     P('g', 'r', [[190, 55], [190, 55], [190, 55], [190, 62]]),
@@ -335,6 +350,7 @@ const oneVOne = fifa({
 // 6.4 2v2 with extra players (one touch) – two big goals, 25×20 m
 const twoV2Plus = fifa({
   steps: 6, speed: 1.1,
+  notes: { 0: ["2×2, chetdagi qo'shimcha o'yinchilar bir teginishda o'ynaydi; iloji boricha tez gol uriladi.", "2×2, дополнительные игроки по краям играют в одно касание; забивать нужно как можно быстрее."] },
   field: [['area', 50, 22, 100, 66], ['goal', 50, 55, 'r', 14], ['goal', 150, 55, 'l', 14], ['ball', 44, 30], ['ball', 156, 80]],
   players: [
     P('g1', 'r', [[56, 55]]), P('g2', 'r', [[144, 55], [144, 55], [144, 55], [144, 55], [144, 62]]),
@@ -373,6 +389,7 @@ const station2 = fifa({
 // 7.3 Station 3 – A dribbles fast and crosses; B jumps the hurdles and finishes into the zone the coach names; a defender interferes
 const station3 = fifa({
   steps: 5, speed: 1.25,
+  notes: { 0: ["B bir vaqtda to'siqlardan sakrab o'tib, murabbiy aytgan darvoza zonasiga (A/B/C) aniq uradi.", "B одновременно перепрыгивает барьеры и бьёт точно в зону ворот, названную тренером (A/B/C)."] },
   field: [HALF, GOAL_R, ['cones', 'r', [60, 30, 70, 38, 80, 30, 90, 38, 150, 22]], ['flag', 100, 74], ['flag', 110, 70], ['flag', 120, 74], ['flag', 130, 70], ['flag', 140, 74], ['line', 196, 50, 192, 50], ['line', 196, 60, 192, 60]],
   players: [
     P('A', 'b', [[40, 18], [[70, 14], [110, 16]], [[140, 18], [154, 24]], [156, 26]], 'A'),
@@ -386,6 +403,7 @@ const station3 = fifa({
 // 7.4 Station 4 – reaction and finishing: A in the box finishes balls served by 1–5 from all sides
 const station4 = fifa({
   steps: 5, speed: 1.1,
+  notes: { 0: ["15–20 soniyadan keyin markazdagi o'yinchi almashadi.", "Через 15–20 секунд игрок в центре меняется."] },
   field: [HALF, GOAL_R],
   players: [
     P('g', 'r', [[190, 55], [190, 55], [190, 48], [190, 60], [190, 52]]),
