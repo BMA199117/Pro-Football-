@@ -442,9 +442,11 @@ export default function Pitch3D({ scene, t, flow, maxHeight }: { scene: BookScen
       real = scene.players.map((p) => { const pl = makePlayer(r, p.t, H); world.add(pl.root); return pl })
       figs.forEach((f) => { f.body.visible = false })
     }).catch(() => { /* keep the simple figures */ })
-    const ballR = 1.25 * (scene.bs ?? 1)
+    // a real ball is 22 cm across: about 0.75 units at the players' size (a little bigger, so it reads)
+    const ballR = 0.9 * (scene.bs ?? 1)
+    const idx = new Map(scene.players.map((p, i) => [p.id, i]))
     const balls: THREE.Mesh[] = []
-    const ballMesh = () => { const b = new THREE.Mesh(ballGeo, ballMat); b.scale.setScalar(scene.bs ?? 1); b.castShadow = true; world.add(b); return b }
+    const ballMesh = () => { const b = new THREE.Mesh(ballGeo, ballMat); b.scale.setScalar((scene.bs ?? 1) * 0.72); b.castShadow = true; world.add(b); return b }
 
     // camera: from the near touchline, high enough to read the shape of the drill, framed on where the drill happens
     const [x0, x1, y0, y1] = bounds(scene)
@@ -503,6 +505,31 @@ export default function Pitch3D({ scene, t, flow, maxHeight }: { scene: BookScen
         if (typeof b1 === 'string' && b0 !== b1 && b0 !== 0 && rig) shots.set(b1, { c: 'receive', time: (rig.contact.receive ?? 0.5) + (raw - 0.85) * sec })
       }
       const ballsNow = fr.balls3
+      // with the real players the ball follows their feet: each pass goes from the kicker's foot at the
+      // strike to the receiver's foot at the first touch, and the kicker turns to face the pass first
+      const upm = H / 1.78, FOOT = 0.42 * upm
+      const plans: ({ kick: string; from: Pt; to: Pt; lob: boolean; shot: boolean } | null)[] = trs.map(() => null)
+      const aim = new Map<string, number>()
+      if (real && k < scene.steps - 1) {
+        let frR: ReturnType<typeof frameAt> | null = null, frA: ReturnType<typeof frameAt> | null = null
+        const posIn = (f2: ReturnType<typeof frameAt>, id: string) => f2.players.find((x) => x.p.id === id)?.at
+        trs.forEach((tr, ti) => {
+          const b0 = tr[k], b1 = tr[k + 1]
+          if (typeof b0 !== 'string' || b0 === b1 || b1 === 0) return
+          frR ??= frameAt(scene, k + 0.1, flow)
+          frA ??= frameAt(scene, k + 0.999, flow)
+          const kp = posIn(frR, b0)
+          const rp: Pt | undefined = typeof b1 === 'string' ? posIn(frA, b1) : [b1[0], b1[1]]
+          if (!kp || !rp) return
+          const ux = rp[0] - kp[0], uz = rp[1] - kp[1], ul = Math.hypot(ux, uz) || 1
+          const from: Pt = [kp[0] + (ux / ul) * FOOT, kp[1] + (uz / ul) * FOOT]
+          const to: Pt = typeof b1 === 'string' ? [rp[0] - (ux / ul) * FOOT, rp[1] - (uz / ul) * FOOT] : rp
+          plans[ti] = { kick: b0, from, to, lob: isLob(b1), shot: isShot(b1) }
+          if (raw < 0.3) aim.set(b0, Math.atan2(ux, uz))
+          // the receiver turns to meet the ball
+          if (typeof b1 === 'string' && raw > 0.1) aim.set(b1, Math.atan2(-ux, -uz))
+        })
+      }
       fr.players.forEach(({ p, at }, i) => {
         const f = figs[i]
         const x = at[0] - 100, z = at[1] - 55
@@ -533,6 +560,8 @@ export default function Pitch3D({ scene, t, flow, maxHeight }: { scene: BookScen
         }
         // standing players turn to watch the ball
         if (sp < 1.5 && near && bd > 3) turn(Math.atan2(bdx, bdz), 3)
+        const a = aim.get(p.id)
+        if (a !== undefined) { turn(a, 14); dir = 'f' }
         f.last = at
         f.root.position.set(x, 0, z)
         f.root.rotation.y = f.yaw
@@ -545,9 +574,37 @@ export default function Pitch3D({ scene, t, flow, maxHeight }: { scene: BookScen
           posePlayer(pl, rig, H / 1.78, sp, dir, carry.has(p.id) && sp > 2, dt, sh && (sh.c !== 'receive' || sp < 6) ? sh : undefined)
         } else pose(f, p.t === 'c' ? sp * 0.6 : sp, dt, kick.get(p.id) ?? 0, stepLen)
       })
-      while (balls.length < ballsNow.length) balls.push(ballMesh())
+      // where each ball is: real players → at their feet / along the planned pass; simple figures → the 2D engine
+      const pos3: ({ at: Pt; h: number } | null)[] = real && rig
+        ? trs.map((tr, ti) => {
+            const holderAt = (id: string, extra = 0): Pt | null => {
+              const i = idx.get(id)
+              if (i === undefined) return null
+              const f = figs[i], pl = real![i], at = fr.players[i].at
+              // ahead of the right foot; while dribbling the ball runs out a little after each touch
+              const drib = pl.act.dribble.getEffectiveWeight() > 0.3
+              const ph = drib ? (pl.act.dribble.time / rig!.clips.dribble.duration * 2) % 1 : 0
+              const d = FOOT * (drib ? 1.05 + 0.6 * ph : 0.85) + extra
+              return [at[0] + Math.sin(f.yaw) * d - Math.cos(f.yaw) * 0.12 * upm, at[1] + Math.cos(f.yaw) * d + Math.sin(f.yaw) * 0.12 * upm]
+            }
+            const b0 = tr[Math.min(k, scene.steps - 1)]
+            const pl = plans[ti]
+            if (pl) {
+              if (raw < 0.1) { const q = holderAt(pl.kick); return q ? { at: q, h: 0 } : null }
+              const g = Math.min(1, (raw - 0.1) / 0.75)
+              const gg = pl.lob ? g : 1 - (1 - g) ** (pl.shot ? 1.25 : 1.7)
+              const at: Pt = [pl.from[0] + (pl.to[0] - pl.from[0]) * gg, pl.from[1] + (pl.to[1] - pl.from[1]) * gg]
+              const L = Math.hypot(pl.to[0] - pl.from[0], pl.to[1] - pl.from[1])
+              return { at, h: pl.lob ? 4 * g * (1 - g) * Math.min(18, L * 0.3) : 0 }
+            }
+            if (typeof b0 === 'string' && (k >= scene.steps - 1 || tr[k + 1] === b0)) { const q = holderAt(b0); return q ? { at: q, h: 0 } : null }
+            const e = fr.balls3[ti]
+            return e ?? null
+          })
+        : ballsNow
+      while (balls.length < pos3.length) balls.push(ballMesh())
       balls.forEach((m, i) => {
-        const b = ballsNow[i]
+        const b = pos3[i]
         m.visible = !!b
         if (!b) return
         const nx = b.at[0] - 100, nz = b.at[1] - 55
