@@ -9,8 +9,9 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { frameAt, tracks, type BookScene, type ConeColor, type Item, type Pt, type Team } from '../book/scene'
+import { frameAt, isLob, isShot, tracks, type BookScene, type ConeColor, type Item, type Pt, type Team } from '../book/scene'
 import { TEAM, fieldItem, viewOf } from './BookPitch'
+import { loadRig, makePlayer, posePlayer, type ClipName, type Dir, type Player3D, type Rig } from './rig3d'
 
 const CONE: Record<ConeColor, string> = { o: '#F28A30', y: '#F6D83A', r: '#E3463B', b: '#3D7FE6', w: '#FFFFFF' }
 const SKIN = ['#E8B992', '#C98E66', '#8D5A3B', '#F1C8A5']
@@ -340,6 +341,44 @@ function bounds(scene: BookScene): [number, number, number, number] {
   return [a, b, c, d]
 }
 
+// ---------- the stadium around the pitch ----------
+
+function seatTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256
+  const g = c.getContext('2d')!
+  g.fillStyle = '#2A3A46'; g.fillRect(0, 0, 256, 256)
+  for (let y = 0; y < 256; y += 16) {
+    g.fillStyle = '#3E5868'; g.fillRect(0, y + 4, 256, 8)
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, y + 12, 256, 2)
+    for (let x = 0; x < 256; x += 12) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y + 4, 1.5, 8) }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  return t
+}
+
+/** Advertising boards and sloped stands on all four sides (our own plain design, no logos). */
+function stadium(add: (o: THREE.Object3D) => void) {
+  const seats = seatTexture()
+  const board = new THREE.MeshStandardMaterial({ color: '#1F4F3A', roughness: 0.6 })
+  const strip = new THREE.MeshStandardMaterial({ color: '#E9F2EC', emissive: '#E9F2EC', emissiveIntensity: 0.15 })
+  const concrete = new THREE.MeshStandardMaterial({ color: '#8C9297', roughness: 0.9 })
+  const side = (len: number, dist: number, rot: number) => {
+    const g = new THREE.Group()
+    const b = new THREE.Mesh(new THREE.BoxGeometry(len, 3.2, 0.6), board); b.position.set(0, 1.6, -dist); b.castShadow = true; g.add(b)
+    const st = new THREE.Mesh(new THREE.BoxGeometry(len, 0.5, 0.62), strip); st.position.set(0, 2.6, -dist); g.add(st)
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(len + 40, 6, 1), concrete); wall.position.set(0, 3, -dist - 10); g.add(wall)
+    const tex = seats.clone(); tex.repeat.set((len + 40) / 12, 4); tex.needsUpdate = true
+    const stand = new THREE.Mesh(new THREE.PlaneGeometry(len + 40, 70), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }))
+    stand.rotation.x = -Math.PI / 2 + 0.6
+    stand.position.set(0, 6 + 35 * Math.sin(0.6), -dist - 10.5 - 35 * Math.cos(0.6))
+    g.add(stand)
+    g.rotation.y = rot
+    add(g)
+  }
+  side(230, 66, 0); side(230, 66, Math.PI); side(140, 112, Math.PI / 2); side(140, 112, -Math.PI / 2)
+}
+
 // ---------- the component ----------
 
 export default function Pitch3D({ scene, t, flow, maxHeight }: { scene: BookScene; t: number; flow?: number[]; maxHeight?: number }) {
@@ -386,6 +425,7 @@ export default function Pitch3D({ scene, t, flow, maxHeight }: { scene: BookScen
     world.add(pitch)
 
     const { ballGeo, ballMat } = equipment(scene, (o) => world.add(o))
+    stadium((o) => world.add(o))
 
     // players: a figure is about 1.8 m tall; on the drawing scale that is 10 units (bigger than life, as on a tactics board)
     const H = 12 * (scene.ps ?? 1)
@@ -394,6 +434,14 @@ export default function Pitch3D({ scene, t, flow, maxHeight }: { scene: BookScen
       world.add(f.root)
       return f
     })
+    // the real footballers replace the simple figures as soon as the model has downloaded
+    let rig: Rig | null = null, real: Player3D[] | null = null, gone = false
+    loadRig().then((r) => {
+      if (gone) return
+      rig = r
+      real = scene.players.map((p) => { const pl = makePlayer(r, p.t, H); world.add(pl.root); return pl })
+      figs.forEach((f) => { f.body.visible = false })
+    }).catch(() => { /* keep the simple figures */ })
     const ballR = 1.25 * (scene.bs ?? 1)
     const balls: THREE.Mesh[] = []
     const ballMesh = () => { const b = new THREE.Mesh(ballGeo, ballMat); b.scale.setScalar(scene.bs ?? 1); b.castShadow = true; world.add(b); return b }
@@ -440,15 +488,32 @@ export default function Pitch3D({ scene, t, flow, maxHeight }: { scene: BookScen
       // who is kicking: a ball that leaves its owner in this step (kick window around the release)
       const k = Math.floor(tt), raw = tt - k
       const kick = new Map<string, number>()
+      const shots = new Map<string, { c: ClipName; time: number }>()
+      const carry = new Set<string>()
+      const sec = flow?.[Math.min(k, (flow?.length ?? 1) - 1)] ?? 2
       if (k < scene.steps - 1) for (const tr of trs) {
         const b0 = tr[k], b1 = tr[k + 1]
-        if (typeof b0 === 'string' && b0 !== b1 && b1 !== 0) kick.set(b0, raw / 0.16)
+        if (typeof b0 === 'string' && b0 === b1) carry.add(b0)
+        if (typeof b0 === 'string' && b0 !== b1 && b1 !== 0) {
+          kick.set(b0, raw / 0.16)
+          // the strike lands when the ball leaves (10% into the step), the first touch when it arrives (85%)
+          const c: ClipName = isShot(b1) ? 'shot' : isLob(b1) ? 'chip' : 'pass'
+          if (rig) shots.set(b0, { c, time: (rig.contact[c] ?? 0.6) + (raw - 0.1) * sec })
+        }
+        if (typeof b1 === 'string' && b0 !== b1 && b0 !== 0 && rig) shots.set(b1, { c: 'receive', time: (rig.contact.receive ?? 0.5) + (raw - 0.85) * sec })
       }
       const ballsNow = fr.balls3
       fr.players.forEach(({ p, at }, i) => {
         const f = figs[i]
         const x = at[0] - 100, z = at[1] - 55
-        let sp = 0, stepLen = 0
+        let sp = 0, stepLen = 0, dir: Dir = 'f'
+        const turn = (want: number, rate: number) => {
+          let diff = want - f.yaw
+          diff = Math.atan2(Math.sin(diff), Math.cos(diff))
+          f.yaw += diff * Math.min(1, dt * rate)
+        }
+        const near = ballsNow.length ? ballsNow.reduce((m, q) => (Math.hypot(q.at[0] - at[0], q.at[1] - at[1]) < Math.hypot(m.at[0] - at[0], m.at[1] - at[1]) ? q : m)) : null
+        const bdx = near ? near.at[0] - at[0] : 0, bdz = near ? near.at[1] - at[1] : 0, bd = Math.hypot(bdx, bdz)
         if (f.last) {
           const dx = at[0] - f.last[0], dz = at[1] - f.last[1], d = Math.hypot(dx, dz)
           sp = dt > 0 ? d / dt : 0
@@ -456,25 +521,29 @@ export default function Pitch3D({ scene, t, flow, maxHeight }: { scene: BookScen
           stepLen = (d / (H * 1.45)) * Math.PI * 2
           if (d > 0.02) {
             const want = Math.atan2(dx, dz)
-            let diff = want - f.yaw
-            diff = Math.atan2(Math.sin(diff), Math.cos(diff))
-            f.yaw += diff * Math.min(1, dt * 9)
+            // a jogging player away from the ball keeps watching it: he backs off or shuffles sideways
+            const mps = sp / (H / 1.78)
+            const off = near && bd > 4 && bd < 70 ? Math.abs(Math.atan2(Math.sin(want - Math.atan2(bdx, bdz)), Math.cos(want - Math.atan2(bdx, bdz)))) : 0
+            if (real && !carry.has(p.id) && mps < 3.4 && off > 1.1) {
+              turn(Math.atan2(bdx, bdz), 6)
+              const fwd = dx * Math.sin(f.yaw) + dz * Math.cos(f.yaw), left = dx * Math.cos(f.yaw) - dz * Math.sin(f.yaw)
+              dir = Math.abs(fwd) >= Math.abs(left) ? (fwd >= 0 ? 'f' : 'b') : left > 0 ? 'l' : 'r'
+            } else turn(want, 9)
           }
         }
         // standing players turn to watch the ball
-        if (sp < 1.5 && ballsNow.length) {
-          const b = ballsNow.reduce((m, q) => (Math.hypot(q.at[0] - at[0], q.at[1] - at[1]) < Math.hypot(m.at[0] - at[0], m.at[1] - at[1]) ? q : m))
-          const dx = b.at[0] - at[0], dz = b.at[1] - at[1]
-          if (Math.hypot(dx, dz) > 3) {
-            let diff = Math.atan2(dx, dz) - f.yaw
-            diff = Math.atan2(Math.sin(diff), Math.cos(diff))
-            f.yaw += diff * Math.min(1, dt * 3)
-          }
-        }
+        if (sp < 1.5 && near && bd > 3) turn(Math.atan2(bdx, bdz), 3)
         f.last = at
         f.root.position.set(x, 0, z)
         f.root.rotation.y = f.yaw
-        pose(f, p.t === 'c' ? sp * 0.6 : sp, dt, kick.get(p.id) ?? 0, stepLen)
+        if (real && rig) {
+          const pl = real[i]
+          pl.root.position.set(x, 0, z)
+          pl.root.rotation.y = f.yaw
+          const sh = shots.get(p.id)
+          // a first touch on the run would look like a stop: only standing receivers play it
+          posePlayer(pl, rig, H / 1.78, sp, dir, carry.has(p.id) && sp > 2, dt, sh && (sh.c !== 'receive' || sp < 6) ? sh : undefined)
+        } else pose(f, p.t === 'c' ? sp * 0.6 : sp, dt, kick.get(p.id) ?? 0, stepLen)
       })
       while (balls.length < ballsNow.length) balls.push(ballMesh())
       balls.forEach((m, i) => {
@@ -492,6 +561,7 @@ export default function Pitch3D({ scene, t, flow, maxHeight }: { scene: BookScen
     raf = requestAnimationFrame(loop)
 
     return () => {
+      gone = true
       cancelAnimationFrame(raf)
       ro.disconnect()
       controls.dispose()
