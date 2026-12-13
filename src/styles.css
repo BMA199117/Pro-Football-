@@ -1802,3 +1802,8 @@ h2 { font-weight: 700; font-size: 22px; letter-spacing: -.015em }
 .hm-zones > div:nth-child(2) { animation-delay: .3s }
 .hm-zones > div:nth-child(3) { animation-delay: .42s }
 @media (prefers-reduced-motion: reduce) { .hm-zones > div { animation: pf-fade .15s both !important } }
+
+/* 3D drill view: the canvas fills the box; drag to turn, pinch or wheel to zoom */
+.pitch3d { width: 100%; border-radius: 10px; overflow: hidden; background: #9CC7E6; touch-action: none }
+.pitch3d > canvas { display: block; width: 100% !important; height: 100% !important }
+.views-grid .pitch3d { max-height: 52vh }

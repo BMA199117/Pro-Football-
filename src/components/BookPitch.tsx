@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { memo, useId, type ReactNode } from 'react'
 import { spread, GAP, arcCtl, bookSteps, frameAt, marks, posAt, smooth, tracks, ballAt, type BookScene, type ConeColor, type Dir, type Item, type Mark, type Pt, type Team } from '../book/scene'
 
 export const TEAM: Record<Team, { fill: string; stroke: string; text: string }> = {
@@ -409,9 +409,14 @@ export function BookStatic({ scene, maxHeight }: { scene: BookScene; maxHeight?:
  * step: the step whose arrows are drawn ahead of / during the movement (shown at stepOpacity);
  * the steps before it stay as faint traces, so the coach sees what has happened so far.
  */
-export function BookFrame({ scene, t, maxHeight, step, stepOpacity = 1, clean }: { scene: BookScene; t: number; maxHeight?: number; step?: number; stepOpacity?: number; clean?: boolean }) {
+/** The pitch and its equipment do not move: drawn once, not on every animation frame. */
+const FieldLayer = memo(function FieldLayer({ scene, id }: { scene: BookScene; id: string }) {
+  return <>{scene.field.map((it, i) => fieldItem(it, i, id + 'net', scene.fs?.[i]))}</>
+})
+
+export function BookFrame({ scene, t, maxHeight, step, stepOpacity = 1, clean, flow }: { scene: BookScene; t: number; maxHeight?: number; step?: number; stepOpacity?: number; clean?: boolean; flow?: number[] }) {
   const id = 'bf' + useId().replace(/:/g, '')
-  const f = frameAt(scene, t)
+  const f = frameAt(scene, t, flow)
   const movers = new Set<string>()
   // a small shuffle to keep an angle open is not a move worth a ring
   if (step !== undefined && step < scene.steps - 1) {
@@ -420,14 +425,14 @@ export function BookFrame({ scene, t, maxHeight, step, stepOpacity = 1, clean }:
   // clean view: only the players and the ball move, as on a real pitch (no arrows, rings or ball trails)
   if (clean) return (
     <Frame id={id} maxHeight={maxHeight} view={viewOf(scene)}>
-      {scene.field.map((it, i) => fieldItem(it, i, id + 'net', scene.fs?.[i]))}
+      <FieldLayer scene={scene} id={id} />
       {f.players.map(({ p, at }) => playerDot(p.t, at, p.l, 'p' + p.id, scene.ps))}
       {f.balls.map((b, i) => ballDot(b, 'b' + i, scene.bs))}
     </Frame>
   )
   return (
     <Frame id={id} maxHeight={maxHeight} view={viewOf(scene)}>
-      {scene.field.map((it, i) => fieldItem(it, i, id + 'net', scene.fs?.[i]))}
+      <FieldLayer scene={scene} id={id} />
       {step !== undefined && step > 0 && <MarkPaths scene={scene} ms={marks(scene, step - 1, Math.min(step, scene.steps - 1))} id={id} opacity={0.2} />}
       {step !== undefined && step < scene.steps - 1 && stepOpacity > 0 && <MarkPaths scene={scene} ms={marks(scene, step, step + 1)} id={id} opacity={stepOpacity} />}
       {f.trails.map(([a, b, shot], i) => { const y = styleOf(scene)[shot ? 'shot' : 'pass']; return <line key={'t' + i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={y.stroke} strokeOpacity={0.75} strokeWidth={y.width} strokeDasharray={y.dash} strokeLinecap="round" /> })}

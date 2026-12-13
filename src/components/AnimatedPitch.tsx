@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { gsap } from 'gsap'
 import type { Diagram } from '../types'
 import { Field, Pitch } from './Pitch'
 import { SCENES, frame } from '../scenes'
@@ -48,7 +49,7 @@ function load(sc: BookScene, k: number) {
 export function timing(sc: BookScene, slow: boolean, clean = false) {
   const base = Math.max(2.0, (sc.speed ?? 1.15) * 1.8)
   const moves = sc.steps - 1
-  const pres: number[] = [], movs: number[] = [], starts: number[] = []
+  const pres: number[] = [], movs: number[] = [], starts: number[] = [], flow: number[] = []
   let t = START
   for (let k = 0; k < moves; k++) {
     const { far, movers, balls } = load(sc, k)
@@ -56,26 +57,34 @@ export function timing(sc: BookScene, slow: boolean, clean = false) {
     // a step where everyone freezes (a coach's signal) is a short pause, not a long empty wait
     const still = far < 1.5 && balls === 0
     const mv = base * (still ? 0.55 : Math.min(2.2, Math.max(1, far / 45))) * (slow ? 1.8 : 1)
-    // with arrows the coach first reads them; in the clean view there is only a short breath before the move
-    const pr = (clean ? 0.35 : PRE * (1 + Math.min(0.7, Math.max(0, movers - 3) * 0.1 + Math.max(0, balls - 1) * 0.25))) * (slow ? 1.4 : 1)
-    starts.push(t); pres.push(pr); movs.push(mv)
-    t += pr + mv + HOLD
+    // with arrows the coach first reads them, then the step plays and holds.
+    // The clean view flows like a real game: no pauses, each step's time is one continuous move
+    // (players running on keep their speed into the next step, see frameAt's flow).
+    const pr = clean ? 0 : PRE * (1 + Math.min(0.7, Math.max(0, movers - 3) * 0.1 + Math.max(0, balls - 1) * 0.25)) * (slow ? 1.4 : 1)
+    const hold = clean ? FLOW_HOLD : HOLD
+    starts.push(t); pres.push(pr); movs.push(clean ? mv + hold : mv); flow.push(mv + hold)
+    t += pr + mv + hold
   }
-  return { pres, movs, starts, moves, total: t + END }
+  return { pres, movs, starts, moves, flow: clean ? flow : undefined, total: t + END }
 }
+const FLOW_HOLD = 0.3
 
 /** Where the animation is at second s: frame time t, the current step and how visible its arrows are. */
 export function at(sc: BookScene, s: number, slow: boolean, clean = false) {
   const { pres, movs, starts, moves } = timing(sc, slow, clean)
+  const hold = clean ? 0 : HOLD
   if (s < START) return { t: 0, step: 0, op: 0, k: -1 }
   let k = 0
-  while (k < moves && s >= starts[k] + pres[k] + movs[k] + HOLD) k++
+  while (k < moves && s >= starts[k] + pres[k] + movs[k] + hold) k++
   if (k >= moves) return { t: moves, step: moves, op: 0, k: moves }
   const r = s - starts[k], pre = pres[k], move = movs[k]
   if (r < pre) return { t: k, step: k, op: r / pre, k }
   if (r < pre + move) return { t: k + (r - pre) / move, step: k, op: 1, k }
   return { t: k + 1, step: k, op: 1, k }
 }
+
+const Pitch3D = lazy(() => import('./Pitch3D'))
+const read3d = () => { try { return localStorage.getItem('pf-anim-3d') === '1' } catch { return false } }
 
 /** The book animation: step by step, with the arrows of each step shown before it plays. */
 export function BookPlayer({ scene, autoPlay, maxHeight, fit }: { scene: BookScene; autoPlay: boolean; maxHeight?: number; fit?: boolean }) {
@@ -85,42 +94,51 @@ export function BookPlayer({ scene, autoPlay, maxHeight, fit }: { scene: BookSce
   const [slow, setSlow] = useState(false)
   // arrows are off by default: the drill plays like on a real pitch; the coach can turn them on (remembered)
   const [arrows, setArrows] = useState(() => { try { return localStorage.getItem('pf-anim-arrows') === '1' } catch { return false } })
-  const clean = !arrows
+  const [three, setThree] = useState(read3d)
+  // the 3D view has no arrows: it always plays the flowing clean timeline
+  const clean = !arrows || three
   const [s, setS] = useState(0)
   const sRef = useRef(0)
-  const { pres, movs, starts, moves, total } = timing(scene, slow, clean)
+  const { pres, movs, starts, moves, total, flow } = useMemo(() => timing(scene, false, clean), [scene, clean])
 
   useEffect(() => { sRef.current = 0; setS(0) }, [scene])
 
+  // GSAP drives the playhead: one linear tween over the whole timeline, looped; ½× is its timeScale,
+  // so slowing down keeps the same moment on screen and every motion stays in proportion
+  const tw = useRef<gsap.core.Tween | null>(null)
   useEffect(() => {
-    if (!playing) return
-    let raf = 0, last = performance.now()
-    const tick = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000)
-      last = now
-      let next = sRef.current + dt
-      if (next > total) next = 0
-      sRef.current = next
-      setS(next)
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [playing, total])
+    const o = { s: 0 }
+    const t = gsap.fromTo(o, { s: 0 }, {
+      s: total, duration: total, ease: 'none', repeat: -1, paused: true,
+      onUpdate: () => { sRef.current = o.s; setS(o.s) },
+    })
+    t.progress(Math.min(0.9999, sRef.current / total), true)
+    tw.current = t
+    return () => { t.kill(); tw.current = null }
+  }, [scene, total])
+  useEffect(() => {
+    const t = tw.current
+    if (!t) return
+    t.timeScale(slow ? 0.55 : 1)
+    if (playing) t.play(); else t.pause()
+  }, [playing, slow, scene, total])
 
-  const go = (v: number) => { sRef.current = v; setS(v) }
-  const pos = at(scene, s, slow, clean)
+  const go = (v: number, tot = total) => { sRef.current = v; setS(v); if (tot === total) tw.current?.progress(Math.min(0.9999, v / total), true) }
+  const pos = at(scene, s, false, clean)
   // jump to the end of a step (paused): the move is done and its arrows stay visible
-  const toStep = (k: number) => { setPlaying(false); go(k < 0 ? 0 : starts[k] + pres[k] + movs[k] + 0.01) }
+  const toStep = (k: number) => { setPlaying(false); go(k < 0 ? 0 : starts[k] + pres[k] + movs[k] - (clean ? 0.01 : -0.01)) }
   const shown = pos.k < 0 ? 0 : Math.min(pos.k + 1, moves)
   // steps already completed
-  const done = pos.k < 0 ? 0 : pos.k >= moves ? moves : pos.t >= pos.k + 1 ? pos.k + 1 : pos.k
+  const done = pos.k < 0 ? 0 : pos.k >= moves ? moves : pos.t >= pos.k + 1 - (clean ? 0.02 : 0) ? pos.k + 1 : pos.k
 
+  const flat = fit
+    ? <div className="apitch-fit"><BookFrame scene={scene} t={pos.t} step={pos.step} stepOpacity={pos.op} clean={clean} flow={flow} /></div>
+    : <BookFrame scene={scene} t={pos.t} step={pos.step} stepOpacity={pos.op} maxHeight={maxHeight} clean={clean} flow={flow} />
   return (
     <div className="apitch">
-      {fit
-        ? <div className="apitch-fit"><BookFrame scene={scene} t={pos.t} step={pos.step} stepOpacity={pos.op} clean={clean} /></div>
-        : <BookFrame scene={scene} t={pos.t} step={pos.step} stepOpacity={pos.op} maxHeight={maxHeight} clean={clean} />}
+      {three
+        ? <Suspense fallback={flat}><Pitch3D scene={scene} t={pos.t} flow={flow} maxHeight={maxHeight} /></Suspense>
+        : flat}
       <div className="apitch-step" aria-live="polite">
         {pos.k < 0 ? tr('ready') : pos.k >= moves ? tr('finalPos') : `${tr('stepN')} ${shown} / ${moves}${pos.k >= bookSteps(scene) - 1 ? ' · ' + tr('cont') : ''}`}
       </div>
@@ -135,12 +153,19 @@ export function BookPlayer({ scene, autoPlay, maxHeight, fit }: { scene: BookSce
         <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? tr('pause') : tr('play')}>{playing ? '❚❚' : '▶'}</button>
         <button type="button" onClick={() => toStep(Math.min(done, moves - 1))} aria-label={tr('nextStep')} disabled={done >= moves}>⏭</button>
         <button type="button" onClick={() => { go(0); setPlaying(true) }} aria-label={tr('replay')}>↺</button>
-        <button type="button" aria-pressed={slow} onClick={() => { const f = s / total; setSlow(!slow); go(f * timing(scene, !slow, clean).total) }} aria-label={tr('slow')}>½×</button>
-        <button type="button" aria-pressed={arrows} title={tr('arrows')} aria-label={tr('arrows')} onClick={() => {
+        <button type="button" aria-pressed={slow} onClick={() => setSlow(!slow)} aria-label={tr('slow')}>½×</button>
+        {!three && <button type="button" aria-pressed={arrows} title={tr('arrows')} aria-label={tr('arrows')} onClick={() => {
           const f = s / total, v = !arrows
-          setArrows(v); go(f * timing(scene, slow, !v).total)
+          const tot = timing(scene, false, !v).total
+          setArrows(v); go(f * tot, tot)
           try { localStorage.setItem('pf-anim-arrows', v ? '1' : '0') } catch { /* private mode */ }
-        }}>↗</button>
+        }}>↗</button>}
+        <button type="button" aria-pressed={three} title={tr('view3d')} aria-label={tr('view3d')} onClick={() => {
+          const v = !three, f = s / total
+          const tot = timing(scene, false, v || !arrows).total
+          setThree(v); go(f * tot, tot)
+          try { localStorage.setItem('pf-anim-3d', v ? '1' : '0') } catch { /* private mode */ }
+        }}>3D</button>
       </div>
     </div>
   )
