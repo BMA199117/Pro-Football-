@@ -1471,7 +1471,8 @@ th { font-size: 12.5px }
 @keyframes pf-enter { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
 /* tab switch stays light: no blank flash, only a short settle */
 @keyframes pf-page { from { opacity: .55; transform: translateY(4px) } to { opacity: 1; transform: none } }
-.wrap { animation: pf-page .18s var(--ease-out) both }
+/* backwards, not both: a transform left on .wrap after the entrance would trap the fixed drill window inside the page (it opened far below the screen) */
+.wrap { animation: pf-page .18s var(--ease-out) backwards }
 
 /* signature moment: today's session card arrives, its phase bar fills left to right */
 @keyframes pf-fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
