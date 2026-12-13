@@ -63,6 +63,20 @@ export async function sendPost(cfg, chatId, post, appUrl) {
   const cap = fits && text ? { caption: html, parse_mode: 'HTML' } : {}
   const withMarkup = fits ? { reply_markup: markup } : {}
   let r
+  // a photo album: media_url first, then media_extra (up to 10 photos); the caption sits on the first photo.
+  // Albums cannot carry a button, so a long text (with the button) follows as its own message.
+  const extra = Array.isArray(post.media_extra) ? post.media_extra.filter((u) => typeof u === 'string' && u) : []
+  if (post.media_type !== 'video' && extra.length) {
+    const media = [post.media_url, ...extra].slice(0, 10).map((u, i) => ({ type: 'photo', media: u, ...(i === 0 ? cap : {}) }))
+    r = await tg(cfg.token, 'sendMediaGroup', { ...base, media })
+    if (!r.ok) return { ok: false, error: r.description || 'send failed' }
+    const first = Array.isArray(r.result) && r.result[0] ? r.result[0].message_id : null
+    if (!fits && text) {
+      const t = await tg(cfg.token, 'sendMessage', { ...base, text: html, parse_mode: 'HTML', reply_markup: markup, link_preview_options: { is_disabled: true } })
+      if (!t.ok) return { ok: false, error: 'album sent, text failed: ' + (t.description || '') }
+    }
+    return { ok: true, message_id: first }
+  }
   if (post.media_type === 'video') {
     r = await tg(cfg.token, 'sendVideo', { ...base, video: post.media_url, supports_streaming: true, ...cap, ...withMarkup })
     // formats Telegram does not play inline (e.g. some WEBM files) still go out as a file
