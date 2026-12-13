@@ -66,6 +66,8 @@ const minefield: BookScene = {
 // 4 · Little train – players on the centre circle run one behind another, copying the coach; 1 whistle stop, 2 whistles turn back
 const train: BookScene = {
   steps: 4, speed: 1.25,
+  notes: { 0: ["Signal bilan hamma «vagonlar» kabi bir-biridan teng oraliqda bir tomonga yuguradi.", "По сигналу все бегут в одну сторону как «вагончики», сохраняя равные интервалы."], 1: ["«Poyezd» doira bo'ylab yurishda davom etadi, oraliqlar saqlanadi.", "«Поезд» продолжает движение по кругу, интервалы сохраняются."], 2: ["«Poyezd» doira bo'ylab yurishda davom etadi, oraliqlar saqlanadi.", "«Поезд» продолжает движение по кругу, интервалы сохраняются."], 3: ["«Poyezd» doira bo'ylab yurishda davom etadi, oraliqlar saqlanadi.", "«Поезд» продолжает движение по кругу, интервалы сохраняются."], 4: ["«Poyezd» doira bo'ylab yurishda davom etadi, oraliqlar saqlanadi.", "«Поезд» продолжает движение по кругу, интервалы сохраняются."] },
+  noteOnly: [0, 1, 2, 3, 4],
   field: [CIRCLE],
   players: [
     coach(100, 55),

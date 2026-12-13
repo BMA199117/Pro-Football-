@@ -223,7 +223,11 @@ export function stepLines(sc: BookScene, k: number, lang: Lang): string[] {
   const sorted = [...moves].sort((a, b) => rank[a[0]] - rank[b[0]])
   const real = sorted.filter(([k]) => k !== 'back')
   if (out.length) { if (real.length) out.push(real[0][1]) }
-  else if (real.length) out.push(...real.slice(0, 2).map(([, l]) => l))
+  else if (real.length) {
+    out.push(...real.slice(0, 3).map(([, l]) => l))
+    // a game without a ball (train, tag…): the others move too, say so
+    if (sorted.length > real.length) out.push(uz ? 'qolganlar ham birga harakatlanadi' : 'остальные двигаются вместе с ним')
+  }
   else if (sorted.length === 1) out.push(sorted[0][1])
   else if (sorted.length > 1) out.push(uz ? "o'yinchilar o'z o'rinlarini egallaydi" : 'игроки занимают позиции')
   // the coach changes place (e.g. moves to a new spot the players must find)

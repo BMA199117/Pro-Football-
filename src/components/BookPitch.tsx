@@ -407,7 +407,11 @@ const spreadAt = (scene: BookScene, k: number) => { const l = scene.players.map(
 
 const pathLen = (pts: Pt[]) => pts.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0)
 /** The drawing keeps the moves that matter: small shuffles of players who only hold their place are left out. */
-const drawn = (ms: Mark[]) => ms.filter((m) => m.kind !== 'run' || pathLen(m.pts) >= 7)
+const drawn = (ms: Mark[]) => {
+  const out = ms.filter((m) => m.kind !== 'run' || pathLen(m.pts) >= 7)
+  // a drill of short runs only (no ball moves, no long runs): the short runs are the drill, keep them
+  return out.length ? out : ms
+}
 
 /**
  * Arrows of the drawing: as many of the book's steps as fit in a tidy picture (at most MAX_ARROWS arrows).
