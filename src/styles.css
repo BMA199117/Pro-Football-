@@ -207,7 +207,6 @@ th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: v
   .run-grid { grid-template-columns: 1fr }
   .clock { font-size: 72px }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
 
 /* knowledge tab */
 .source { margin: 0; font-size: 12.5px; color: var(--muted) }
@@ -1464,3 +1463,56 @@ th { font-size: 12.5px }
 .bd-fit.bd-playbox { top: 8px; bottom: 8px; left: var(--px); right: var(--px) }
 .bd-playbox .tb-play { background: transparent; padding: 0 }
 @media (orientation: portrait) and (max-width: 760px) { .bd-fit.bd-playbox { top: 80px; bottom: 90px } }
+
+/* ---------- motion: feedback, state and continuity (Operate mode) ---------- */
+:root { --ease-out: cubic-bezier(.16, 1, .3, 1) }
+
+/* tab switch: the new page settles in from slightly below */
+@keyframes pf-enter { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+.wrap { animation: pf-enter .32s var(--ease-out) both }
+
+/* signature moment: today's session card arrives, its phase bar fills left to right */
+@keyframes pf-fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+.hm-today { animation: pf-enter .42s var(--ease-out) .04s both }
+.hm-bar i { transform-origin: left center; animation: pf-fill .7s var(--ease-out) both }
+.hm-bar i:nth-child(1) { animation-delay: .18s }
+.hm-bar i:nth-child(2) { animation-delay: .3s }
+.hm-bar i:nth-child(3) { animation-delay: .42s }
+.hm-week .on i { animation: pf-pulse 2.4s ease-in-out 1s infinite }
+@keyframes pf-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cone) 60%, transparent) } 50% { box-shadow: 0 0 0 5px transparent } }
+
+/* real lists: capped stagger so long libraries never wait */
+.cards > *, .list > * { animation: pf-enter .3s var(--ease-out) both }
+.cards > :nth-child(2), .list > :nth-child(2) { animation-delay: .03s }
+.cards > :nth-child(3), .list > :nth-child(3) { animation-delay: .06s }
+.cards > :nth-child(4), .list > :nth-child(4) { animation-delay: .09s }
+.cards > :nth-child(5), .list > :nth-child(5) { animation-delay: .12s }
+.cards > :nth-child(n+6), .list > :nth-child(n+6) { animation-delay: .15s }
+
+/* press feedback: controls give under the finger */
+.btn, .hm-quick button, .hm-week button, .nav button, .modal-x, .libtabs button, .ages button, .filters button { transition: background-color .15s, border-color .15s, color .15s, transform .12s var(--ease-out) }
+.btn:active, .hm-quick button:active, .hm-week button:active, .modal-x:active, .libtabs button:active, .ages button:active, .filters button:active { transform: scale(.97) }
+.nav button:active svg { transform: scale(.92) }
+.nav button svg { transition: background-color .2s var(--ease-out), transform .12s var(--ease-out) }
+
+/* hover: the child moves, the surface stays put */
+.hm-quick svg { transition: transform .2s var(--ease-out) }
+.hm-quick button:hover svg { transform: translateY(-2px) }
+.card { transition: border-color .15s, box-shadow .2s var(--ease-out) }
+.card:hover { box-shadow: 0 8px 22px rgba(6, 20, 13, .08) }
+.card img, .card svg.pitch, .card .thumb { transition: transform .3s var(--ease-out) }
+.card:hover img, .card:hover .thumb { transform: scale(1.03) }
+
+/* dialogs: backdrop fades, the sheet rises */
+@keyframes pf-fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pf-pop { from { opacity: 0; transform: translateY(14px) scale(.98) } to { opacity: 1; transform: none } }
+.overlay { animation: pf-fade .2s ease-out both }
+.modal { animation: pf-pop .3s var(--ease-out) both }
+.confirm[open] > button { animation: pf-enter .18s var(--ease-out) both }
+
+/* reduced motion: keep the fades that carry meaning, drop travel and loops */
+@media (prefers-reduced-motion: reduce) {
+  .wrap, .hm-today, .cards > *, .list > *, .modal, .confirm[open] > button { animation-name: pf-fade !important; animation-duration: .15s !important }
+  .hm-bar i, .hm-week .on i { animation: none !important }
+  .btn:active, .hm-quick button:active, .hm-week button:active, .modal-x:active, .nav button:active svg, .hm-quick button:hover svg, .card:hover img, .card:hover .thumb { transform: none !important }
+}

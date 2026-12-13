@@ -77,7 +77,7 @@ function CoachApp() {
           </div>
         </div>
       </aside>
-      <main><StorageBar /><OfflineBar /><div className="wrap"><Page /></div></main>
+      <main><StorageBar /><OfflineBar /><div className="wrap" key={tab}><Page /></div></main>
       {sync && <SyncPanel onClose={() => setSync(false)} />}
       <SharedDrill />
     </div>
