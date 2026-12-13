@@ -3,6 +3,7 @@
 --
 -- How it works:
 --   tg_posts     one row per post: text, optional photo/video (public URL in the "media" bucket), when to send.
+--                media_extra (jsonb, optional): more photo URLs; the post goes out as an album.
 --   tg_config    server-only settings: the channel ('channel'), the scheduler's secret and last run ('cron').
 --   Every 5 minutes pg_cron calls the site's /api/tg/cron (pg_net), which sends the posts that are due.
 --   Review: a post with approved = false is not sent. A day before its time the bot shows it to the
@@ -33,6 +34,7 @@ create table if not exists public.tg_posts (
 );
 -- added later: safe on a table made by an older version of this file
 alter table public.tg_posts add column if not exists approved boolean not null default false;
+alter table public.tg_posts add column if not exists media_extra jsonb;
 alter table public.tg_posts add column if not exists review_sent_at timestamptz;
 create index if not exists tg_posts_due on public.tg_posts(send_at) where status = 'scheduled';
 
