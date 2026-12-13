@@ -1803,3 +1803,25 @@ h2 { font-weight: 700; font-size: 22px; letter-spacing: -.015em }
 .hm-zones > div:nth-child(2) { animation-delay: .3s }
 .hm-zones > div:nth-child(3) { animation-delay: .42s }
 @media (prefers-reduced-motion: reduce) { .hm-zones > div { animation: pf-fade .15s both !important } }
+
+/* rail fits short laptop screens: it scrolls if it must, the admin entry keeps its name, language is one row */
+@media (min-width: 821px) {
+  .rail { overflow-y: auto; scrollbar-width: none }
+  .rail::-webkit-scrollbar { display: none }
+  .rail-foot .admin-link { flex-direction: column; gap: 2px; padding: 8px 4px; font-size: 10.5px; line-height: 1.2; text-align: center; color: #fff }
+  .rail-foot .admin-link .slabel { display: block }
+  .rail-foot .lang { flex-direction: row }
+  .rail-foot .lang button { padding: 6px 0; font-size: 12px }
+  .rail-foot .acct-me { padding: 4px }
+}
+@media (min-width: 821px) and (max-height: 860px) {
+  .rail { padding-top: 14px; padding-bottom: 12px; gap: 12px }
+  .pf-mark { width: 42px; height: 42px; font-size: 14px; border-radius: 12px }
+  .nav { gap: 2px }
+  .nav button { padding: 7px 2px; gap: 3px; font-size: 11px }
+  .nav button svg { width: 20px; height: 20px }
+  .rail-foot { gap: 6px }
+  .rail-foot .row-ctl { flex-direction: row; justify-content: center; gap: 6px }
+  .rail-foot .acct-av { width: 28px; height: 28px }
+  .rail-foot .theme-btn { width: 34px; height: 34px }
+}
