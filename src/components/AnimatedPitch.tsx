@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Component, Suspense, lazy, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { gsap } from 'gsap'
 import type { Diagram } from '../types'
 import { Field, Pitch } from './Pitch'
@@ -84,6 +84,15 @@ export function at(sc: BookScene, s: number, slow: boolean, clean = false) {
 }
 
 const Pitch3D = lazy(() => import('./Pitch3D'))
+
+/** If the 3D view cannot start (no WebGL, old browser, a failed download), the flat animation plays instead. */
+class Fallback3D extends Component<{ flat: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch(e: unknown) { console.warn('3D view failed, showing 2D', e) }
+  render() { return this.state.failed ? this.props.flat : this.props.children }
+}
+const hasWebGL = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } }
 const read3d = () => { try { return localStorage.getItem('pf-anim-3d') === '1' } catch { return false } }
 
 /** The book animation: step by step, with the arrows of each step shown before it plays. */
@@ -94,7 +103,7 @@ export function BookPlayer({ scene, autoPlay, maxHeight, fit }: { scene: BookSce
   const [slow, setSlow] = useState(false)
   // arrows are off by default: the drill plays like on a real pitch; the coach can turn them on (remembered)
   const [arrows, setArrows] = useState(() => { try { return localStorage.getItem('pf-anim-arrows') === '1' } catch { return false } })
-  const [three, setThree] = useState(read3d)
+  const [three, setThree] = useState(() => read3d() && hasWebGL())
   // the 3D view has no arrows: it always plays the flowing clean timeline
   const clean = !arrows || three
   const [s, setS] = useState(0)
@@ -137,7 +146,7 @@ export function BookPlayer({ scene, autoPlay, maxHeight, fit }: { scene: BookSce
   return (
     <div className="apitch">
       {three
-        ? <Suspense fallback={flat}><Pitch3D scene={scene} t={pos.t} flow={flow} maxHeight={maxHeight} /></Suspense>
+        ? <Fallback3D flat={flat}><Suspense fallback={flat}><Pitch3D scene={scene} t={pos.t} flow={flow} maxHeight={maxHeight} /></Suspense></Fallback3D>
         : flat}
       <div className="apitch-step" aria-live="polite">
         {pos.k < 0 ? tr('ready') : pos.k >= moves ? tr('finalPos') : `${tr('stepN')} ${shown} / ${moves}${pos.k >= bookSteps(scene) - 1 ? ' · ' + tr('cont') : ''}`}
