@@ -1518,3 +1518,287 @@ th { font-size: 12.5px }
   .hm-bar i, .hm-week .on i { animation: none !important }
   .btn:active, .hm-quick button:active, .hm-week button:active, .modal-x:active, .hm-quick button:hover svg, .card:hover img, .card:hover .thumb { transform: none !important }
 }
+
+/* =====================================================================
+   Redesign 2026-12: "Bo'r chizig'i" (chalk line).
+   One family (Geologica) for display and reading. Deep turf frame, a slim
+   icon rail, sections that sit on a chalk touchline, the drill drawing as
+   the hero of every card. Cone orange stays reserved for the main action.
+   The tactics board (.board / .bd-*) and the drill animations keep their
+   own look and are not touched here.
+   ===================================================================== */
+:root {
+  --display: "Geologica", "Golos Text", system-ui, sans-serif;
+  --body: "Geologica", "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bg: #F6F8F5; --line: #DDE4DE; --muted: #5D6B62; --ink: #14211A;
+  --pitch: #1F6B45; --pitch-soft: #E3F0E8; --turf: #0E3324; --turf-2: #0E3324; --cone: #EC661C; --cone-soft: #FDE9DC;
+  --r-lg: 22px; --r-md: 16px; --r-sm: 12px;
+}
+:root[data-theme="dark"] { --bg: #0B140F; --line: #24342A; --muted: #98A89D; --ink: #E7EFE9; --pitch: #45AE7C; --pitch-soft: #183225; --turf: #0B2A1D; --turf-2: #0B2A1D; --cone: #F47B3D; --cone-soft: #3A2316 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0B140F; --line: #24342A; --muted: #98A89D; --ink: #E7EFE9; --pitch: #45AE7C; --pitch-soft: #183225; --turf: #0B2A1D; --turf-2: #0B2A1D; --cone: #F47B3D; --cone-soft: #3A2316 } }
+
+body { font-size: 15px; line-height: 1.55 }
+h1 { font-weight: 800; font-size: 40px; line-height: 1.05; letter-spacing: -.025em }
+h2 { font-weight: 700; font-size: 22px; letter-spacing: -.015em }
+.hm-title, .hm-tip h3, .me-info h2, .pp-id h1 { letter-spacing: -.02em }
+.btn { border-radius: var(--r-sm); font-weight: 600 }
+.btn.big { border-radius: 14px }
+
+/* ---- slim icon rail (computer) ---- */
+.app { grid-template-columns: 100px 1fr }
+.rail { padding: 20px 8px 18px; gap: 18px; align-items: stretch }
+.brand { display: flex; justify-content: center; margin: 0 }
+.brand-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+.pf-mark { position: relative; width: 50px; height: 50px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, .85); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 16px; letter-spacing: -.02em; text-transform: none }
+.pf-mark::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; border-left: 2px solid rgba(255, 255, 255, .85) }
+.pf-mark span { position: relative; z-index: 1; background: var(--turf); padding: 0 2px; line-height: 1 }
+.nav { gap: 4px }
+.nav button { flex-direction: column; justify-content: center; gap: 4px; padding: 10px 2px; border-radius: 12px; font-size: 11.5px; font-weight: 500; text-align: center; line-height: 1.2; opacity: .75; color: #fff }
+.nav button svg { width: 22px; height: 22px }
+.nav button:hover { opacity: 1; background: rgba(255, 255, 255, .08) }
+.nav button[aria-current="true"] { background: rgba(255, 255, 255, .13); color: #fff; opacity: 1; font-weight: 600; box-shadow: inset 3px 0 0 var(--cone) }
+.rail-foot { align-items: stretch; gap: 8px }
+.rail-foot .row-ctl { flex-direction: column; align-items: stretch; gap: 8px }
+.rail-foot .theme-btn { align-self: center }
+.rail-foot .slabel, .rail-foot .acct-long, .rail-foot .acct-txt { display: none }
+.rail-foot .acct-short { display: inline }
+.rail-foot .acct-btn { flex-direction: column; gap: 4px; padding: 10px 4px; font-size: 12px; text-align: center }
+.rail-foot .acct-me { justify-content: center; padding: 6px; flex: none }
+.rail-foot .sync-badge { justify-content: center; padding: 10px }
+.rail-foot .admin-link { justify-content: center; padding: 9px }
+.rail-foot .lang { flex-direction: column; gap: 3px }
+.rail-foot .lang button { padding: 6px }
+
+/* ---- touchline headings: the title sits on a chalk line ---- */
+.band-h, .hm-sec { display: flex; align-items: center; gap: 14px }
+.band-h { font-size: 22px; font-weight: 700; letter-spacing: -.015em; flex-wrap: wrap; row-gap: 2px }
+.band-h::after, .hm-sec::after { content: ""; flex: 1 1 40px; height: 2px; background: var(--line); border-radius: 1px }
+.band-h span { font-size: 14px; font-weight: 500; order: 0 }
+.hm-sec .link { order: 2; color: var(--pitch); font-weight: 600; font-size: 14px; white-space: nowrap }
+.hm-sec h2 { font-size: 22px }
+
+/* ---- home: the session card is the one loud element ---- */
+.hm-today { background: var(--turf); padding: 28px 30px 26px; gap: 10px; border-radius: var(--r-lg) }
+.hm-today::before { inset: 0 18px 0 auto; width: 0; border: 0; border-left: 2px solid rgba(255, 255, 255, .12); border-radius: 0 }
+.hm-today::after { width: 230px; height: 230px; right: -97px; border-color: rgba(255, 255, 255, .12); background: none }
+.hm-kicker { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; font-weight: 500; opacity: .85 }
+.hm-kicker span { display: inline-flex; align-items: center; gap: 6px }
+.hm-kicker .ic { width: 16px; height: 16px; margin: 0 }
+.hm-title { font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1.1; max-width: 18em; margin-top: 2px }
+.hm-facts { font-size: 14.5px; opacity: .8 }
+.hm-tl { display: flex; gap: 3px; margin: 8px 0 10px; max-width: 620px }
+.hm-tl > div { min-width: 0; display: flex; flex-direction: column; font-size: 13px; line-height: 1.3 }
+.hm-tl i { display: block; height: 10px; border-radius: 3px; margin-bottom: 8px }
+.hm-tl > div:first-child i { border-radius: 5px 3px 3px 5px }
+.hm-tl > div:last-child i { border-radius: 3px 5px 5px 3px }
+.hm-tl b { font-weight: 600; color: #fff }
+.hm-tl span { color: rgba(255, 255, 255, .72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.hm-actions .btn.big { flex: 0 1 auto; min-width: 200px; display: inline-flex; align-items: center; justify-content: center; gap: 10px }
+.hm-actions .btn.big .ic { width: 18px; height: 18px; margin: 0 }
+.hm-actions .btn.ghost { flex: 0 1 auto }
+.hm-quick button { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 16px 18px; border-width: 1.5px; font-size: 15px; font-weight: 600; text-align: left }
+.hm-quick svg { width: 22px; height: 22px }
+.hm-week button { border-width: 1.5px }
+.hm-week b { font-weight: 700 }
+.hm-week .on { background: var(--pitch); border-color: var(--pitch) }
+.hm-tip { border-width: 1.5px; padding: 20px 22px }
+.hm-tip::before { display: none }
+.hm-tip .hm-kicker { color: var(--pitch); opacity: 1; font-weight: 600 }
+.hm-tip h3 { font-size: 20px; line-height: 1.2 }
+.hm-tip p:not(.hm-kicker) { color: var(--muted) }
+
+/* ---- drill library ---- */
+.dtool { max-width: 560px }
+.dtool .search, .filter-btn { border-width: 1.5px; border-radius: var(--r-sm) }
+.ages { gap: 0; border-bottom: 2px solid var(--line); padding-bottom: 0; overflow-y: hidden }
+.ages button, .ages button[aria-pressed="true"] { flex-direction: row; align-items: baseline; gap: 6px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--muted); padding: 10px 16px 11px; margin-bottom: -2px; font-weight: 600; font-size: 15px; white-space: nowrap }
+.ages button .yrs { display: none }
+.ages button small { position: static; font-size: 12px; font-weight: 500; color: var(--muted) }
+.ages button:hover { color: var(--ink) }
+.ages button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--cone) }
+.ages button[aria-pressed="true"] small { color: var(--muted) }
+.filters button { border-width: 1.5px; padding: 7px 14px; font-size: 14px; font-weight: 500 }
+.filters button[aria-pressed="true"], .libtabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg) }
+.libtabs { border-width: 1.5px }
+.cards { gap: 26px 20px }
+.card, .card:hover { background: none; border: 0; border-radius: 0; overflow: visible; gap: 10px }
+.card-open { position: relative; border-radius: var(--r-md); overflow: hidden; background: #5F9B3C }
+.card-open svg.pitch { max-height: none !important; aspect-ratio: 200 / 110; width: 100%; object-fit: cover }
+.card-open:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pitch) 35%, transparent) }
+.card .b { padding: 0; gap: 6px }
+.card .n { font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; text-align: left }
+.card .b > p { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.card .meta { margin: 0; padding: 0; gap: 14px; font-size: 13px; color: var(--muted) }
+.card .meta .mi { display: inline-flex; align-items: center; gap: 5px }
+.card .meta .mi svg, .card .meta .mi .ic { width: 15px; height: 15px; margin: 0 }
+.tag { font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 6px; background: var(--pitch-soft); color: var(--pitch) }
+.tag-tact { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue) }
+.tag-phys { background: var(--cone-soft); color: color-mix(in srgb, var(--cone) 80%, #000) }
+.tag-gk { background: color-mix(in srgb, var(--purple) 14%, transparent); color: var(--purple) }
+:root[data-theme="dark"] .tag-phys { color: var(--cone) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tag-phys { color: var(--cone) } }
+.play-badge { width: 32px; height: 32px; right: 10px; bottom: 10px; font-size: 12px; background: rgba(10, 30, 20, .62) }
+
+/* ---- phone ---- */
+@media (max-width: 820px) {
+  .app { grid-template-columns: 1fr }
+  .rail { padding: 4px max(4px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); gap: 0; border-top-width: 1.5px }
+  .brand { display: none }
+  .nav button, .nav button[aria-current="true"] { flex-direction: column; background: none; box-shadow: none; color: var(--muted); opacity: 1; font-size: 10.5px; padding: 6px 0 4px; border-radius: 0; position: relative }
+  .nav button svg, .nav button[aria-current="true"] svg { width: 24px; height: 24px; padding: 0; background: none !important; color: inherit !important; border-radius: 0 }
+  .nav button[aria-current="true"] { color: var(--turf); font-weight: 700 }
+  .nav button[aria-current="true"]::before { content: ""; position: absolute; top: -5px; left: 26%; right: 26%; height: 3px; border-radius: 0 0 3px 3px; background: var(--cone) }
+  :root[data-theme="dark"] .nav button[aria-current="true"] { color: var(--pitch) }
+  .rail-foot .row-ctl, .rail-foot .lang { flex-direction: row }
+  .rail-foot .acct-btn { flex-direction: row; padding: 8px 12px }
+  .app .mtop { border-bottom: 0 }
+  .mbrand { font-size: 0 }
+  .mbrand::before { content: "PF"; display: grid; place-items: center; width: 38px; height: 38px; border: 2px solid var(--turf); border-radius: 11px; font-size: 14px; font-weight: 800; letter-spacing: -.02em; color: var(--turf); background: linear-gradient(90deg, transparent calc(50% - 1px), var(--turf) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) }
+  :root[data-theme="dark"] .mbrand::before { border-color: var(--ink); color: var(--ink); background: linear-gradient(90deg, transparent calc(50% - 1px), var(--ink) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) }
+  h1 { font-size: 31px }
+  .hm-today { padding: 22px 20px }
+  .hm-title { font-size: 25px }
+  .hm-actions { flex-direction: row }
+  .hm-actions .btn.big, .hm-actions .btn.ghost { flex: 1 1 0; min-width: 0; width: auto; font-size: 16px; padding: 14px 10px }
+  .hm-quick { gap: 8px }
+  .hm-quick button { flex-direction: column; align-items: flex-start; gap: 8px; padding: 13px 12px; font-size: 13.5px }
+  .hm-sec h2, .band-h { font-size: 20px }
+  .ages { margin: 0 -16px; padding: 0 16px; border-bottom: 0; box-shadow: inset 0 -2px 0 var(--line) }
+  .ages button, .ages button[aria-pressed="true"] { padding: 8px 12px 10px; font-size: 14px }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px }
+  .card-open { border-radius: var(--r-sm) }
+  .card .n { font-size: 14.5px }
+  .card .b > p:not(.mini) { display: none }
+  .card .meta { display: flex; gap: 10px; font-size: 12px }
+  .card .meta .tag, .card .meta .book { display: none }
+  .play-badge { width: 26px; height: 26px; right: 7px; bottom: 7px; font-size: 10px }
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mbrand::before { border-color: var(--ink); color: var(--ink); background: linear-gradient(90deg, transparent calc(50% - 1px), var(--ink) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) } }
+.card .meta .book { display: none }
+@media (max-width: 820px) {
+  .hm-actions .btn.big { flex: 1 1 auto }
+  .hm-actions .btn.ghost { flex: 1 1 auto; padding: 14px 16px; font-size: 15px }
+}
+:root[data-theme="dark"] .hm-today { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hm-today { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07) } }
+/* Geologica has real light weights, so every display text names its weight */
+.date, .mins, .day h4, .clock, .know-title, .tile-n, .pw-amount span, .att-num, .pc-num, .pc-stat b, .tt-val b, .avatar, .me-stats b, .me-sess .date b, .pp-id h1 { font-weight: 700 }
+.know-title { letter-spacing: -.015em; font-size: 20px; line-height: 1.2 }
+.day h4 { font-size: 15px }
+
+/* =====================================================================
+   "Bo'r chizig'i", bold layer: chalk drawn by hand.
+   Session card = a mown half pitch with chalk markings and a kick-off
+   button on the centre spot; the tip of the day on a coach's slate;
+   hand-drawn chalk strokes under titles; age groups on a touchline ruler
+   with a cone on the chosen one; category flags on drill drawings.
+   ===================================================================== */
+:root { --hand: "Caveat", "Segoe Print", cursive }
+
+/* hand-drawn underline under the page title */
+.head h1 { position: relative; width: fit-content; padding-bottom: 6px }
+.head h1::after { content: ""; position: absolute; left: -6px; right: -12px; bottom: -6px; height: 12px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='12' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C50 4 110 9 198 3' fill='none' stroke='%23EC661C' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat }
+/* section lines drawn by hand */
+.band-h::after, .hm-sec::after { height: 8px; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='8' viewBox='0 0 300 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5 C40 3 80 6 120 4 S200 3 240 5 S285 4 299 3' fill='none' stroke='%23B9C6BC' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat }
+
+/* ---- session card: chalk half pitch ---- */
+.hm-today.hm-pitch { position: relative; isolation: isolate; min-height: 320px; padding: 28px 30px 92px; display: block;
+  background: repeating-linear-gradient(90deg, #14503A 0 64px, #185C42 64px 128px) }
+.hm-today.hm-pitch::before, .hm-today.hm-pitch::after { display: none }
+.hm-chalk { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; stroke: rgba(255, 255, 255, .28); stroke-width: 2.5 }
+.hm-chalk .dot { fill: rgba(255, 255, 255, .45); stroke: none }
+.hm-in { max-width: calc(100% - 230px) }
+.hm-pitch .hm-title { font-size: 32px; margin: 6px 0 4px }
+.hm-note { margin: 0; font-family: var(--hand); font-weight: 700; font-size: 25px; line-height: 1.1; color: #FFE6C9; transform: rotate(-2deg); transform-origin: left center; display: inline-block }
+.hm-open { position: absolute; right: 30px; top: 26px; border: 1.5px solid rgba(255, 255, 255, .45); background: rgba(14, 51, 36, .35); color: #fff; border-radius: 10px; padding: 8px 12px; font-weight: 600; font-size: 14px }
+.hm-open:hover { background: rgba(255, 255, 255, .12) }
+.hm-kick { position: absolute; right: calc(30% - 75px); top: 50%; transform: translateY(-56%); width: 150px; height: 150px; border: 0; border-radius: 50%;
+  background: var(--cone); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-weight: 700; font-size: 17px;
+  box-shadow: 0 0 0 10px rgba(236, 102, 28, .22), 0 10px 30px rgba(0, 0, 0, .3); transition: transform .15s, box-shadow .15s }
+.hm-kick:hover { transform: translateY(-56%) scale(1.04); box-shadow: 0 0 0 14px rgba(236, 102, 28, .25), 0 12px 34px rgba(0, 0, 0, .32) }
+.hm-kick .ic { width: 34px; height: 34px; margin: 0 }
+.hm-zones { position: absolute; left: 30px; right: 30px; bottom: 22px; display: flex }
+.hm-zones > div { min-width: 0; border-left: 2px dashed rgba(255, 255, 255, .5); padding: 0 10px; font-size: 13px; color: rgba(255, 255, 255, .82); line-height: 1.25 }
+.hm-zones > div:first-child { border-left: 0; padding-left: 0 }
+.hm-zones b { display: block; font-family: var(--hand); font-weight: 700; font-size: 28px; line-height: 1; color: #fff }
+.hm-zones span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.hm-today.hm-empty { padding-bottom: 28px; min-height: 0 }
+.hm-empty .hm-title, .hm-empty .hm-facts { max-width: calc(100% - 180px) }
+
+/* ---- tip of the day on the coach's slate ---- */
+.hm-tip { background: #25302A; color: #EEF2EE; border: 0; padding: 22px 24px 30px; position: relative; overflow: hidden;
+  background-image: radial-gradient(ellipse at 20% 30%, rgba(255, 255, 255, .06), transparent 50%), radial-gradient(ellipse at 80% 80%, rgba(255, 255, 255, .05), transparent 45%) }
+.hm-tip::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 10px; height: 6px; border-radius: 3px; background: #3A2A1A; box-shadow: 0 -2px 0 #4A3622 }
+.hm-tip .hm-kicker { color: #9FD8B5 }
+.hm-tip h3 { font-family: var(--hand); font-weight: 700; font-size: 34px; line-height: 1; letter-spacing: 0; color: #fff; margin: 4px 0 2px }
+.hm-tip p:not(.hm-kicker) { color: #C9D3CD }
+.hm-tip .link { color: #9FD8B5 }
+:root[data-theme="dark"] .hm-tip { background-color: #1C2621; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hm-tip { background-color: #1C2621; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06) } }
+
+/* ---- week: a small cone marks a day with a session ---- */
+.hm-week i { width: 0; height: 0; border-radius: 0; background: none; border: 5px solid transparent; border-bottom: 8px solid var(--cone); border-top: 0; margin-top: 4px }
+.hm-week .on i { background: none; border-bottom-color: var(--cone) }
+.hm-week .on { background: var(--turf); border-color: var(--turf) }
+:root[data-theme="dark"] .hm-week .on { background: var(--pitch); border-color: var(--pitch) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hm-week .on { background: var(--pitch); border-color: var(--pitch) } }
+
+/* ---- age groups on a touchline ruler, a cone over the chosen one ---- */
+.ages { position: relative; justify-content: space-between; border-bottom: 0; padding: 30px 8px 0; gap: 4px; box-shadow: none }
+.ages::before { content: ""; position: absolute; left: 0; right: 0; top: 44px; height: 3px; border-radius: 2px; background: var(--ink); min-width: 100% }
+.ages button, .ages button[aria-pressed="true"] { position: relative; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 4px; margin: 0; border: 0; font-size: 14px }
+.ages button::before { content: ""; position: absolute; top: 8px; left: 50%; margin-left: -1.5px; width: 3px; height: 14px; border-radius: 2px; background: var(--ink) }
+.ages button[aria-pressed="true"] { color: var(--ink); font-weight: 800; font-size: 15.5px }
+.ages button[aria-pressed="true"]::before { top: -24px; width: 30px; height: 34px; margin-left: -15px; border-radius: 0; background: var(--cone); clip-path: polygon(38% 0, 62% 0, 100% 86%, 100% 100%, 0 100%, 0 86%) }
+.ages button small { font-size: 12px }
+
+/* ---- category flag on the drill drawing ---- */
+.flag { position: absolute; left: 10px; top: 10px; display: flex; align-items: flex-start; pointer-events: none }
+.flag i { width: 2px; height: 26px; border-radius: 1px; background: #fff }
+.flag span { font-size: 12px; font-weight: 700; color: #fff; line-height: 1.2; padding: 3px 10px 3px 6px; clip-path: polygon(0 0, 100% 0, 90% 50%, 100% 100%, 0 100%); background: var(--pitch) }
+.flag-tact span { background: #2F5FA3 }
+.flag-phys span { background: #D9541A }
+.flag-gk span { background: #7A4FB0 }
+
+@media (max-width: 820px) {
+  .hm-today.hm-pitch { min-height: 400px; padding: 22px 20px 86px }
+  .hm-in { max-width: none }
+  .hm-pitch .hm-title { font-size: 25px }
+  .hm-note { font-size: 22px }
+  .hm-open { display: none }
+  .hm-kick { right: 50%; margin-right: -60px; top: auto; bottom: 92px; transform: none; width: 120px; height: 120px; font-size: 15px }
+  .hm-kick:hover { transform: none }
+  .hm-kick .ic { width: 28px; height: 28px }
+  .hm-zones { left: 20px; right: 20px; bottom: 18px }
+  .hm-zones > div { padding: 0 7px; font-size: 11.5px }
+  .hm-zones b { font-size: 23px }
+  .hm-empty .hm-title, .hm-empty .hm-facts { max-width: none }
+  .hm-tip h3 { font-size: 28px }
+  .ages { margin: 0 -16px; padding: 30px 12px 0; overflow-x: auto; justify-content: flex-start; gap: 0 }
+  .ages::before { left: 0; right: auto; width: 100%; min-width: 560px }
+  .ages button, .ages button[aria-pressed="true"] { flex: 1 0 auto; padding: 26px 8px 4px; font-size: 12.5px }
+  .ages button[aria-pressed="true"] { font-size: 13.5px }
+  .ages button small { display: none }
+  .flag span { font-size: 10.5px; padding: 2px 8px 2px 5px }
+  .flag i { height: 22px }
+}
+@media (prefers-reduced-motion: reduce) { .hm-kick, .hm-kick:hover { transition: none } }
+/* kick-off button sits on the chalk centre spot (centre is 120 svg units from the right edge) */
+.hm-kick { right: calc(120 / 340 * 320px - 70px); width: 140px; height: 140px; top: calc(50% - 70px); transform: none }
+.hm-kick:hover { transform: scale(1.04) }
+.hm-in { max-width: calc(100% - 190px) }
+.hm-open { right: auto; left: auto; position: static; margin-top: 14px }
+@media (max-width: 820px) {
+  .hm-in { max-width: none }
+  .hm-kick { right: calc(120 / 340 * 400px - 60px); margin-right: 0; width: 120px; height: 120px; top: calc(50% - 60px + 20px); bottom: auto }
+  .hm-kick:hover { transform: none }
+}
+/* motion (PR 56) meets the chalk design: borderless drill cards lift the drawing only; the phase zones and kick-off button arrive with the session card */
+.card:hover { box-shadow: none }
+.card-open { transition: box-shadow .2s var(--ease-out) }
+.hm-zones > div { animation: pf-enter .42s var(--ease-out) both }
+.hm-zones > div:nth-child(1) { animation-delay: .18s }
+.hm-zones > div:nth-child(2) { animation-delay: .3s }
+.hm-zones > div:nth-child(3) { animation-delay: .42s }
+@media (prefers-reduced-motion: reduce) { .hm-zones > div { animation: pf-fade .15s both !important } }

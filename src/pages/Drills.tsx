@@ -7,20 +7,12 @@ import { DrillPitch } from '../components/AnimatedPitch'
 import { useContent } from '../content'
 import { AccessChip, PaywallModal } from '../premium/Locked'
 import { hasPremium, useAccess } from '../premium/access'
-import { ageText, BANDS, fitsBand, type Band } from '../ages'
+import { BANDS, fitsBand, type Band } from '../ages'
 import { ConfirmButton } from '../components/Modal'
 import { uid } from '../dates'
 import { DrillForm } from '../components/DrillForm'
 import { Board } from '../components/Board'
 import { CATEGORIES, type Category, type Drill } from '../types'
-
-const CAT_COLOR: Record<Category, string> = { tech: 'var(--pitch)', tact: 'var(--blue)', phys: 'var(--cone)', gk: 'var(--purple)' }
-/** "U9–U12" → "U9, U10, U11, U12" (long ranges stay short) */
-const ageList = (r: string) => {
-  const n = r.match(/\d+/g)?.map(Number) ?? []
-  if (n.length < 2 || n[1] - n[0] > 3) return r
-  return Array.from({ length: n[1] - n[0] + 1 }, (_, i) => 'U' + (n[0] + i)).join(', ')
-}
 
 export function Drills() {
   const { t, L } = useT()
@@ -55,24 +47,14 @@ export function Drills() {
   const sections = band ? [{ band, list: shown }] : BANDS.map((b) => ({ band: b, list: base.filter((d) => BANDS.find((x) => fitsBand(d.age, x)) === b) })).filter((s) => s.list.length)
   const card = (d: Drill) => (
           <article className="card" key={d.id}>
-            <button className="card-open" onClick={() => open(d)} aria-label={L(d.name)}><DrillPitch id={d.id} type={d.dia} maxHeight={110} /><span className="play-badge" aria-hidden="true">▶</span></button>
+            <button className="card-open" onClick={() => open(d)} aria-label={L(d.name)}><DrillPitch id={d.id} type={d.dia} maxHeight={110} /><span className="play-badge" aria-hidden="true">▶</span><span className={'flag flag-' + d.cat} aria-hidden="true"><i /><span>{t(d.cat)}</span></span></button>
             <div className="b">
               <button className="n link" onClick={() => open(d)}>{favs.includes(d.id) && <span className="fav">★ </span>}{L(d.name)}</button>
               <p>{L(d.desc)}</p>
-              <dl className="facts">
-                {d.players && <><dt>{t('playersCount')}</dt><dd>{d.players}</dd></>}
-                <dt>{t('ageCat')}</dt><dd>{ageText(ageList(d.age), t('proAges'))}</dd>
-                <dt>{t('equip')}</dt><dd>{L(d.equip)}</dd>
-              </dl>
-              <p className="mini" aria-hidden="true">
-                {d.players && <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6" /><circle cx="17" cy="9" r="2.5" /><path d="M15 20c0-2.5 1.5-4.5 4-4.5" /></svg>{d.players}</span>}
-                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9 2h6" /></svg>{d.min}′</span>
-                {paid && !d.custom && <AccessChip locked={locked(d.id)} />}
-              </p>
               <div className="meta">
-                <span className="chip" style={{ boxShadow: `inset 3px 0 0 ${CAT_COLOR[d.cat]}` }}>{t(d.cat)}</span>
-                <span className="chip cone">{d.min} {t('min')}</span>
-                {d.source && <span className="chip book" title={t('source')}><Ic n="book" /></span>}
+                {d.players && <span className="mi" title={t('playersCount')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5" /></svg>{d.players}</span>}
+                <span className="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{d.min} {t('min')}</span>
+                {d.source && <span className="mi book" title={t('source')}><Ic n="book" /></span>}
                 {paid && !d.custom && <AccessChip locked={locked(d.id)} />}
               </div>
               {d.custom && (
@@ -119,7 +101,7 @@ export function Drills() {
       </div>
       {sections.map(({ band: b, list }) => (
         <section key={b.id} className="band">
-          <h2 className="band-h">{bandLabel(b)} <span>· {bandYears(b)} {t('years')} · {list.length} {t('drillsN')}{paid && <> · {list.filter((d) => d.custom || !locked(d.id)).length} {t('freeN')}</>}</span></h2>
+          <h2 className="band-h">{bandLabel(b)} <span>{bandYears(b)} {t('years')}, {list.length} {t('drillsN')}{paid && <>, {list.filter((d) => d.custom || !locked(d.id)).length} {t('freeN')}</>}</span></h2>
           <div className="cards">{list.map(card)}</div>
         </section>
       ))}
