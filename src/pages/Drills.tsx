@@ -47,12 +47,11 @@ export function Drills() {
   const sections = band ? [{ band, list: shown }] : BANDS.map((b) => ({ band: b, list: base.filter((d) => BANDS.find((x) => fitsBand(d.age, x)) === b) })).filter((s) => s.list.length)
   const card = (d: Drill) => (
           <article className="card" key={d.id}>
-            <button className="card-open" onClick={() => open(d)} aria-label={L(d.name)}><DrillPitch id={d.id} type={d.dia} maxHeight={110} /><span className="play-badge" aria-hidden="true">▶</span></button>
+            <button className="card-open" onClick={() => open(d)} aria-label={L(d.name)}><DrillPitch id={d.id} type={d.dia} maxHeight={110} /><span className="play-badge" aria-hidden="true">▶</span><span className={'flag flag-' + d.cat} aria-hidden="true"><i /><span>{t(d.cat)}</span></span></button>
             <div className="b">
               <button className="n link" onClick={() => open(d)}>{favs.includes(d.id) && <span className="fav">★ </span>}{L(d.name)}</button>
               <p>{L(d.desc)}</p>
               <div className="meta">
-                <span className={'tag tag-' + d.cat}>{t(d.cat)}</span>
                 {d.players && <span className="mi" title={t('playersCount')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5" /></svg>{d.players}</span>}
                 <span className="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{d.min} {t('min')}</span>
                 {d.source && <span className="mi book" title={t('source')}><Ic n="book" /></span>}
