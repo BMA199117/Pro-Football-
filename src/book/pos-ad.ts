@@ -15,6 +15,7 @@ const circle = (f: F, q: Px, r: number): Item => { const a = f.pt(q); return ['c
 const f7 = frame([394, 182, 662, 425], [54, 4, 146, 106])
 const ad7: BookScene = {
   ...K, steps: 3,
+  notes: { 0: ["Qoralar to'pni olsa, o'yin 6×4 ga aylanadi: ko'klar ichki kvadratda qoladi, tashqaridagi 4 qora bir-biriga pas bera olmaydi, faqat ichkaridagi 2 qora orqali o'ynaydi.", "После отбора игра переходит в 6×4: синие остаются во внутреннем квадрате, 4 чёрных снаружи не могут пасовать друг другу, только через 2 чёрных внутри."] },
   field: [f7.area([394, 182], [662, 425]), f7.area([446, 231], [610, 375])],
   players: [
     f7.pl('c10', 'c', '10', [[550, 205]]), f7.pl('c11', 'c', '11', [[628, 280]]), f7.pl('c7', 'c', '7', [[407, 325]]), f7.pl('c9', 'c', '9', [[499, 397]]),
@@ -28,6 +29,7 @@ const ad7: BookScene = {
 const f8 = frame([424, 168, 630, 432], [47, 14, 153, 96])
 const ad8: BookScene = {
   ...K, steps: 3,
+  notes: { 0: ["To'pga ega jamoa o'z yarmida 2 teginishda o'ynaydi, 10 ta pas ochko beradi.", "Владеющая команда играет в своей половине в 2 касания, 10 передач приносят очко."] },
   field: [f8.area([424, 168], [630, 432]), f8.line([424, 299], [630, 299], false)],
   players: [
     f8.pl('b6', 'b', '6', [[500, 315]]), f8.pl('b9', 'b', '9', [[585, 319]]), f8.pl('b3', 'b', '3', [[449, 339]]),
@@ -43,6 +45,7 @@ const ad8: BookScene = {
 const f9 = frame([401, 186, 650, 434], [50, 5, 150, 105])
 const ad9: BookScene = {
   ...K, steps: 5,
+  notes: { 0: ["O'yin 2 teginishda, 10 ta pas ochko beradi.", "Игра в 2 касания, 10 передач приносят очко."] },
   field: [f9.area([401, 186], [650, 434]), f9.line([525, 186], [525, 434]), f9.line([401, 309], [650, 309])],
   players: [
     f9.pl('n8', 'y', '8', [[534, 198]]), f9.pl('n6', 'y', '6', [[526, 312]]), f9.pl('n10', 'y', '10', [[517, 423]]),
@@ -60,6 +63,12 @@ const ad9: BookScene = {
 const f13 = frame([370, 190, 690, 460], [55, 2, 144, 108])
 const ad13: BookScene = {
   ...K, steps: 3,
+  notes: {
+    0: ["Qoralar to'pni olsa, 10 soniyada o'rta chiziqdagi 3 ta kichik darvozadan biriga uradi.", "Чёрные после отбора за 10 секунд бьют в одни из трёх малых ворот на средней линии."],
+    1: ["Qoralar to'p tomonga birga surilib, ko'k 7 ning oldinga pas yo'llarini yopadi.", "Чёрные вместе смещаются к мячу и закрывают синему 7 передачи вперёд."],
+    5: ["Qora 2 ko'k 10 ga bosim beradi va to'pni olib qo'yadi, sheriklari qarshi hujumga yuguradi.", "Чёрный 2 прессингует синего 10 и отбирает мяч, партнёры бегут в контратаку."],
+  },
+  noteOnly: [1, 5],
   field: [f13.area([371, 216], [681, 453]), f13.area([428, 379], [618, 453]), f13.area([479, 428], [566, 453]), f13.goal([525, 453], 'u'),
     circle(f13, [522, 217], 14), f13.line([427, 216], [427, 379]), f13.line([479, 216], [479, 428]), f13.line([566, 216], [566, 428]), f13.line([618, 216], [618, 379]),
     f13.mini([418, 210], 'd'), f13.mini([522, 210], 'd'), f13.mini([622, 210], 'd')],
@@ -81,6 +90,7 @@ const ad13: BookScene = {
 const f15 = frame([392, 190, 648, 395], [58, 3, 142, 108])
 const ad15: BookScene = {
   ...K, steps: 5,
+  notes: { 0: ["Gol uchun himoya chizig'i orqali hujumchiga pas beriladi, u bir teginishda ikkinchi hujumchiga beradi, u bir teginishda uradi.", "Чтобы забить, нужно отдать пас сквозь линию обороны нападающему, тот в одно касание отдаёт второму, второй в одно касание бьёт."] },
   field: [f15.area([392, 211], [648, 377]), f15.line([449, 211], [449, 377]), f15.line([512, 211], [512, 377]), f15.line([581, 211], [581, 377]),
     f15.line([392, 294], [648, 294]), f15.mini([442, 198], 'd'), f15.mini([580, 198], 'd'), f15.mini([442, 388], 'u'), f15.mini([580, 388], 'u')],
   players: [
@@ -97,6 +107,7 @@ const ad15: BookScene = {
 const f17 = frame([378, 165, 658, 440], [48, 2, 152, 108])
 const ad17: BookScene = {
   ...K, steps: 3,
+  notes: { 0: ["Oddiy gol 1 ochko; B zonadan A zonaga pasdan keyin 2 teginish ichida urilgan gol 2 ochko; B zonadan qarama-qarshi B zonaga to'g'ridan-to'g'ri o'tkazishdan keyingi gol 3 ochko.", "Обычный гол — 1 очко, гол в 2 касания после паса из зоны B в зону A — 2, после прямого перевода из зоны B в противоположную зону B — 3 очка."] },
   field: [f17.area([378, 181], [657, 421]), f17.line([474, 181], [474, 421]), f17.line([571, 181], [571, 421]), f17.line([378, 301], [657, 301]),
     f17.mini([428, 172], 'd'), f17.mini([520, 172], 'd'), f17.mini([616, 172], 'd'), f17.mini([428, 430], 'u'), f17.mini([520, 430], 'u'), f17.mini([616, 430], 'u')],
   players: [
@@ -113,6 +124,7 @@ const ad17: BookScene = {
 const f23 = frame([370, 170, 690, 440], [55, 2, 144, 108])
 const ad23: BookScene = {
   ...K, steps: 5,
+  notes: { 0: ["Qanot o'yinchisi darhol qarshi hujum boshlaydi, hujumchilarda 10 soniya.", "Вингер сразу начинает контратаку, у атакующих 10 секунд."] },
   field: [f23.area([371, 175], [681, 436]), f23.line([371, 193], [681, 193], false), circle(f23, [522, 193], 14),
     f23.area([431, 356], [617, 436]), f23.area([482, 405], [566, 436]), f23.goal([523, 436], 'u')],
   players: [
@@ -131,6 +143,7 @@ const ad23: BookScene = {
 const f26 = frame([380, 150, 690, 410], [55, 2, 145, 108])
 const ad26: BookScene = {
   ...K, steps: 4,
+  notes: { 0: ["3-zonaga yarim himoyachi, uzoq qanot va hujumchi hujum qiladi, ikkinchi yarim himoyachi 2-zonada qaytgan to'pni kutadi.", "В зону 3 атакуют полузащитник, дальний вингер и нападающий, второй полузащитник ждёт отскок в зоне 2."] },
   field: [f26.area([380, 176], [685, 400]), f26.line([449, 176], [449, 330]), f26.line([625, 176], [625, 330]), f26.line([449, 257], [625, 257]),
     f26.area([449, 330], [625, 400]), f26.area([497, 374], [578, 400]), f26.goal([536, 400], 'u'),
     f26.mini([537, 168], 'd'), f26.mini([405, 250], 'r'), f26.mini([668, 250], 'l'), dummy(f26, [430, 283]), dummy(f26, [645, 283])],
@@ -167,10 +180,13 @@ export const MORE_AD: Record<string, More> = {
     b3: [[440, 300], [445, 297], [450, 300]], b11: [[475, 240], [490, 248], [497, 252]],
   }, [[[452, 295], 'c11', 'c7']]),
   // forced backwards: 7 plays back to 6, the switch goes to 10 and the movements are mirrored
-  'ad-13': f13.more(3, {
-    c3: [[630, 345], [622, 352], [615, 355]], c6: [[565, 318], [540, 318], [520, 315]],
-    c5: [[590, 355], [572, 362], [560, 362]], c4: [[520, 357], [505, 357], [497, 350]], c2: [[462, 346], [455, 340], [470, 325]],
-  }, [['b6', 'b10', 'b10']]),
+  // then the book rule: black 2 wins it from 10 and scores in a small goal on the halfway line
+  'ad-13': f13.more(5, {
+    c3: [[630, 345], [622, 352], [615, 355], [605, 350], [595, 340]], c6: [[565, 318], [540, 318], [520, 315], [505, 300], [490, 280]],
+    c5: [[590, 355], [572, 362], [560, 362], [555, 355], [550, 345]], c4: [[520, 357], [505, 357], [497, 350], [490, 320], [470, 290]],
+    c2: [[462, 346], [455, 340], [470, 325], [492, 298], [445, 240]],
+    b10: [[497, 290], [497, 290], [500, 292], [505, 300], [470, 262]], b11: [[440, 316], [440, 316], [445, 310], [450, 300], [440, 280]],
+  }, [['b6', 'b10', 'b10', 'c2', ['s', [420, 214]]]]),
   // the other direction: through the blue line into black 11, one touch to 9, one-touch finish
   'ad-15': f15.more(4, {
     c11: [[579, 348], [575, 350]], c9: [[443, 348], [445, 355]],

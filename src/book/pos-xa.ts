@@ -12,6 +12,7 @@ const K = { key: 'fifa' as const, speed: 1.2 }
 const f12 = frame([502, 48, 798, 518], [30, 25, 170, 85])
 const xa12: BookScene = {
   ...K, steps: 6,
+  notes: { 0: ["To'p kamida 3 ta pas bilan bir uchdan ikkinchi uchga yetsa, ochko beriladi.", "Если мяч доведён из одного конца в другой минимум за 3 передачи, команда получает очко."] },
   field: [f12.area([502, 48], [798, 518])],
   players: [
     f12.pl('n2', 'y', 'CB', [[657, 516]]), f12.pl('nd', 'y', 'DM', [[657, 305]]), f12.pl('n1', 'y', 'CB', [[645, 47]]),
@@ -27,6 +28,7 @@ const xa12: BookScene = {
 const f23 = frame([341, 105, 554, 370], [40, 20, 160, 90])
 const xa23: BookScene = {
   ...K, steps: 4,
+  notes: { 0: ["Qizillar (3 markaziy himoyachi va 2 tayanch yarim himoyachi) o'rta blokka qarshi markazdan o'yin quradi: ketma-ket 10 ta pas ochko beradi.", "Красные (3 центральных защитника и 2 опорных) строят игру через центр против среднего блока: 10 передач подряд приносят очко."] },
   field: [f23.area([341, 105], [554, 370]), f23.mini([393, 376], 'u'), f23.mini([502, 376], 'u')],
   players: [
     f23.pl('cb3', 'r', 'CB', [[445, 337]]), f23.pl('cb2', 'r', 'CB', [[522, 274]]), f23.pl('cb1', 'r', 'CB', [[358, 279]]),
@@ -40,6 +42,7 @@ const xa23: BookScene = {
 const f25 = frame([36, 140, 779, 711], [0, 0, 200, 106], false)
 const xa25: BookScene = {
   ...K, steps: 6, speed: 1.3,
+  notes: { 0: ["Himoyachilar to'p qanotga borguncha passiv bosadi, keyin erkin o'yin: qanot himoyachisi gol urishga harakat qiladi.", "Защитники пассивно прессингуют, пока мяч не ушёл на фланг, затем свободная игра: вингбек пытается забить."] },
   field: [f25.area([36, 160], [779, 711]), f25.goal([184, 160], 'd', 20), f25.goal([626, 160], 'd', 20),
     f25.line([36, 431], [779, 431], false), ['circle', 100, 56, 19],
     ...[186, 307, 509, 628].map((x) => f25.line([x, 160], [x, 711])), f25.line([36, 228], [779, 228]), f25.line([36, 622], [779, 622]),
@@ -62,6 +65,7 @@ const xa25: BookScene = {
 const f30 = frame([17, 29, 421, 387], [20, 8, 180, 102])
 const xa30: BookScene = {
   ...K, steps: 7,
+  notes: { 0: ["Qoralar ixcham turadi; to'pni olsa, 5 soniyada 3 ta kichik darvozadan biriga uradi.", "Чёрные остаются компактными; после отбора за 5 секунд бьют в одни из трёх малых ворот."] },
   field: [f30.area([17, 29], [421, 387]), f30.goal([217, 29], 'd'), ...[70, 218, 363].map((x) => f30.mini([x, 393], 'u')),
     f30.line([126, 29], [126, 387]), f30.line([310, 29], [310, 387]), f30.line([17, 209], [421, 209])],
   players: [
@@ -80,6 +84,7 @@ const xa30: BookScene = {
 const f34 = frame([452, 90, 872, 410], [20, 5, 192, 105])
 const xa34: BookScene = {
   ...K, steps: 5,
+  notes: { 0: ["Qoralar to'pni olsa, 7 soniyada 3 ta kichik darvozadan biriga uradi.", "Чёрные после отбора за 7 секунд бьют в одни из трёх малых ворот."] },
   field: [f34.area([452, 90], [872, 410]), f34.goal([662, 90], 'd'), ...[571, 661, 752].map((x) => f34.mini([x, 414], 'u')),
     f34.line([537, 90], [537, 410], false), f34.line([788, 90], [788, 410], false), f34.line([452, 189], [872, 189]), f34.line([452, 300], [872, 300])],
   players: [
@@ -98,6 +103,7 @@ const xa34: BookScene = {
 const f38 = frame([57, 45, 396, 480], [15, 8, 185, 102])
 const xa38: BookScene = {
   ...K, steps: 3,
+  notes: { 0: ["To'pni olsa, 7 soniyada katta darvozaga uradi.", "После отбора у них 7 секунд на удар по большим воротам."] },
   field: [f38.area([57, 45], [396, 480]), f38.goal([226, 45], 'd'), ...[101, 226, 348].map((x) => f38.mini([x, 486], 'u')),
     f38.line([150, 45], [150, 117], false), f38.line([303, 45], [303, 117], false), f38.line([150, 117], [303, 117], false),
     f38.line([57, 181], [396, 181], false), f38.line([57, 330], [396, 330]), f38.line([150, 181], [150, 480]), f38.line([303, 181], [303, 480])],
@@ -115,6 +121,7 @@ const xa38: BookScene = {
 const f39 = frame([556, 72, 822, 338], [50, 5, 150, 105])
 const xa39: BookScene = {
   ...K, steps: 5,
+  notes: { 0: ["To'pga ega jamoa neytral bilan ketma-ket 10 ta pas qilsa, ochko oladi.", "Владеющая команда с нейтральным получает очко за 10 передач подряд."] },
   field: [f39.area([556, 72], [822, 338]), f39.mini([689, 66], 'd'), f39.mini([689, 344], 'u'), f39.mini([550, 205], 'r'), f39.mini([828, 205], 'l')],
   players: [
     f39.pl('st', 'r', 'ST', [[727, 322]]), f39.pl('dm2', 'r', 'DM', [[594, 279]]), f39.pl('ac', 'y', 'AM', [[697, 226]]),
@@ -130,6 +137,7 @@ const xa39: BookScene = {
 const f41 = frame([50, 72, 418, 412], [20, 5, 180, 105])
 const xa41: BookScene = {
   ...K, steps: 3,
+  notes: { 0: ["To'pni olsa, 8 soniyada 3 ta kichik darvozadan biriga uradi.", "После отбора у них 8 секунд, чтобы забить в одни из трёх малых ворот."] },
   field: [f41.area([50, 72], [418, 412]), ...[106, 221, 339].map((x) => f41.mini([x, 72], 'd')), f41.goal([224, 412], 'u'),
     f41.line([142, 72], [142, 412]), f41.line([299, 72], [299, 412]), f41.line([50, 241], [418, 241], false), ['circle', 100, 55, 22]],
   players: [

@@ -12,6 +12,7 @@ const K = { key: 'fifa' as const, speed: 1.2 }
 const a11 = frame([889, 118, 1092, 262], [55, 15, 145, 95])
 const ip11a: BookScene = {
   ...K, steps: 2,
+  notes: { 0: ["Darvozabon, 2 markaziy himoyachi va tayanch yarim himoyachi (6) yuqori pressingga qarshi markazdan o'yin boshlashning asosiy olmos shaklini hosil qiladi.", "Вратарь, 2 центральных защитника и опорный (6) — основной ромб для начала атаки через центр против высокого прессинга."] },
   field: [a11.area([889, 118], [1092, 262])],
   players: [
     a11.pl('gk', 'o', '1', [[1003, 254]]), a11.pl('o5', 'o', '5', [[898, 177]]), a11.pl('o6', 'o', '6', [[959, 127]]), a11.pl('o4', 'o', '4', [[1085, 207]]),
@@ -24,6 +25,7 @@ const ip11a: BookScene = {
 const b11 = frame([414, 37, 779, 424], [15, 5, 185, 105])
 const ip11b: BookScene = {
   ...K, steps: 3,
+  notes: { 0: ["To'q sariqlar darvozabondan boshlab, yuqori pressingga qarshi o'yin quradi va 3 ta kichik darvozadan biriga gol uradi.", "Оранжевые начинают от вратаря, строят атаку против высокого прессинга и забивают в одни из трёх малых ворот."] },
   field: [b11.area([414, 37], [779, 424]), b11.goal([573, 424], 'u'), ...[428, 573, 723].map((x) => b11.mini([x, 40], 'd')),
     b11.line([481, 37], [481, 424]), b11.line([666, 37], [666, 424]), b11.line([414, 261], [779, 261], false),
     b11.line([481, 371], [666, 371], false), b11.line([481, 371], [481, 424], false), b11.line([666, 371], [666, 424], false)],
@@ -40,6 +42,7 @@ const ip11b: BookScene = {
 const f13 = frame([30, 10, 186, 217], [55, 15, 145, 95])
 const ip13: BookScene = {
   ...K, steps: 3,
+  notes: { 0: ["To'q sariqlar (markaziy himoyachi 5, chetki himoyachi 3, 6, 8 va qanot hujumchisi 11) to'pni 5-raqamdan yuqoridagi 11-raqamga olib chiqishi kerak; ketma-ket 10 ta pas ochko beradi.", "Оранжевые (центральный защитник 5, крайний 3, 6-й, 8-й и вингер 11) должны вывести мяч от 5-го к 11-му наверху; 10 передач подряд приносят очко."] },
   field: [f13.area([30, 10], [186, 217]), f13.mini([206, 105], 'l'), f13.mini([206, 183], 'l'), f13.mini([10, 105], 'r'), f13.mini([10, 183], 'r')],
   players: [
     f13.pl('o5', 'o', '5', [[112, 211]]), f13.pl('o8', 'o', '8', [[100, 108]]), f13.pl('o3', 'o', '3', [[34, 99]]),
@@ -53,6 +56,7 @@ const ip13: BookScene = {
 const a19 = frame([334, 57, 498, 257], [40, 25, 160, 85])
 const ip19a: BookScene = {
   ...K, steps: 4,
+  notes: { 0: ["Gol faqat neytral 10-raqam ishtirokidagi uchinchi o'yinchi kombinatsiyasidan keyin hisoblanadi; neytral bir teginishda o'ynaydi.", "Гол засчитывается только после комбинации с третьим через нейтрального 10-го; нейтральный играет в одно касание."] },
   field: [a19.area([334, 57], [498, 257]), a19.mini([376, 57], 'd'), a19.mini([457, 57], 'd'), a19.mini([376, 257], 'u'), a19.mini([457, 257], 'u'),
     a19.line([334, 152], [498, 152], false), ['circle', 100, 55, 17]],
   players: [
@@ -67,6 +71,7 @@ const ip19a: BookScene = {
 const b19 = frame([75, 192, 305, 628], [20, 20, 180, 90])
 const ip19b: BookScene = {
   ...K, steps: 4,
+  notes: { 0: ["Oddiy gol 1 ochko, «yuqoriga – orqaga – oldinga» kombinatsiyasidan keyingi gol 3 ochko beradi.", "Обычный гол — 1 очко, гол после комбинации «вверх – назад – вперёд» — 3 очка."] },
   field: [b19.area([75, 192], [305, 628]), b19.mini([133, 192], 'd'), b19.mini([245, 192], 'd'), b19.mini([133, 628], 'u'), b19.mini([245, 628], 'u'),
     b19.line([75, 410], [305, 410], false), ['circle', 100, 55, 22]],
   players: [
@@ -80,6 +85,7 @@ const ip19b: BookScene = {
 const f21 = frame([633, 20, 783, 222], [40, 25, 160, 85])
 const ip21: BookScene = {
   ...K, steps: 4,
+  notes: { 0: ["Qoralar to'pni olsa, rollar almashadi.", "После отбора чёрные меняются ролями."] },
   field: [f21.area([633, 20], [783, 222]), f21.line([666, 20], [666, 222]), f21.line([750, 20], [750, 222])],
   players: [
     f21.pl('o11', 'o', '11', [[645, 148]]), f21.pl('n4', 'y', '4', [[707, 218]]), f21.pl('n5', 'y', '5', [[707, 20]]),
@@ -93,6 +99,7 @@ const ip21: BookScene = {
 const f33 = frame([102, 55, 316, 431], [12, 5, 188, 105])
 const ip33: BookScene = {
   ...K, steps: 5,
+  notes: { 0: ["Gol faqat darvoza ortidagi o'yinchidan pas olgandan keyin hisoblanadi (u bir teginishda o'ynaydi).", "Гол засчитывается только после паса от игрока за воротами (он играет в одно касание)."] },
   field: [f33.area([102, 55], [316, 431]), f33.goal([210, 55], 'd'), f33.goal([210, 431], 'u'), f33.line([102, 243], [316, 243], false),
     f33.line([102, 117], [316, 117], false), f33.line([102, 369], [316, 369], false)],
   players: [
@@ -110,6 +117,7 @@ const ip33: BookScene = {
 const f38 = frame([462, 45, 830, 543], [10, 5, 190, 105])
 const ip38: BookScene = {
   ...K, steps: 4,
+  notes: { 0: ["Gol yoki autdan keyin o'yin yana kvadratda boshlanadi.", "После гола или аута игра снова начинается в квадрате."] },
   field: [f38.area([462, 45], [830, 543]), f38.goal([646, 45], 'd'), f38.goal([646, 543], 'u'), f38.area([559, 206], [735, 382]),
     f38.line([563, 45], [462, 147]), f38.line([730, 45], [830, 147]), f38.line([563, 543], [462, 441]), f38.line([730, 543], [830, 441])],
   players: [
