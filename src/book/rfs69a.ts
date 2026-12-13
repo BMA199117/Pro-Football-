@@ -136,6 +136,11 @@ const freeze: BookScene = {
 // 9 · Hunters – 2–3 taggers without a ball; the rest dribble from one end line to the other; a tagged player stands with a foot on the ball until freed
 const hunters: BookScene = {
   steps: 4, speed: 1.3,
+  notes: {
+    0: ["Hamma to'p bilan bir chiziqdan narigi chiziqqa o'tadi, ikki sariq ovchi to'psiz", 'Все ведут мяч от одной лицевой линии к другой, двое жёлтых охотников без мяча'],
+    1: ["Ovchi qo'li bilan tegdi: o'yinchi to'xtaydi va oyoq tagini to'pga qo'yib turadi", 'Охотник осалил игрока: тот останавливается и ставит подошву на мяч'],
+    2: ["Boshqa o'yinchi o'z to'pi bilan uning to'piga tegib, uni ozod qiladi", 'Другой игрок касается своим мячом его мяча и освобождает его'],
+  },
   field: [['area', 20, 16, 160, 78, 'c']],
   players: [
     P('h1', 'y', [[96, 36], [86, 32], [[80, 30], [78, 34]], [96, 30]]),
@@ -171,10 +176,15 @@ const crossLine: BookScene = {
 // 11 · Wolves and hares – the hare runs across the field with feints; the wolf from the other end tries to touch them
 const wolves: BookScene = {
   steps: 3, speed: 1.3,
+  notes: {
+    0: ["Qizil «quyon» chap chiziqdan narigi chiziqqa yuguradi, sariq «bo'ri» unga qo'li bilan tegishga harakat qiladi", 'Красный «заяц» бежит к противоположной линии, жёлтый «волк» пытается осалить его рукой'],
+    1: ["Quyon aldamchi harakat bilan bo'ridan qochib, chiziqdan o'tdi", 'Заяц финтом ушёл от волка и пересёк линию'],
+    5: ["Bo'ri keyingi quyonni ushladi: u o'yindan chiqadi", 'Волк поймал следующего зайца: тот выбывает'],
+  },
   field: [F1],
   players: [
     P('h', 'r', [[62, 55], [[78, 48], [88, 62], [98, 56]], [[110, 42], [124, 36], [142, 38]]]),
-    P('w', 'k', [[138, 55], [116, 56], [110, 62]]),
+    P('w', 'y', [[138, 55], [116, 56], [110, 62]]),
     { ...P('h2', 'r', [[52, 45]]), quiet: true }, { ...P('h3', 'r', [[52, 55]]), quiet: true }, { ...P('h4', 'r', [[52, 65]]), quiet: true },
   ],
 }
@@ -195,6 +205,11 @@ const snake: BookScene = {
 // 13 · Chain – the first runs round the cone and back, takes the next by the hand, and so on until the whole team runs together
 const chain: BookScene = {
   steps: 3, speed: 1.6,
+  notes: {
+    0: ["Birinchi o'yinchi konusni aylanib qaytadi", 'Первый игрок обегает конус и возвращается'],
+    1: ["U ikkinchi o'yinchining qo'lidan ushlaydi, endi ikkalasi birga yuguradi", 'Он берёт за руку второго, теперь они бегут вдвоём'],
+    2: ["Har safar navbatdagi o'yinchi qo'shiladi, oxirgisigacha", 'Каждый раз добавляется следующий игрок, до последнего'],
+  },
   field: [['cone', 140, 32, 'r'], ['cone', 140, 78, 'r'], ['line', 40, 14, 40, 96, true]],
   players: [32, 78].flatMap((y, c): Player[] => {
     const t: Team = c ? 'w' : 'r'
@@ -245,6 +260,11 @@ const circuit: BookScene = {
 // 16 · Little houses with the ball – 2 taggers with balls; a dribbler whose ball they touch freezes with a foot on the ball until a team-mate touches it
 const housesBall: BookScene = {
   steps: 4, speed: 1.3,
+  notes: {
+    0: ["Hamma to'p olib yuradi. Ikki sariq quvlovchi o'z to'pi bilan boshqa o'yinchining to'piga tegishga harakat qiladi", 'Все ведут мяч. Двое жёлтых водящих стараются коснуться своим мячом мяча другого игрока'],
+    1: ["Ushlangan o'yinchi «uycha» bo'ladi: qo'llarini yoyib, oyoq tagini to'pga qo'yib turadi", 'Осаленный становится «домиком»: раскидывает руки и ставит подошву на мяч'],
+    2: ["Sherigi o'z to'pi bilan uning to'piga tegib, uni ozod qiladi", 'Партнёр касается своим мячом его мяча и освобождает его'],
+  },
   field: [['area', 50, 10, 100, 90, 'c']],
   players: [
     B('t1', 'y', [[100, 50], [[92, 40], [80, 34]], [[90, 26], [104, 24]], [116, 30]]),
@@ -273,6 +293,10 @@ const traffic: BookScene = {
 // 18 · Who's last? – dribble in a 10×10 m square; on the signal turn round one of the 4 outside cones and get back in
 const whoLast: BookScene = {
   steps: 3, speed: 1.4,
+  notes: {
+    0: ["Hamma kvadrat ichida to'p olib yuradi. Signal berilganda har kim tashqaridagi konuslardan birini to'p bilan aylanib o'tadi", 'Все ведут мяч в квадрате. По сигналу каждый с мячом обводит один из конусов снаружи'],
+    1: ["Kvadratga oxirgi bo'lib qaytgan o'yinchi yutqazadi", 'Кто вернулся в квадрат последним, тот проиграл'],
+  },
   field: [['area', 72, 28, 56, 56, 'c'], ['cone', 54, 12, 'r'], ['cone', 146, 12, 'r'], ['cone', 54, 98, 'r'], ['cone', 146, 98, 'r']],
   players: [
     coach(20, 55),
@@ -300,6 +324,10 @@ const chaseCones: BookScene = {
 const F2: Item[] = [['area', 56, 30, 88, 50, 'c'], ['zone', 56, 30, 5, 50], ['zone', 139, 30, 5, 50]]
 const takeLine: BookScene = {
   steps: 4, speed: 1.2,
+  notes: {
+    0: ["1×1: hujumchi A to'p bilan, himoyachi D qarshida. Gol: raqib chizig'idagi 1 metrli zonaga to'p bilan kirish", '1×1: нападающий A с мячом, защитник D навстречу. Гол: войти с мячом в зону 1 м на линии соперника'],
+    2: ["A zonaga kirdi: gol. Keyin ikkalasi qarama-qarshi tomonga o'tadi", 'A вошёл в зону: гол. Затем оба переходят на противоположную сторону'],
+  },
   field: F2,
   players: [
     P('a', 'r', [[62, 55], [[78, 56], [92, 54]], [[100, 66], [112, 70]], [[126, 66], [142, 62]]], 'A'),
@@ -312,17 +340,29 @@ const takeLine: BookScene = {
 
 // 21 · Dodgeball – one team in the middle, two on the end lines shoot with the laces at the players in the middle
 const dodge: BookScene = {
-  steps: 4, speed: 1.2,
+  steps: 5, speed: 1.2,
+  // book: one team in the middle, two on the end lines; all balls on one side; laces shots at the players in the middle,
+  // a player who is hit is out; the teams take turns in the middle
+  notes: {
+    0: ["Oqlar o'rtada, qizil va ko'klar chetki chiziqlarda. Qizil 1 oq o'yinchiga qarata zarba beradi, oq chetga qochib ulgurdi, to'p ko'klarga yetib bordi", 'Белые в центре, красные и синие на лицевых линиях. Красный 1 бьёт в белого, тот успел увернуться, мяч докатился до синих'],
+    1: ["Ko'k o'yinchi zarba beradi: to'p oq o'yinchiga tegdi", 'Синий бьёт: мяч попал в белого игрока'],
+    2: ["To'p tekkan oq o'yinchi o'yindan chiqadi. To'pni qizil 3 oladi", 'Белый, в которого попали, выбывает. Мяч забирает красный 3'],
+    3: ["Qizil 3 zarba beradi, oq o'yinchi qochib qoldi", 'Красный 3 бьёт, белый увернулся'],
+    4: ["To'pni ko'k o'yinchi oladi", 'Мяч забирает синий'],
+    5: ["Ko'k zarba beradi: yana bir oq o'yinchiga tegdi", 'Синий бьёт: попал ещё в одного белого'],
+    6: ["U ham chiqadi. Hamma oqlar chiqqach, boshqa jamoa o'rtaga kiradi", 'Он тоже выбывает. Когда выбиты все белые, в центр выходит другая команда'],
+  },
+  noteOnly: [0, 1, 2, 3, 4, 5, 6],
   field: [['area', 40, 16, 120, 78, 'c'], ['line', 70, 16, 70, 94, true], ['line', 130, 16, 130, 94, true]],
   players: [
-    P('r1', 'r', [[44, 34], [44, 34], [44, 34], [44, 34]]), P('r2', 'r', [[44, 56]]), P('r3', 'r', [[44, 78]]),
-    P('b1', 'b', [[156, 30]]), P('b2', 'b', [[156, 54], [156, 54], [156, 54], [156, 54]]), P('b3', 'b', [[156, 78]]),
-    P('w1', 'w', [[94, 30], [100, 26], [104, 34], [96, 30]]),
-    P('w2', 'w', [[106, 48], [100, 44], [100, 44], [[108, 90], [116, 100]]]),
-    P('w3', 'w', [[90, 64], [96, 70], [88, 74], [92, 66]]),
-    P('w4', 'w', [[112, 76], [106, 80], [114, 72], [106, 60]]),
+    P('r1', 'r', [[44, 34]]), P('r2', 'r', [[44, 56]]), P('r3', 'r', [[44, 78]]),
+    P('b1', 'b', [[156, 30]]), P('b2', 'b', [[156, 54]]), P('b3', 'b', [[156, 78]]),
+    P('w1', 'w', [[110, 22], [114, 24], [110, 26], [106, 24], [104, 22]]),
+    P('w2', 'w', [[96, 34], [96, 46], [100, 44], [100, 48], [100, 48]]),
+    P('w3', 'w', [[104, 66], [104, 66], [104, 64], [[110, 84], [104, 104]], [104, 104]]),
+    P('w4', 'w', [[118, 72], [116, 70], [112, 63], [112, 63], [112, 50]]),
   ],
-  balls: [['r1', [100, 44, 1], [100, 44], [118, 100]], [[158, 60], 'b2', 'b2', [92, 66, 1]]],
+  balls: [['r1', 'b1', [104, 64, 1], 'r3', [154, 55, 1]]],
 }
 
 // 22 · 1×1 "sniper" – 12–15 × 8 m, a cone on each end line; take turns shooting with the laces to knock over the other's cone
@@ -347,11 +387,18 @@ const starts: BookScene = {
   // book: pairs in two columns 10–15 m from a 3×2 m goal; the coach between the columns plays the ball forward 5–10 m,
   // both players of the pair race for it, the first one shoots; after the shot each joins the other column
   notes: {
-    0: ["Juftliklar ikki qatorda turadi. Murabbiy to'pni oldinga uzatadi, juftlikdagi ikkala o'yinchi to'p ortidan maksimal tezlikda yuguradi", 'Пары в двух колоннах. Тренер отдаёт мяч вперёд, оба игрока пары на максимальной скорости бегут за мячом'],
-    1: ["To'pga birinchi yetgan o'yinchi zarba beradi", 'Кто первым догнал мяч, тот бьёт'],
-    3: ["Zarbadan keyin har biri boshqa qatorga o'tadi, keyingi juftlik oldinga chiqadi", 'После удара каждый переходит в другую колонну, вперёд выходит следующая пара'],
+    0: ["Juftliklar ikki qatorda turadi. Murabbiy to'pni oldinga uzatadi, birinchi juftlik to'p ortidan maksimal tezlikda yuguradi", 'Пары в двух колоннах. Тренер отдаёт мяч вперёд, первая пара на максимальной скорости бежит за мячом'],
+    1: ["Qizil to'pga birinchi yetib oldi, oq ortda qoldi", 'Красный первым догнал мяч, белый отстал'],
+    2: ["Qizil darvozaga zarba beradi", 'Красный бьёт по воротам'],
+    3: ["Zarbadan keyin qizil pastki qatorga, oq yuqori qatorga o'tadi. Keyingi juftlik oldinga chiqadi", 'После удара красный уходит в нижнюю колонну, белый в верхнюю. Вперёд выходит следующая пара'],
+    4: ["Murabbiy navbatdagi to'pni oladi, qatorlar oldinga yuradi", 'Тренер берёт следующий мяч, колонны подтягиваются'],
+    5: ["Murabbiy to'pni oldinga uzatadi, ikkinchi juftlik to'p ortidan yuguradi", 'Тренер отдаёт мяч вперёд, вторая пара бежит за ним'],
+    6: ["Bu safar oq birinchi yetib oldi", 'На этот раз первым успел белый'],
+    7: ["Oq darvozaga zarba beradi", 'Белый бьёт по воротам'],
+    8: ["Ular ham qatorlarni almashadi. Mashq shu tartibda davom etadi", 'Они тоже меняются колоннами. Упражнение продолжается так же'],
   },
-  field: [['goal', 176, 55, 'l', 14], ['ball', 84, 51], ['ball', 84, 59]],
+  noteOnly: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+  field: [['goal', 176, 55, 'l', 14], ['ball', 76, 52], ['ball', 76, 58]],
   players: [
     coach(94, 55),
     P('a', 'r', [[104, 38], [118, 46], [134, 52], [140, 52], [[148, 68], [120, 84], [80, 80]]]),

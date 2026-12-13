@@ -1,4 +1,4 @@
-import { ballAt, isLob, isShot, posAt, tracks, type BookScene, type Player, type Pt, type Team } from './scene'
+import { ballAt, isLob, isShot, posAt, steps, tracks, type BookScene, type Player, type Pt, type Team } from './scene'
 
 /**
  * Step-by-step description of a drill, read from its scene data, written as short football
@@ -92,7 +92,12 @@ export function stepLines(sc: BookScene, k: number, lang: Lang): string[] {
   const uz = lang === 'uz'
   const byId = (id: string) => sc.players.find((p) => p.id === id)
   const at = (p: Player, s: number) => posAt(sc, p, s)
-  const dist = (p: Player) => d2(at(p, k), at(p, k + 1))
+  // how far the player really runs in this step: a curved run round a cone back to the start is a long run
+  const dist = (p: Player) => {
+    const st = steps(sc, p)[Math.min(k + 1, sc.steps - 1)]
+    const pts: Pt[] = [at(p, k), ...(Array.isArray(st[0]) ? (st as Pt[]) : [st as Pt])]
+    return pts.slice(1).reduce((s, q, i) => s + d2(pts[i], q), 0)
+  }
   const evs: Ev[] = []
   const withBall = new Set<string>()
   const attack = new Set<Team>()
@@ -231,7 +236,7 @@ function narrateIn(sc: BookScene, lang: Lang): string[][] {
     const note = sc.notes?.[k]?.[i]
     if (note) return sc.noteOnly?.includes(k) ? [cap(note.replace(/\.?$/, '.'))] : [cap(note.replace(/\.?$/, '.')), ...lines]
     // a step where nobody moves: say so, the coach should not wonder whether the animation froze
-    return lines.length ? lines : [["Hamma joyida turadi: to'xtash, keyin harakat davom etadi.", 'Все стоят на месте: пауза, затем движение продолжается.'][i]]
+    return lines.length ? lines : [["O'yinchilar keyingi harakatga tayyorlanadi.", 'Игроки готовятся к следующему действию.'][i]]
   })
 }
 
