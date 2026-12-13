@@ -79,6 +79,7 @@ const d109 = persp([[300, 333], [790, 333], [115, 845], [965, 845]], [25, 18, 17
 const dm = (q: Px) => { const a = d109.pt(q); return ['dummy', a[0], a[1]] as never }
 const bc109: BookScene = {
   ...S, steps: 3,
+  notes: { 0: ["To'pni ustunchalar orasidan uzatadi, manekenni aylanib yuguradi va o'z pasiga yetib zarba beradi.", "Игрок отдаёт мяч между стойками, оббегает манекен, догоняет свой пас и бьёт."] },
   field: [d109.area(''), d109.goal([545, 335], 'd', 16), d109.goal([545, 840], 'u', 16), d109.pole([230, 500]), d109.pole([233, 570]), d109.pole([862, 485]), d109.pole([866, 560]),
     dm([280, 545]), dm([300, 520]), dm([788, 505]), dm([813, 548]), d109.ball([815, 385]), d109.ball([455, 828])],
   players: [

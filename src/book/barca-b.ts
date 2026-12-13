@@ -13,6 +13,7 @@ const SQ: [number, number, number, number] = [55, 8, 145, 102]
 const b44 = persp([[333, 388], [753, 388], [222, 793], [860, 793]], SQ, false)
 const bc44: BookScene = {
   ...S, steps: 7,
+  notes: { 0: ["O'rtadagi o'yinchi qo'riqchidan ajralib chiqib (yolg'on harakat bilan), uzatuvchidan to'p oladi va bir teginishda qaytaradi, keyin keyingi uzatuvchiga ochiladi.", "Игрок в центре уходит от опекуна (ложным движением), получает мяч от подающего и возвращает в одно касание, затем открывается под следующего."] },
   field: [b44.area('cr')],
   players: [
     b44.pl('co', 'c', 'T', [[220, 580]]),
@@ -60,6 +61,7 @@ const bc46: BookScene = {
 const p48 = persp([[298, 325], [785, 325], [120, 775], [962, 775]], [28, 12, 172, 98])
 const bc48: BookScene = {
   ...S, steps: 8,
+  notes: { 0: ["Himoyachi to'pni olsa, xato qilgan o'yinchi bilan almashadi.", "Если защитник отобрал мяч, он меняется с ошибившимся."] },
   field: [p48.area('cr'), p48.zone([290, 475], [800, 475], [230, 580], [855, 580], 'rgba(255,240,120,.18)'),
     p48.line([290, 475], [800, 475]), p48.line([230, 580], [855, 580]), p48.line([355, 360], [730, 360]), p48.line([548, 360], [548, 775])],
   players: [
@@ -82,6 +84,7 @@ const bc48: BookScene = {
 const l49 = persp([[300, 383], [790, 383], [118, 787], [962, 787]], [26, 6, 178, 104])
 const bc49: BookScene = {
   ...S, steps: 6,
+  notes: { 0: ["Birinchi zonada 2×1, keyin 1×1, so'ng darvozabonga qarshi zarba; har himoyachi o'z zonasida qoladi.", "В первой зоне 2×1, затем 1×1 и удар против вратаря; каждый защитник остаётся в своей зоне."] },
   field: [l49.area(''), l49.goal([545, 383], 'd', 16), l49.zone([240, 515], [850, 515], [190, 597], [900, 597], 'rgba(255,240,120,.2)'),
     l49.line([240, 515], [850, 515]), l49.line([190, 597], [900, 597]), l49.line([545, 383], [545, 787])],
   players: [
@@ -128,6 +131,15 @@ const bc52: BookScene = {
 const r56 = persp([[333, 380], [755, 380], [222, 785], [862, 785]], SQ, false)
 const bc56: BookScene = {
   ...S, steps: 4,
+  notes: {
+    0: ["Himoyachi to'pni olsa, xato qilgan o'yinchi bilan almashadi.", "Если защитник отобрал мяч, он меняется с ошибившимся."],
+    3: ["Ko'k 4 to'pni ko'k 3 ga qaytaradi, sariq himoyachi pas yo'lini yopishga yuguradi.", "Синий 4 возвращает мяч синему 3, жёлтый защитник бежит закрыть линию передачи."],
+    4: ["Ko'k 3 ko'k 2 ga uzatadi, sariq unga yaqinlashib bosim beradi.", "Синий 3 отдаёт синему 2, жёлтый подходит и прессингует."],
+    5: ["Ko'k 2 shoshilib ko'k 4 ga uzatadi, sariq pasni kesib oladi.", "Синий 2 торопится отдать синему 4, жёлтый перехватывает передачу."],
+    6: ["Almashish: sariq to'p bilan ko'k 2 ning joyiga chiqadi, xato qilgan ko'k 2 o'rtaga kirib himoyachi bo'ladi.", "Смена: жёлтый с мячом выходит на место синего 2, ошибившийся синий 2 уходит в центр и становится защитником."],
+    7: ["Yangi rondo: sariq endi hujumchi sifatida ko'k 3 ga uzatadi, ko'k 2 bosim beradi.", "Новое рондо: жёлтый теперь в атаке отдаёт синему 3, синий 2 прессингует."],
+  },
+  noteOnly: [3, 4, 5, 6, 7],
   field: [r56.area('cr'), r56.ball([215, 608])],
   players: [
     r56.pl('nx', 'b', undefined, [[238, 545]], true),
@@ -143,6 +155,7 @@ const bc56: BookScene = {
 const r59 = persp([[333, 375], [755, 375], [222, 790], [860, 790]], SQ, false)
 const bc59: BookScene = {
   ...S, steps: 4,
+  notes: { 0: ["Ikki himoyachi orasidan o'tgan chiziqni yoruvchi pas 1 ochko beradi.", "Разрезающая передача между двумя защитниками приносит 1 очко."] },
   field: [r59.area('cr'), r59.ball([215, 608])],
   players: [
     r59.pl('nx', 'b', undefined, [[237, 545]], true),
@@ -194,6 +207,7 @@ const bc62: BookScene = {
 const r67 = persp([[348, 395], [748, 395], [135, 780], [950, 780]], [40, 6, 160, 104], false)
 const bc67: BookScene = {
   ...S, steps: 9,
+  notes: { 0: ["Tashqarida 10 ta pas 1 ochko beradi; to'pni markaziy kvadratga olib kirish yoki u yerdagi sherikka pas berish ham 1 ochko.", "10 передач по кругу — 1 очко, вход с мячом в центральный квадрат или пас партнёру туда — тоже 1 очко."] },
   field: [r67.area('cb'), r67.sub([455, 482], [640, 482], [420, 640], [680, 640], 'cy'), r67.ball([170, 515])],
   players: [
     r67.pl('co', 'c', 'T', [[205, 490]]),
@@ -212,6 +226,7 @@ const bc67: BookScene = {
 const r69 = persp([[348, 388], [758, 388], [135, 775], [950, 775]], [26, 8, 174, 102])
 const bc69: BookScene = {
   ...S, steps: 7,
+  notes: { 0: ["Markaziy kvadratga pas berish yoki to'p olib kirish 1 ochko beradi.", "Пас или вход с мячом в центральный квадрат — 1 очко."] },
   field: [r69.area('cb'), r69.zone([348, 388], [758, 388], [338, 415], [768, 415], 'rgba(255,255,255,.18)'), r69.zone([150, 720], [940, 720], [135, 775], [950, 775], 'rgba(255,255,255,.18)'),
     r69.sub([460, 495], [640, 495], [425, 608], [662, 608], 'cr')],
   players: [
@@ -253,6 +268,7 @@ const bc78: BookScene = {
 const r80 = persp([[300, 333], [735, 333], [118, 708], [960, 708]], [40, 6, 160, 104], false)
 const bc80: BookScene = {
   ...S, steps: 10,
+  notes: { 0: ["4×4 va ikki erkin joker: maqsad to'pni iloji boricha uzoq ushlab turish.", "4×4 и два свободных джокера: цель — как можно дольше удерживать мяч."] },
   field: [r80.area('cr'), r80.ball([862, 500]), r80.zone([235, 450], [385, 450], [235, 535], [385, 535], 'rgba(255,255,255,.16)'), r80.zone([235, 578], [385, 578], [235, 665], [385, 665], 'rgba(255,255,255,.16)'), r80.zone([722, 482], [876, 482], [722, 578], [876, 578], 'rgba(255,255,255,.16)')],
   players: [
     r80.pl('co', 'c', 'T', [[870, 465]]),
@@ -273,6 +289,17 @@ const bc80: BookScene = {
 export const BC_B: Record<string, BookScene> = { 'bc-44': bc44, 'bc-46': bc46, 'bc-48': bc48, 'bc-49': bc49, 'bc-52': bc52, 'bc-56': bc56, 'bc-59': bc59, 'bc-62': bc62, 'bc-67': bc67, 'bc-69': bc69, 'bc-78': bc78, 'bc-80': bc80 }
 export const MORE_BC_B: Record<string, More> = {
   'bc-44': more44,
+  // book rule: the defender wins the ball and swaps with the player who lost it
+  'bc-56': {
+    n: 5,
+    p: {
+      b1: [[62, 52], [62, 50], [68, 52], [96, 54], [98, 48]],
+      b2: [[112, 16], [110, 16], [110, 18], [112, 16], [112, 16]],
+      b3: [[141, 80], [140, 82], [138, 84], [140, 82], [140, 82]],
+      d: [[122, 40], [80, 48], [92, 60], [64, 52], [62, 50]],
+    },
+    b: [['b2', 'b1', 'd', 'd', 'b2']],
+  },
   // the pair swaps roles and attacks again
   'bc-49': replay(bc49, { a1: 'a2', a2: 'a1', x1: 'x2', x2: 'x1' }),
   // the next 5 passes, then two other players break out for the 2v1

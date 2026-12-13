@@ -14,6 +14,7 @@ const SQ: [number, number, number, number] = [55, 8, 145, 102]
 const h15 = persp([[285, 335], [803, 335], [125, 838], [960, 838]], SQ, false)
 const bc15: BookScene = {
   ...S, steps: 4,
+  notes: { 0: ["To'p bilan yurish mumkin emas; raqib uzatishni ilib olsa, to'p unga o'tadi.", "Бегать с мячом нельзя; при перехвате мяч переходит сопернику."] },
   field: [h15.area('cr')],
   players: [
     h15.pl('co', 'c', 'T', [[168, 575]]),
@@ -39,6 +40,7 @@ const pairs16: [number, [number, number], [number, number], boolean][] = [
 ]
 const bc16: BookScene = {
   ...S, steps: 2,
+  notes: { 0: ["Avval qo'lda tashlab, keyin faqat oyoq, son va bosh bilan o'ynaladi.", "Сначала подбрасывают руками, затем только ногой, бедром и головой."] },
   field: [t16.line([370, 375], [300, 812], false), t16.line([695, 375], [767, 812], false),
     t16.cone([357, 470], 'r'), t16.cone([340, 568], 'r'), t16.cone([320, 688], 'r'), t16.cone([727, 568], 'r'), t16.cone([745, 688], 'r')],
   players: [
@@ -247,6 +249,7 @@ const bc35: BookScene = {
 const c37 = persp([[283, 333], [803, 333], [122, 838], [963, 838]], SQ, false)
 const bc37: BookScene = {
   ...S, steps: 3,
+  notes: { 0: ["Raqibni quvib yetgan o'yinchi 1 ochko oladi.", "Кто догнал соперника, получает 1 очко."] },
   field: [c37.area(''), c37.cone([325, 402], 'y'), c37.cone([403, 370], 'y'), c37.cone([685, 370], 'w'), c37.cone([760, 400], 'w'),
     c37.cone([237, 733], 'r'), c37.cone([315, 775], 'r'), c37.cone([772, 778], 'y'), c37.cone([848, 738], 'y')],
   players: [
@@ -282,6 +285,7 @@ const bc38: BookScene = {
 const j40 = persp([[283, 325], [803, 325], [122, 833], [962, 833]], SQ, false)
 const bc40: BookScene = {
   ...S, steps: 11, speed: 1.1,
+  notes: { 0: ["Gol to'pni darvozacha orqali yoki chiziqdan olib o'tib uriladi.", "Гол засчитывается за проводку мяча через воротца или за линию."] },
   field: [j40.area('cr')],
   players: [
     j40.pl('co', 'c', 'T', [[183, 490]]),
