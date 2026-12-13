@@ -60,9 +60,12 @@ function numberPlayers(sc: BookScene): BookScene {
   for (const p of field) teams.set(p.t, [...(teams.get(p.t) ?? []), p])
   const label = new Map<string, string>()
   for (const [, ps] of teams) {
-    if (ps.length < 2 || ps.some((p) => p.l)) continue
+    // role letters / numbers from the book stay; their unlabelled team-mates (the queue) continue the numbering
+    const free = ps.filter((p) => !p.l)
+    if (ps.length < 2 || !free.length) continue
+    const top = Math.max(0, ...ps.map((p) => (p.l && /^\d+$/.test(p.l) ? Number(p.l) : 0)))
     const st = (p: (typeof ps)[number]): Pt => { const s = p.p[0]; return (Array.isArray(s[0]) ? (s as Pt[])[(s as Pt[]).length - 1] : s) as Pt }
-    ;[...ps].sort((a, b) => st(a)[0] - st(b)[0] || st(a)[1] - st(b)[1]).forEach((p, i) => label.set(p.id, String(i + 1)))
+    ;[...free].sort((a, b) => st(a)[0] - st(b)[0] || st(a)[1] - st(b)[1]).forEach((p, i) => label.set(p.id, String(top + i + 1)))
   }
   return label.size ? { ...sc, players: sc.players.map((p) => (label.has(p.id) ? { ...p, l: label.get(p.id) } : p)) } : sc
 }
