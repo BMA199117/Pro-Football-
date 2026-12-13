@@ -1469,7 +1469,9 @@ th { font-size: 12.5px }
 
 /* tab switch: the new page settles in from slightly below */
 @keyframes pf-enter { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
-.wrap { animation: pf-enter .32s var(--ease-out) both }
+/* tab switch stays light: no blank flash, only a short settle */
+@keyframes pf-page { from { opacity: .55; transform: translateY(4px) } to { opacity: 1; transform: none } }
+.wrap { animation: pf-page .18s var(--ease-out) both }
 
 /* signature moment: today's session card arrives, its phase bar fills left to right */
 @keyframes pf-fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
@@ -1490,10 +1492,10 @@ th { font-size: 12.5px }
 .cards > :nth-child(n+6), .list > :nth-child(n+6) { animation-delay: .15s }
 
 /* press feedback: controls give under the finger */
-.btn, .hm-quick button, .hm-week button, .nav button, .modal-x, .libtabs button, .ages button, .filters button { transition: background-color .15s, border-color .15s, color .15s, transform .12s var(--ease-out) }
+.btn, .hm-quick button, .hm-week button, .modal-x, .libtabs button, .ages button, .filters button { transition: background-color .15s, border-color .15s, color .15s, transform .12s var(--ease-out) }
 .btn:active, .hm-quick button:active, .hm-week button:active, .modal-x:active, .libtabs button:active, .ages button:active, .filters button:active { transform: scale(.97) }
-.nav button:active svg { transform: scale(.92) }
-.nav button svg { transition: background-color .2s var(--ease-out), transform .12s var(--ease-out) }
+/* menu: the active pill switches instantly, never two pills at once */
+.nav button, .nav button svg { transition: none !important }
 
 /* hover: the child moves, the surface stays put */
 .hm-quick svg { transition: transform .2s var(--ease-out) }
@@ -1514,5 +1516,5 @@ th { font-size: 12.5px }
 @media (prefers-reduced-motion: reduce) {
   .wrap, .hm-today, .cards > *, .list > *, .modal, .confirm[open] > button { animation-name: pf-fade !important; animation-duration: .15s !important }
   .hm-bar i, .hm-week .on i { animation: none !important }
-  .btn:active, .hm-quick button:active, .hm-week button:active, .modal-x:active, .nav button:active svg, .hm-quick button:hover svg, .card:hover img, .card:hover .thumb { transform: none !important }
+  .btn:active, .hm-quick button:active, .hm-week button:active, .modal-x:active, .hm-quick button:hover svg, .card:hover img, .card:hover .thumb { transform: none !important }
 }
