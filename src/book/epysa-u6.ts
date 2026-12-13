@@ -11,6 +11,13 @@ const coach = (x = 14, y = 55): Player => ({ id: 'co', t: 'c', p: [[x, y]], l: '
 // Week 1 + 5 · All the surfaces – everyone dribbles freely, coach calls the part of the foot
 const surfaces: BookScene = {
   steps: 3, speed: 1.5,
+  notes: {
+    0: ["Har kimda to'p. Murabbiy «ichki tomoni!» deydi: bolalar to'pni faqat oyoqning ichki tomoni bilan olib yuradi", "У каждого мяч. Тренер говорит «внутренней!»: дети ведут мяч только внутренней стороной стопы"],
+    1: ["Murabbiy «tashqi tomoni!» deydi: endi tashqi tomoni bilan olib yuradi", "Тренер говорит «внешней!»: теперь ведут внешней стороной"],
+    2: ["«Tagi!»: to'pni oyoq tagi bilan yumalatib yuradi", "«Подошвой!»: катят мяч подошвой"],
+    3: ["«Tovoni!» yoki «uchi!»: har safar boshqa qism bilan. Avval sekin, keyin tezroq", "«Пяткой!» или «носком!»: каждый раз другой частью. Сначала медленно, потом быстрее"],
+  },
+  noteOnly: [0, 1, 2, 3],
   field: [AREA],
   players: [
     coach(),
@@ -42,9 +49,21 @@ const redLight: BookScene = {
 // Week 1 + 4 · Slot machine match-ups – coach plays a ball in and calls numbers
 const slot: BookScene = {
   steps: 5, speed: 1.2,
-  field: [['area', 44, 8, 140, 94], ['goal', 114, 8, 'd', 18], ['goal', 114, 102, 'u', 18], ['cones', 'r', [44, 8, 184, 8, 44, 102, 184, 102]], ['ball', 34, 52], ['ball', 37, 56], ['ball', 32, 57]],
+  notes: {
+    0: ["Ikki jamoa murabbiyning ikki tomonida qatorda, har bolaning raqami bor. Murabbiy to'pni maydonga tashlab «Bir!» deydi: ikkala 1-raqam yugurib chiqadi", "Две команды в колоннах по обе стороны от тренера, у каждого номер. Тренер вбрасывает мяч и кричит «Один!»: оба первых номера выбегают"],
+    1: ["Qizil 1 to'pga birinchi yetib, darvoza tomon olib boradi, oq 1 unga bosim beradi", "Красный 1 первым у мяча и ведёт к воротам, белый 1 давит на него"],
+    2: ["Qizil 1 darvozaga yaqinlashadi", "Красный 1 подходит к воротам"],
+    3: ["Qizil 1 kichik darvozaga gol uradi", "Красный 1 забивает в малые ворота"],
+    4: ["Gol: 1-raqamlar tez qatorga qaytadi, murabbiy yangi to'pni oladi", "Гол: первые номера быстро возвращаются в колонны, тренер берёт новый мяч"],
+    5: ["Murabbiy «Ikki!» deb to'pni tashlaydi, 2-raqamlar yugurib chiqadi", "Тренер кричит «Два!» и вбрасывает мяч, выбегают вторые номера"],
+    6: ["Qizil 2 to'pga birinchi yetdi, oq 2 unga bosim beradi", "Красный 2 первым у мяча, белый 2 давит на него"],
+    7: ["Qizil 2 darvozaga yaqinlashadi", "Красный 2 подходит к воротам"],
+    8: ["Gol. Keyin murabbiy ikki-uch raqamni birga aytib, 2×1, 2×2 yoki 3×3 o'ynatadi", "Гол. Потом тренер называет сразу два-три номера: 2×1, 2×2 или 3×3"],
+  },
+  noteOnly: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+  field: [['area', 44, 8, 140, 94], ['goal', 114, 8, 'd', 18], ['goal', 114, 102, 'u', 18], ['cones', 'r', [44, 8, 184, 8, 44, 102, 184, 102]], ['ball', 22, 50], ['ball', 19, 55], ['ball', 24, 58]],
   players: [
-    { id: 'co', t: 'c', l: 'T', p: [[36, 48]] },
+    { id: 'co', t: 'c', l: 'T', p: [[38, 52]] },
     { id: 'r1', t: 'r', l: '1', p: [[30, 34], [[50, 28], [76, 40]], [96, 62], [112, 82]] },
     { id: 'r2', t: 'r', l: '2', p: [[22, 26]] },
     { id: 'r3', t: 'r', l: '3', p: [[14, 18]] },
@@ -58,6 +77,13 @@ const slot: BookScene = {
 // Week 2 · Spell your name / paint the grass – dribble letters and shapes
 const spell: BookScene = {
   steps: 3, speed: 1.9,
+  notes: {
+    0: ["Har kimda to'p: bolalar to'p bilan maydonda o'z ismining harflarini «yozadi»", "У каждого мяч: дети «пишут» мячом буквы своего имени"],
+    1: ["Burilishlarda oyoqning turli qismidan foydalanadi", "На поворотах работают разными частями стопы"],
+    2: ["Yoki maysani «bo'yaydi»: maydonning har burchagiga borib chiqadi", "Или «красят» траву: заглядывают в каждый угол площадки"],
+    3: ["Avval sekin, keyin tezroq", "Сначала медленно, потом быстрее"],
+  },
+  noteOnly: [0, 1, 2, 3],
   field: [AREA],
   players: [
     coach(),
@@ -76,6 +102,15 @@ const spell: BookScene = {
 // Week 2 · Kick the coach – pass into the coaches below the knee
 const kickCoach: BookScene = {
   steps: 4, speed: 1.2,
+  notes: {
+    0: ["Har kimda to'p, bolalar olib yuradi. Ikki murabbiy maydonda yuradi", "У каждого мяч, дети ведут. Два тренера ходят по площадке"],
+    1: ["Bolalar murabbiyga pas berib, oyog'iga tizzadan pastga tegizadi: har tegish bitta ochko", "Дети пасом попадают тренеру в ноги ниже колена: каждое попадание — очко"],
+    2: ["Murabbiylar yangi joyga qochadi", "Тренеры убегают на новое место"],
+    3: ["Bolalar to'plarini olib, murabbiylar tomon yo'l oladi", "Дети забирают мячи и идут к тренерам"],
+    4: ["Murabbiyga yaqinlashadi", "Подходят ближе к тренеру"],
+    5: ["Yana pas: tekkan har to'p ochko. Vaqtga o'ynab, hisob yuritiladi", "Снова пас: каждое попадание — очко. Играем на время и ведём счёт"],
+  },
+  noteOnly: [0, 1, 2, 3, 4, 5],
   field: [AREA],
   players: [
     { id: 'c1', t: 'c', l: 'T', p: [[128, 30], [128, 30], [128, 30], [160, 24]] },
@@ -100,6 +135,13 @@ const kickCoach: BookScene = {
 // Week 2 · Ball tag – hit another player's ball with a pass
 const ballTag: BookScene = {
   steps: 3, speed: 1.3,
+  notes: {
+    0: ["Har kimda to'p. Oq 1, qizil 2 va qizil 3 o'z to'pi bilan boshqa bolaning to'piga pas berib tegizmoqchi", "У каждого мяч. Белый 1, красные 2 и 3 пасом пытаются попасть своим мячом в чужой мяч"],
+    1: ["To'pi nishonga olingan bolalar to'pini olib qochadi", "Те, в чей мяч целятся, уводят его ведением"],
+    2: ["Bolalar o'z to'pini olishga yuguradi", "Дети бегут за своими мячами"],
+    3: ["Va keyingi o'yinchining to'piga pas beradi. Hammaning to'piga tegmaguncha bitta bolaning to'piga ikki marta tegizib bo'lmaydi", "И пасуют в мяч следующего игрока. В мяч одного игрока нельзя попадать дважды, пока не попал во все"],
+  },
+  noteOnly: [0, 1, 2, 3],
   field: [AREA],
   players: [
     coach(),
@@ -135,6 +177,14 @@ const bodyPart: BookScene = {
 // Week 3 · Cone destruction – breakers (pairs, one ball) knock cones, builders stand them up
 const coneDestruction: BookScene = {
   steps: 4, speed: 1.2,
+  notes: {
+    0: ["Qizil juftliklar «buzuvchilar»: bitta to'p bilan konus tomon boradi. Oqlar «quruvchilar», ularda to'p yo'q", "Красные пары — «разрушители»: идут к фишкам с одним мячом. Белые — «строители», без мяча"],
+    1: ["Juftlik o'zaro pas oshirib konusga yaqinlashadi", "Пара передачами подходит к фишке"],
+    2: ["Pas yoki zarba bilan konusni yiqitadi. Oq quruvchi yiqilgan konusni tiklashga yuguradi", "Пасом или ударом сбивают фишку. Белый строитель бежит её поднять"],
+    3: ["Buzuvchilar keyingi konusga yo'l oladi, quruvchilar to'pni urib yuborishga urinadi", "Разрушители идут к следующей фишке, строители пытаются выбить мяч"],
+    4: ["Maqsad: hamma konus bir vaqtda yiqilgan bo'lsin", "Цель: чтобы все фишки лежали одновременно"],
+  },
+  noteOnly: [0, 1, 2, 3, 4],
   field: [AREA, ['cones', 'y', [62, 24, 92, 40, 128, 22, 150, 46, 66, 60, 104, 62, 140, 76, 54, 88, 112, 92]]],
   players: [
     coach(),
@@ -158,6 +208,13 @@ const coneDestruction: BookScene = {
 // Week 3 · Cone maze – race across without touching a cone
 const maze: BookScene = {
   steps: 3, speed: 1.6,
+  notes: {
+    0: ["Hamma bir chiziqda to'p bilan. «Boshla!»: konuslarga tegmasdan narigi tomonga o'tish kerak", "Все с мячом на одной линии. «Старт!»: нужно пройти на другую сторону, не задев фишки"],
+    1: ["Bolalar konuslar orasidan ehtiyot bo'lib o'tadi", "Дети аккуратно проходят между фишками"],
+    2: ["Narigi chiziqda burilib, orqaga qaytadi", "На другой линии разворачиваются и идут обратно"],
+    3: ["Konusga tekkan bola ogohlantirish oladi, uchinchisidan keyin chetda mashq qilib qaytadi", "Задевший фишку получает предупреждение, после третьего выполняет упражнение у края и возвращается"],
+  },
+  noteOnly: [0, 1, 2, 3],
   field: [AREA, ['cones', 'o', [64, 34, 80, 28, 96, 36, 112, 26, 128, 34, 146, 28, 58, 50, 74, 46, 90, 54, 108, 46, 122, 52, 140, 46, 156, 52, 68, 66, 86, 70, 104, 64, 120, 70, 138, 64, 154, 70]]],
   players: [
     coach(14, 40),
@@ -171,6 +228,13 @@ const maze: BookScene = {
 // Week 4 · Gates dribble – go through as many gates as you can in a minute
 const gates: BookScene = {
   steps: 3, speed: 1.5,
+  notes: {
+    0: ["Har kimda to'p. Maydonda konus darvozachalar: bir daqiqada nechtasidan o'tishni sanaydi", "У каждого мяч. На поле воротца из фишек: считают, сколько воротец пройдут за минуту"],
+    1: ["Darvozachadan o'tgach, keyingisiga yo'l oladi", "Пройдя воротца, идут к следующим"],
+    2: ["Bir darvozachadan ketma-ket ikki marta o'tib bo'lmaydi", "Нельзя проходить одни воротца два раза подряд"],
+    3: ["Variant: faqat o'ng yoki chap oyoq, ichki tomon yoki oyoq ustki qismi bilan", "Вариант: только правой или левой, внутренней стороной или подъёмом"],
+  },
+  noteOnly: [0, 1, 2, 3],
   field: [AREA, ['cones', 'y', [58, 30, 64, 24, 96, 24, 104, 24, 140, 20, 140, 28, 76, 52, 84, 56, 122, 48, 122, 56, 152, 50, 158, 56, 52, 72, 52, 80, 100, 82, 108, 82, 140, 80, 146, 74]]],
   players: [
     coach(),
@@ -187,6 +251,14 @@ const gates: BookScene = {
 const base = (x: number, y: number): Item => ['cones', 'b', [x - 4, y + 3, x + 4, y + 3, x, y - 4]]
 const baseTag: BookScene = {
   steps: 4, speed: 1.2,
+  notes: {
+    0: ["Sariqlar quvlovchi, ularda to'p yo'q. Qolganlar to'p bilan. Konuslardan 4 ta «uycha»: uychada ushlab bo'lmaydi", "Жёлтые водят, они без мяча. Остальные с мячом. Из фишек 4 «домика»: в домике салить нельзя"],
+    1: ["Qizil 1 uychaga kiradi: undagi oq 1 chiqishi kerak, uychada faqat bitta bola turadi", "Красный 1 заходит в домик: белый 1 должен выйти, в домике только один"],
+    2: ["Oq 1 yangi joy izlaydi, quvlovchilar unga yaqinlashadi", "Белый 1 ищет новое место, водящие приближаются"],
+    3: ["Quvlovchilar uychadan tashqaridagilarni quvlaydi", "Водящие ловят тех, кто вне домиков"],
+    4: ["Ushlangan bola chetda to'p bilan mashq qilib qaytadi. Asta-sekin uychalar kamaytiriladi", "Пойманный выполняет упражнение с мячом у края и возвращается. Постепенно домиков становится меньше"],
+  },
+  noteOnly: [0, 1, 2, 3, 4],
   field: [AREA, base(64, 30), base(140, 26), base(66, 82), base(146, 80)],
   players: [
     coach(14, 30),
@@ -203,6 +275,14 @@ const baseTag: BookScene = {
 // Week 5 · Sharks & minnows – cross the deep-water channel without losing the ball
 const sharks: BookScene = {
   steps: 4, speed: 1.3,
+  notes: {
+    0: ["Baliqchalar (oqlar) to'p bilan «chuqur suv» kanali tomon yuradi. Akulalar (qizillar) faqat kanal ichida yuradi", "Рыбки (белые) с мячом идут к каналу «глубокая вода». Акулы (красные) ходят только внутри канала"],
+    1: ["Baliqchalar kanaldan o'tishga urinadi, qizil 1 oq 2 ning to'pini oladi", "Рыбки пытаются переплыть канал, красный 1 отбирает мяч у белого 2"],
+    2: ["Akula to'pni kanaldan tashqariga urib chiqaradi. Qolganlar narigi tomonga o'tib oldi", "Акула выбивает мяч за пределы. Остальные переплыли"],
+    3: ["To'pini yo'qotgan oq 2 ham akulaga aylanib, kanalga kiradi", "Белый 2, потерявший мяч, становится акулой и заходит в канал"],
+    4: ["Baliqchalar orqaga kanal orqali o'tadi. To'p bilan qolgan oxirgi bola g'olib", "Рыбки плывут обратно через канал. Последний с мячом — победитель"],
+  },
+  noteOnly: [0, 1, 2, 3, 4],
   field: [AREA, ['line', 30, 46, 170, 46, true], ['line', 30, 62, 170, 62, true], ['cones', 'y', [30, 46, 30, 62, 170, 46, 170, 62, 100, 46, 100, 62]], ['zone', 30, 46, 140, 16, 'rgba(40,110,200,.22)']],
   players: [
     coach(14, 30),
@@ -220,6 +300,15 @@ const sharks: BookScene = {
 // Week 5 · Pacman – Pacman passes into a player's legs, who then becomes Pacman
 const pacman: BookScene = {
   steps: 4, speed: 1.25,
+  notes: {
+    0: ["Ikki Pakmen (P) to'p bilan yurib, boshqalarning oyog'iga tizzadan pastga pas beradi: qizil 1 va oq 1 ga tegdi", "Два Пакмена (P) с мячом пасуют другим в ноги ниже колена: попали в красного 1 и белого 1"],
+    1: ["To'p tekkan qizil 1 va oq 1 doira tomon yuguradi", "Красный 1 и белый 1 бегут к кругу с мячами"],
+    2: ["Ular doiradan to'p oladi: endi ular ham Pakmen", "Они берут мяч из круга: теперь они тоже Пакмены"],
+    3: ["Yangi Pakmenlar to'p bilan boshqalar tomon yuradi", "Новые Пакмены ведут мяч к остальным"],
+    4: ["Ular yugurayotgan bolalarga yaqinlashadi", "Они приближаются к бегущим"],
+    5: ["Pas oyoqqa tegdi: tegilgan bola doiraga to'p olishga yuguradi. Oxirgi qolgan bola g'olib", "Пас попал в ноги: этот игрок бежит к кругу за мячом. Последний оставшийся побеждает"],
+  },
+  noteOnly: [0, 1, 2, 3, 4, 5],
   field: [['line', 30, 8, 170, 8], ['line', 30, 8, 30, 102], ['line', 170, 8, 170, 102], ['circle', 42, 44, 10], ['cones', 'y', [42, 33, 52, 44, 42, 55, 32, 44]], ['ball', 38, 41], ['ball', 44, 40], ['ball', 40, 47], ['ball', 46, 46]],
   players: [
     coach(14, 60),
