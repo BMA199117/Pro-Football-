@@ -127,8 +127,16 @@ export function extend(sc: BookScene, m: More): BookScene {
   const n0 = sc.steps, n = n0 + m.n
   const players = sc.players.map((p) => (m.p[p.id] ? { ...p, p: [...pad(p.p, n0), ...m.p[p.id]] } : p))
   const old = sc.balls ?? []
+  // the continuation plays with its own ball(s): a book ball it does not mention stays where the book left it,
+  // on the ground, instead of going off with its last owner (two balls at one player's feet read as nonsense)
+  const ownBalls = (m.b ?? []).some((t) => t.length)
   const balls = [...old, ...(m.b ?? []).slice(old.length).map(() => [] as BallStep[])].map((t, i) => {
-    const base = i < old.length ? pad(t, n0) : (Array(n0).fill(0) as BallStep[])
+    let base = i < old.length ? pad(t, n0) : (Array(n0).fill(0) as BallStep[])
+    const last = base[n0 - 1]
+    if (i < old.length && ownBalls && !m.b?.[i]?.length && typeof last === 'string' && m.p[last]) {
+      const pl = sc.players.find((p) => p.id === last)
+      if (pl) base = [...base, end(pad(pl.p, n0)[n0 - 1])]
+    }
     return m.b?.[i]?.length ? [...base, ...m.b[i]] : base
   })
   return { ...sc, steps: n, book: sc.book ?? n0, players, balls }
@@ -279,16 +287,114 @@ export function spread(list: { p: Player; at: Pt }[], gap: number) {
 
 const ease = (f: number) => (f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2)
 const clamp = (f: number) => Math.max(0, Math.min(1, f))
+/** Cubic Hermite from 0 to 1 with start and end slopes m0, m1 (0 = at rest, 1 = steady speed). */
+const hermite = (x: number, m0: number, m1: number) => {
+  const x2 = x * x, x3 = x2 * x
+  return (x3 - 2 * x2 + x) * m0 + (3 * x2 - 2 * x3) + (x3 - x2) * m1
+}
 
-export interface Frame { players: { p: Player; at: Pt }[]; balls: Pt[]; trails: [Pt, Pt, boolean][] }
+/**
+ * Catmull–Rom through pts; before/after are the neighbouring points of the previous and next
+ * run, so a player who keeps running bends into the next run instead of turning on the spot.
+ */
+function smoothG(pts: Pt[], before?: Pt, after?: Pt): Pt[] {
+  const arr = [...(before ? [before] : []), ...pts, ...(after ? [after] : [])]
+  const from = before ? 1 : 0, to = from + pts.length - 1
+  const out: Pt[] = []
+  for (let i = from; i < to; i++) {
+    const p0 = arr[Math.max(0, i - 1)], p1 = arr[i], p2 = arr[i + 1], p3 = arr[Math.min(arr.length - 1, i + 2)]
+    const n = Math.max(10, Math.ceil(dist(p1, p2) / 2))
+    for (let j = 0; j < n; j++) {
+      const t = j / n, t2 = t * t, t3 = t2 * t
+      const f = (a: number, b: number, c: number, d: number) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3)
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])])
+    }
+  }
+  out.push(pts[pts.length - 1])
+  return out
+}
+const pathLen = (pts: Pt[]) => { let l = 0; for (let i = 1; i < pts.length; i++) l += dist(pts[i - 1], pts[i]); return l }
 
-/** Positions of players and balls at time t (0 … steps-1). */
-export function frameAt(sc: BookScene, t: number): Frame {
+/** One player's run in one step: the path, its length and the start/end slopes of the speed curve. */
+interface Leg { pts: Pt[]; len: number; m0: number; m1: number }
+const LEGS = new WeakMap<BookScene, Map<string, Leg[][]>>()
+
+/**
+ * Runs of every player, step by step. Without flow each run starts and ends at rest (the arrows view
+ * pauses between steps). With flow (seconds per step) a player who runs on in the next step keeps
+ * his speed across the step boundary and his path bends smoothly into the next run.
+ */
+function legs(sc: BookScene, flow?: number[]): Leg[][] {
+  let byKey = LEGS.get(sc)
+  if (!byKey) { byKey = new Map(); LEGS.set(sc, byKey) }
+  const key = flow ? flow.map((x) => x.toFixed(3)).join(',') : ''
+  const hit = byKey.get(key)
+  if (hit) return hit
+  const n = sc.steps - 1
+  const res = sc.players.map((p) => {
+    const rs = Array.from({ length: n }, (_, k) => route(sc, p, k))
+    const moving = rs.map((r) => dist(r[0], r[r.length - 1]) > 1.5 || r.length > 2)
+    const out: Leg[] = rs.map((r, k) => {
+      const before = flow && k > 0 && moving[k - 1] && moving[k] ? rs[k - 1][rs[k - 1].length - 2] : undefined
+      const after = flow && k < n - 1 && moving[k + 1] && moving[k] ? rs[k + 1][1] : undefined
+      const pts = flow ? smoothG(r, before, after) : smooth(r)
+      return { pts, len: pathLen(pts), m0: 0, m1: 0 }
+    })
+    if (flow) {
+      for (let k = 1; k < n; k++) {
+        const a = out[k - 1], b = out[k]
+        if (!moving[k - 1] || !moving[k] || a.len < 1.5 || b.len < 1.5) continue
+        // carry the slower of the two speeds through the boundary, less on a sharp turn
+        const ta = a.pts.slice(-2), tb = b.pts.slice(0, 2)
+        const da = dist(ta[0], ta[1]) || 1, db = dist(tb[0], tb[1]) || 1
+        const cos = ((ta[1][0] - ta[0][0]) * (tb[1][0] - tb[0][0]) + (ta[1][1] - ta[0][1]) * (tb[1][1] - tb[0][1])) / (da * db)
+        const v = Math.min(a.len / flow[k - 1], b.len / flow[k]) * Math.max(0, cos)
+        a.m1 = Math.min(2, (v * flow[k - 1]) / a.len)
+        b.m0 = Math.min(2, (v * flow[k]) / b.len)
+      }
+    }
+    return out
+  })
+  byKey.set(key, res)
+  return res
+}
+
+/** Where player i is at fraction raw of step k (before players are spread apart). */
+function legAt(sc: BookScene, L: Leg[][], i: number, k: number, raw: number, flow?: number[]): Pt {
+  const p = sc.players[i]
+  if (k >= sc.steps - 1) return posAt(sc, p, sc.steps - 1)
+  const g = L[i][k]
+  const u = flow ? clamp(hermite(raw, g.m0, g.m1)) : ease(raw)
+  return along(g.pts, u)
+}
+
+/** Facing that turns smoothly from one step's direction to the next. */
+function facingAt(sc: BookScene, p: Player, k: number, raw: number): Pt {
+  const a = facing(sc, p, k)
+  if (k >= sc.steps - 1) return a
+  const b = facing(sc, p, k + 1), e = ease(raw)
+  const x = a[0] + (b[0] - a[0]) * e, y = a[1] + (b[1] - a[1]) * e, d = Math.hypot(x, y)
+  return d > 0.2 ? [x / d, y / d] : e < 0.5 ? a : b
+}
+
+export interface Frame {
+  players: { p: Player; at: Pt }[]
+  balls: Pt[]
+  trails: [Pt, Pt, boolean][]
+  /** the same balls for a 3D view: position on the ground and height (a lofted ball flies straight, up in the air) */
+  balls3: { at: Pt; h: number }[]
+}
+
+/**
+ * Positions of players and balls at time t (0 … steps-1).
+ * flow: seconds each step lasts; given, players run on through step boundaries without stopping.
+ */
+export function frameAt(sc: BookScene, t: number, flow?: number[]): Frame {
   const k = Math.max(0, Math.min(Math.floor(t), sc.steps - 1))
   const raw = k >= sc.steps - 1 ? 0 : clamp(t - k)
-  const f = ease(raw)
+  const L = legs(sc, flow)
   const trs0 = tracks(sc)
-  const players = sc.players.map((p) => ({ p, at: k >= sc.steps - 1 ? posAt(sc, p, k) : along(smooth(route(sc, p, k)), f) }))
+  const players = sc.players.map((p, i) => ({ p, at: legAt(sc, L, i, k, raw, flow) }))
   // players who stand still in this step stay alive: defenders edge toward the ball,
   // team-mates step sideways to open an angle (back on their mark by the end of the step)
   if (k < sc.steps - 1 && raw > 0 && raw < 1) {
@@ -304,33 +410,46 @@ export function frameAt(sc: BookScene, t: number): Frame {
       if (trs0.some((tr) => tr[k] === p.id || tr[k + 1] === p.id)) continue
       const b = ballNow.reduce((m, q) => (dist(q, x.at) < dist(m, x.at) ? q : m))
       const d = dist(b, x.at)
-      if (d < 4 || d > 55) continue
+      if (d < 4 || d > 35) continue
       const u: Pt = [(b[0] - x.at[0]) / d, (b[1] - x.at[1]) / d]
       const side = (p.id.charCodeAt(p.id.length - 1) % 2 ? 1 : -1)
-      const v: Pt = team && p.t === team ? [-u[1] * side * 1.8, u[0] * side * 1.8] : [u[0] * 2.4, u[1] * 2.4]
+      const v: Pt = team && p.t === team ? [-u[1] * side * 0.9, u[0] * side * 0.9] : [u[0] * 1.3, u[1] * 1.3]
       x.at = [x.at[0] + v[0] * bump, x.at[1] + v[1] * bump]
     }
   }
   spread(players, GAP * (sc.ps ?? 1))
   const atOf = (id: string) => players.find((x) => x.p.id === id)?.at
-  const balls: Pt[] = [], trails: [Pt, Pt, boolean][] = []
+  const balls: Pt[] = [], trails: [Pt, Pt, boolean][] = [], balls3: { at: Pt; h: number }[] = []
   for (const tr of tracks(sc)) {
     const b0 = tr[k], b1 = tr[Math.min(k + 1, sc.steps - 1)]
     if (typeof b0 === 'string' && b0 === b1) {
       const pl = owner(sc, b0), at = atOf(b0)
-      if (pl && at) balls.push(feet(at, facing(sc, pl, k)))
+      if (pl && at) { const q = feet(at, facingAt(sc, pl, k, raw)); balls.push(q); balls3.push({ at: q, h: 0 }) }
       continue
     }
-    const a = ballAt(sc, tr, k), b = ballAt(sc, tr, k + 1)
+    let a = ballAt(sc, tr, k)
+    const b = ballAt(sc, tr, k + 1)
     if (!a && !b) continue
-    if (!a) { if (raw > 0.5) balls.push(b!); continue }
-    if (!b) { if (raw < 0.5) balls.push(a); continue }
-    // the ball is played: it leaves a moment later and arrives before the step ends
-    const g = clamp((raw - 0.1) / 0.75)
-    let cur: Pt = [a[0] + (b[0] - a[0]) * g, a[1] + (b[1] - a[1]) * g]
+    if (!a) { if (raw > 0.5) { balls.push(b!); balls3.push({ at: b!, h: 0 }) } continue }
+    if (!b) { if (raw < 0.5) { balls.push(a); balls3.push({ at: a, h: 0 }) } continue }
+    // the ball is played: it stays at the passer's feet until the kick, leaves a moment later and arrives before the step ends
+    const R = 0.1
+    if (typeof b0 === 'string') {
+      const pl = owner(sc, b0), i = sc.players.findIndex((x) => x.id === b0)
+      if (pl && i >= 0) {
+        if (raw < R) { const at = atOf(b0)!; const q = feet(at, facingAt(sc, pl, k, raw)); balls.push(q); balls3.push({ at: q, h: 0 }); continue }
+        a = feet(legAt(sc, L, i, k, R, flow), facingAt(sc, pl, k, R))
+      }
+    }
+    const g = clamp((raw - R) / 0.75)
+    // a struck ball slows down as it rolls; a shot keeps more of its pace
+    const gg = isLob(b1) ? g : 1 - (1 - g) ** (isShot(b1) ? 1.25 : 1.7)
+    let cur: Pt = [a[0] + (b[0] - a[0]) * gg, a[1] + (b[1] - a[1]) * gg]
+    const flat = cur
     if (isLob(b1)) { const c = arcCtl(a, b), u = 1 - g; cur = [u * u * a[0] + 2 * u * g * c[0] + g * g * b[0], u * u * a[1] + 2 * u * g * c[1] + g * g * b[1]] }
     balls.push(cur)
+    balls3.push({ at: flat, h: isLob(b1) ? 4 * g * (1 - g) * Math.min(16, dist(a, b) * 0.3) : 0 })
     if (g > 0 && g < 1 && dist(a, b) > 12 && !isLob(b1)) trails.push([a, cur, isShot(b1)])
   }
-  return { players, balls, trails }
+  return { players, balls, trails, balls3 }
 }

@@ -15,6 +15,7 @@ const circle = (f: F, q: Px, r: number): Item => { const a = f.pt(q); return ['c
 const f7 = frame([401, 535, 672, 965], [45, 20, 155, 89])
 const vp7: BookScene = {
   ...K, steps: 7,
+  notes: { 0: ["Tor maydon vertikal pas variantlarini ko'rishga va «yuqoriga – orqaga – oldinga»ni qo'llashga undaydi.", "Узкое поле подталкивает видеть вертикальные передачи и применять «вверх – назад – вперёд»."] },
   field: [f7.area([401, 546], [672, 951]), f7.goal([534, 546], 'd'), f7.goal([534, 951], 'u'),
     f7.line([401, 610], [465, 546]), f7.line([601, 546], [672, 610]), f7.line([401, 885], [465, 951]), f7.line([601, 951], [672, 885])],
   players: [
@@ -31,6 +32,7 @@ const vp7: BookScene = {
 const f14 = frame([418, 105, 660, 470], [47, 20, 153, 90])
 const vp14: BookScene = {
   ...K, steps: 6,
+  notes: { 0: ["U faqat bir teginishda qaytaradi, tayanchlar esa oldinga yugurib, ikki kichik darvozadan biriga uradi.", "Он играет только в одно касание, скидкой, а опорные набегают и бьют в одни из двух малых ворот."] },
   field: [f14.area([418, 127], [660, 457]), f14.mini([470, 118], 'd'), f14.mini([604, 118], 'd'), f14.goal([538, 460], 'u')],
   players: [
     f14.pl('gk', 'b', 'GK', [[543, 441]]), f14.pl('bcb1', 'b', 'CB', [[476, 368]]), f14.pl('bcb2', 'b', 'CB', [[604, 397]]),
@@ -48,6 +50,7 @@ const vp14: BookScene = {
 const f16 = frame([398, 140, 700, 440], [48, 2, 153, 108])
 const vp16: BookScene = {
   ...K, steps: 6,
+  notes: { 0: ["Ko'klar 2-zonadagi 4 hujumchidan birini uzun pas bilan topishi kerak.", "Синие должны длинным пасом найти одного из 4 нападающих в зоне 2."] },
   field: [f16.area([398, 147], [700, 430]), f16.line([398, 254], [700, 254]), f16.area([439, 349], [646, 430]), f16.goal([541, 430], 'u'),
     ...([398, 468, 539, 610, 680] as number[]).map((x) => f16.mini([x, 158], 'd'))],
   players: [
@@ -64,6 +67,7 @@ const vp16: BookScene = {
 const f20 = frame([441, 100, 654, 475], [47, 25, 152, 85])
 const vp20: BookScene = {
   ...K, steps: 6,
+  notes: { 0: ["Gol faqat hujumkor yarim himoyachi bilan devor pasdan keyin hisoblanadi: u bir teginishda qaytaradi.", "Гол засчитывается только после стенки с атакующим полузащитником: он отвечает в одно касание."] },
   field: [f20.area([441, 125], [654, 445]), f20.line([441, 282], [654, 282], false), circle(f20, [551, 282], 23),
     f20.mini([486, 117], 'd'), f20.mini([603, 117], 'd'), f20.mini([486, 453], 'u'), f20.mini([603, 453], 'u')],
   players: [
@@ -80,6 +84,7 @@ const vp20: BookScene = {
 const f28 = frame([368, 105, 718, 480], [45, 4, 154, 105])
 const vp28: BookScene = {
   ...K, steps: 6,
+  notes: { 0: ["Qanot hujumchisi chetki himoyachiga beradi va jarima maydoniga yuguradi, chetki himoyachi diagonal pas beradi, to'p qanotchiga qaytib, orqaga uzatiladi va zarba beriladi.", "Вингер отдаёт крайнему и врывается в штрафную, крайний даёт диагональ, мяч возвращается вингеру, тот откатывает назад, следует удар."] },
   field: [f28.area([368, 129], [718, 480]), f28.area([481, 129], [718, 259]), f28.area([571, 129], [718, 171]), f28.goal([645, 129], 'd'),
     f28.line([368, 190], [482, 129], false), f28.line([603, 480], [718, 348], false),
     ...([[428, 350], [498, 412], [570, 303], [653, 308]] as Px[]).map((q) => dummy(f28, q))],
@@ -100,6 +105,7 @@ const vp28: BookScene = {
 const f33 = frame([377, 117, 709, 449], [47, 2, 153, 108])
 const vp33a: BookScene = {
   ...K, steps: 6,
+  notes: { 0: ["Himoyadagi 4 kishi jadal bosadi; to'pni olsa, darhol qo'shni zonadagi ikki sherigiga uzatadi.", "Четверо обороняющихся интенсивно прессингуют; после отбора сразу переводят мяч двум партнёрам в соседнюю зону."] },
   field: [f33.area([377, 117], [709, 449]), f33.line([377, 283], [709, 283], false)],
   players: [
     f33.pl('cst', 'c', 'ST', [[416, 171]]), f33.pl('cdm1', 'c', 'DM', [[514, 135]]), f33.pl('cdm2', 'c', 'DM', [[635, 163]]),
@@ -117,6 +123,7 @@ const vp33a: BookScene = {
 const f33b = frame([377, 575, 709, 940], [47, 7, 153, 103])
 const vp33b: BookScene = {
   ...K, steps: 3,
+  notes: { 0: ["To'pni olsa, 10 soniyada gol urishi kerak; raqib esa 3 ta kichik darvozaga uradi.", "После отбора у них 10 секунд на гол; соперник бьёт в трое малых ворот."] },
   field: [f33b.area([377, 595], [709, 926]), f33b.area([468, 595], [618, 638]), f33b.goal([543, 595], 'd'), f33b.line([377, 727], [709, 727], false),
     f33b.mini([431, 930], 'u'), f33b.mini([543, 930], 'u'), f33b.mini([651, 930], 'u')],
   players: [

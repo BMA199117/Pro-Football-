@@ -20,6 +20,7 @@ const freeMoves: BookScene = {
 // W1 · 4v4 end-zone soccer – score by dribbling into the end zone
 const endzone: BookScene = {
   steps: 5, speed: 1.15,
+  notes: { 0: ["Qoida: ochko faqat to'pni olib yurib chetdagi zonaga kiritganda beriladi; raqibni aldab kirish ko'proq ochko", "Правило: очко только за ввод мяча ведением в конечную зону; обыгрыш соперника даёт больше очков"] },
   field: [['area', 24, 6, 152, 98, 'mo'], ['line', 24, 16, 176, 16], ['zone', 24, 6, 152, 10, 'rgba(255,255,255,.12)'], ['cones', 'y', [24, 16, 100, 16, 176, 16, 24, 94, 100, 94, 176, 94]], ['line', 24, 94, 176, 94], ['zone', 24, 94, 152, 10, 'rgba(255,255,255,.12)']],
   players: [
     { id: 'r1', t: 'r', p: [[84, 88], [84, 88], [86, 80]] },
@@ -37,6 +38,7 @@ const endzone: BookScene = {
 // W1 · 5v5 – one big goal (with GK) against three small cone goals
 const fiveTwoGoals: BookScene = {
   steps: 4, speed: 1.15,
+  notes: { 0: ["Qoida: qizillar katta darvozaga, oqlar 3 ta kichik darvozaga pas bilan gol uradi; raqibni aldab urilgan gol ko'proq ochko", "Правило: одни атакуют большие ворота, другие три малых (гол пасом); гол после обыгрыша дороже"] },
   field: [['line', 16, 6, 184, 6], ['line', 16, 6, 16, 104], ['line', 184, 6, 184, 104], ['goal', 100, 6, 'd', 24], ['line', 70, 6, 70, 26], ['line', 130, 6, 130, 26], ['line', 70, 26, 130, 26], ['cones', 'y', [30, 104, 40, 104, 95, 104, 105, 104, 160, 104, 170, 104]]],
   players: [
     { id: 'k', t: 'k', p: [[100, 12], [100, 12], [104, 12], [94, 12]] },
@@ -57,6 +59,7 @@ const fiveTwoGoals: BookScene = {
 // W2 · 2v0 combination play – dribble at a wall-man, then take-over / overlap / give-and-go
 const twoV0: BookScene = {
   steps: 5, speed: 1.2,
+  notes: { 0: ["O'rtadagi tirgak — «himoyachi». To'pli o'yinchi unga olib borib o'ziga tortadi, so'ng sherigiga uzatadi; ikkalasi keyingi qatorga o'tadi", "Стойка в центре — «защитник». Игрок с мячом идёт на неё, оттягивает на себя и отдаёт партнёру; оба переходят в следующую колонну"] },
   field: [['area', 24, 6, 152, 98, 'mo'], ['pole', 100, 50], ['ball', 30, 98], ['ball', 170, 98], ['ball', 30, 12]],
   players: [
     { id: 'a', t: 'r', p: [[36, 92], [[50, 84], [66, 72]], [78, 62], [[86, 36], [92, 8]], [92, 8]] },
@@ -73,6 +76,7 @@ const twoV0: BookScene = {
 const gates2 = (y: number): Item => ['cones', 'y', [44, y, 56, y, 144, y, 156, y]]
 const threeV2: BookScene = {
   steps: 5, speed: 1.2,
+  notes: { 0: ["3 hujumchi 2 himoyachiga qarshi: gol to'pni darvozacha orqali olib o'tib uriladi. Himoya to'pni olsa, narigi darvozachalarga hujum qiladi", "3 атакующих против 2 защитников: гол — провести мяч через воротца. Отобрав мяч, защита атакует воротца на другой стороне"] },
   field: [['area', 24, 6, 152, 98, 'mo'], gates2(6), gates2(104)],
   players: [
     { id: 'a', t: 'r', p: [[132, 86], [[124, 80], [114, 74]], [112, 72]] },
@@ -119,6 +123,7 @@ const sequential: BookScene = {
 // W3 · 3v3 + 1 to one goal each – score by passing into the goal
 const threePlusOne: BookScene = {
   steps: 5, speed: 1.15,
+  notes: { 0: ["3×3 va to'pli jamoa uchun o'ynaydigan neytral (ko'k). Gol pas bilan uriladi, asosiy e'tibor birinchi teginishga", "3×3 и нейтральный (синий) за команду с мячом. Гол пасом, главное — первое касание"] },
   field: [['area', 24, 6, 152, 98, 'co'], ['goal', 100, 6, 'd', 16], ['goal', 100, 104, 'u', 16]],
   players: [
     { id: 'r1', t: 'r', p: [[128, 88], [128, 88], [128, 88]] },
@@ -135,6 +140,7 @@ const threePlusOne: BookScene = {
 // W3 + W9 · 4v4 – red to one big goal, white to two counter goals of cones
 const counterGoals: BookScene = {
   steps: 5, speed: 1.2,
+  notes: { 0: ["Qizillar katta darvozaga pas bilan, oqlar burchakdagi ikki darvozachaga pas yoki dribling bilan gol uradi", "Красные забивают в большие ворота пасом, белые — в двое угловых воротец пасом или ведением"] },
   field: [['area', 24, 6, 152, 98, 'co'], ['goal', 80, 104, 'u', 16], ['cones', 'o', [24, 14, 24, 26, 176, 14, 176, 26]], ['cones', 'y', [24, 6, 176, 6]]],
   players: [
     { id: 'r1', t: 'r', p: [[60, 14], [60, 14], [64, 18]] },
@@ -165,6 +171,7 @@ const stayPlay: BookScene = {
 // W4 · 3v3 knock over the cone – two tall cones on each end line are the targets
 const knockCones: BookScene = {
   steps: 5, speed: 1.15,
+  notes: { 0: ["Nishon — chetdagi baland konuslar: konusni pas bilan yiqitgan jamoa ochko oladi", "Цель — высокие фишки на лицевых линиях: сбившая фишку пасом команда получает очко"] },
   field: [['area', 24, 6, 152, 98, 'mo'], ['pole', 70, 6], ['pole', 130, 6], ['pole', 70, 104], ['pole', 130, 104]],
   players: [
     { id: 'r1', t: 'r', p: [[110, 94], [110, 94], [110, 94]] },
@@ -180,6 +187,7 @@ const knockCones: BookScene = {
 // W4 · 4v4 to one goal – the goal is worth as many points as passes before it
 const fourPasses: BookScene = {
   steps: 5, speed: 1.15,
+  notes: { 0: ["Gol pas bilan uriladi va golgacha qilingan ketma-ket paslar soni ochko bo'ladi", "Гол пасом, и число передач подряд до гола — это очки"] },
   field: [['area', 24, 6, 152, 98, 'co'], ['goal', 100, 6, 'd', 16], ['goal', 90, 104, 'u', 16]],
   players: [
     { id: 'r1', t: 'r', p: [[60, 14], [60, 14], [62, 18]] },
@@ -197,6 +205,7 @@ const fourPasses: BookScene = {
 // W5 · Numbered shooting – a goal on each side; on your number, finish into the nearest or farthest goal
 const numbered: BookScene = {
   steps: 4, speed: 1.2,
+  notes: { 0: ["Har kimda to'p va raqam. Murabbiy raqamni aytganda shu o'yinchilar darvozaga zarba beradi; zarba turini murabbiy belgilaydi", "У каждого мяч и номер. Тренер называет номер — эти игроки бьют по воротам; вид удара задаёт тренер"] },
   field: [['area', 24, 6, 152, 98, 'co'], ['mini', 100, 6, 'd', 12], ['mini', 100, 104, 'u', 12], ['mini', 24, 55, 'r', 12], ['mini', 176, 55, 'l', 12]],
   players: [
     { id: 'a', t: 'w', l: '2', ball: true, p: [[44, 14], [[52, 22], [60, 28]], [[66, 34], [74, 36]], [80, 38]] },
@@ -212,6 +221,7 @@ const numbered: BookScene = {
 // W5 · 2v2 continuous with goalkeepers – the ball always restarts from the GK of the team in possession
 const twoV2Gk: BookScene = {
   steps: 5, speed: 1.15,
+  notes: { 0: ["To'p hujum qiluvchi jamoaning darvozabonidan boshlanadi; gol yoki autdan keyin juftliklar almashadi", "Мяч всегда начинается от вратаря атакующей команды; после гола или аута пары меняются"] },
   field: [['area', 24, 6, 152, 98, 'co'], ['goal', 100, 6, 'd', 18], ['goal', 100, 104, 'u', 18], ['ball', 112, 8], ['ball', 116, 9], ['ball', 88, 102]],
   players: [
     { id: 'k1', t: 'k', p: [[100, 12], [100, 12], [100, 12], [100, 12], [92, 12]] },
@@ -243,6 +253,7 @@ const fiveGk: BookScene = {
 // W6 · Partner defending technique – 1v1 against the dribble, 1v1 no turn, 1v2 intercept the pass
 const partnerDef: BookScene = {
   steps: 4, speed: 1.25,
+  notes: { 0: ["Juftlikda himoya: hujumchi himoyachini o'tishga urinadi, himoyachi uni burilmaslikka majbur qiladi va to'pni oladi. Har urinishdan keyin rollar almashadi", "Защита в парах: нападающий пытается пройти, защитник не даёт развернуться и отбирает мяч. После каждой попытки роли меняются"] },
   field: [['line', 16, 104, 184, 104], ['line', 16, 6, 184, 6], ['cones', 'o', [30, 30, 60, 28, 120, 28, 170, 30, 50, 100, 140, 100]]],
   players: [
     // 1v1 – the defender closes down fast, then short steps
@@ -263,6 +274,7 @@ const partnerDef: BookScene = {
 // W6 · 2v2 to four corner goals – the team not receiving the coach's ball runs on to defend
 const twoV2Def: BookScene = {
   steps: 4, speed: 1.2,
+  notes: { 0: ["Murabbiy to'pni bir jamoaga beradi, to'p ketayotganda ikkinchi jamoa yugurib chiqib himoyalanadi. Gol burchakdagi darvozachalar orqali", "Тренер отдаёт мяч одной паре, пока мяч катится, вторая выбегает защищаться. Голы через угловые воротца"] },
   field: [['area', 24, 6, 152, 98], ['cones', 'r', [30, 6, 42, 6, 158, 6, 170, 6]], ['mini', 36, 104, 'u', 12], ['mini', 164, 104, 'u', 12], ['ball', 14, 30], ['ball', 18, 34]],
   players: [
     { id: 'co', t: 'c', l: 'T', p: [[16, 40]] },
@@ -277,6 +289,7 @@ const twoV2Def: BookScene = {
 // W6 · 4v4 – red defends the big goal, white defends two cone goals
 const fourDef: BookScene = {
   steps: 4, speed: 1.2,
+  notes: { 0: ["Qizillar katta darvozani, oqlar burchakdagi ikki darvozachani himoya qiladi", "Красные защищают большие ворота, белые — двое угловых воротец"] },
   field: [['area', 24, 6, 152, 98, 'co'], ['goal', 100, 104, 'u', 22], ['cones', 'o', [24, 12, 24, 24, 176, 12, 176, 24]]],
   players: [
     { id: 'k', t: 'k', p: [[100, 98]] },
@@ -295,6 +308,7 @@ const fourDef: BookScene = {
 // W7 · 4v2 possession & penetration – four outside, two defenders inside who may not leave the square
 const fourV2: BookScene = {
   steps: 5, speed: 1.1,
+  notes: { 0: ["Kvadrat chetida 4 hujumchi, ichida 2 himoyachi. Hujum paslarni ketma-ket oshiradi va himoyachilar orasidan o'tkazadi; himoya paslarni to'sadi yoki kesib oladi", "4 атакующих по сторонам квадрата, 2 защитника внутри. Атака передаёт подряд и между защитниками; защита закрывает или перехватывает передачи"] },
   field: [['area', 64, 14, 72, 82, 'co']],
   players: [
     { id: 'n', t: 'w', p: [[100, 8]] }, { id: 's', t: 'w', p: [[100, 102]] },
@@ -308,6 +322,7 @@ const fourV2: BookScene = {
 // W7 · 3v3 to one goal of tall cones (5 yd) on each end line – passes on the ground only
 const threeCones: BookScene = {
   steps: 5, speed: 1.15,
+  notes: { 0: ["Gol baland konuslar orasidan yerdan pas bilan uriladi. To'pni olib qo'ygandan keyingi gol ikki ochko", "Гол пасом по земле между высокими фишками. Гол после отбора — два очка"] },
   field: [['area', 24, 6, 152, 98, 'mo'], ['pole', 90, 6], ['pole', 110, 6], ['pole', 90, 104], ['pole', 110, 104]],
   players: [
     { id: 'r1', t: 'r', p: [[70, 88], [70, 88], [72, 84]] },
@@ -323,6 +338,7 @@ const threeCones: BookScene = {
 // W7 · 5v5 to one goal each – the second defender covers the first
 const fiveCover: BookScene = {
   steps: 4, speed: 1.15,
+  notes: { 0: ["To'pni olib qo'ygandan yoki pasni kesib olgandan keyingi gol ikki ochko. Asosiy e'tibor birinchi va ikkinchi himoyachi hamkorligiga", "Гол после отбора или перехвата — два очка. Главное — взаимодействие первого и второго защитника"] },
   field: [['area', 16, 6, 168, 98, 'co'], ['goal', 100, 6, 'd', 22], ['goal', 100, 104, 'u', 22]],
   players: [
     { id: 'k', t: 'k', p: [[100, 12], [100, 12], [100, 12]] },
@@ -339,6 +355,7 @@ const fiveCover: BookScene = {
 // W8 · Goalkeepers among field players – on eye contact the player takes a touch and shoots at the GK
 const gkMix: BookScene = {
   steps: 4, speed: 1.15,
+  notes: { 0: ["Maydon o'yinchilari o'zaro pas oshiradi. Darvozabon ishora qilsa, to'pli o'yinchi darvozabonga to'g'ri zarba beradi", "Полевые игроки передают друг другу. По знаку вратаря игрок с мячом бьёт прямо во вратаря"] },
   field: [['area', 24, 6, 152, 98, 'co']],
   players: [
     { id: 'k1', t: 'k', p: [[60, 34], [60, 34], [58, 32], [58, 32]] },
@@ -357,6 +374,7 @@ const gkMix: BookScene = {
 // W8 · 4v4 to four goals – each team's GK defends two goals
 const fourGoalsGk: BookScene = {
   steps: 4, speed: 1.2,
+  notes: { 0: ["Har jamoaning darvozaboni burchakdagi ikki darvozani himoya qiladi; gol zarba bilan", "Вратарь каждой команды защищает двое угловых ворот; гол ударом"] },
   field: [['area', 24, 6, 152, 98, 'co'], ['goal', 44, 6, 'd', 16], ['goal', 156, 6, 'd', 16], ['goal', 44, 104, 'u', 16], ['goal', 156, 104, 'u', 16]],
   players: [
     { id: 'k', t: 'k', p: [[100, 12], [96, 12], [70, 12], [52, 12]] },
@@ -393,6 +411,7 @@ const fourBigGk: BookScene = {
 // W9 · How close can you get? – dribble at each other on "GO!", turn away at the last moment
 const howClose: BookScene = {
   steps: 3, speed: 1.4,
+  notes: { 0: ["Hamma to'p bilan bir-biriga qarab yuradi, to'plarni imkon qadar yaqinlashtirib, oxirgi lahzada burilib ketadi", "Все ведут мяч навстречу друг другу, сближают мячи как можно ближе и в последний момент уходят разворотом"] },
   field: [['area', 24, 6, 152, 98, 'co']],
   players: [
     { id: 'a', t: 'r', ball: true, p: [[44, 28], [66, 40], [[70, 32], [70, 18]]] },
@@ -407,6 +426,7 @@ const howClose: BookScene = {
 // W9 · 3v3 to four goals – score by dribbling through a corner gate
 const fourGates: BookScene = {
   steps: 4, speed: 1.2,
+  notes: { 0: ["Gol to'pni burchakdagi darvozacha orqali olib o'tib uriladi", "Гол — провести мяч через угловые воротца"] },
   field: [['area', 24, 6, 152, 98, 'mo'], ['cones', 'y', [28, 6, 40, 6, 160, 6, 172, 6, 28, 104, 40, 104, 160, 104, 172, 104]]],
   players: [
     { id: 'r1', t: 'r', p: [[124, 72], [[132, 66], [140, 56]], [146, 70], [152, 86]] },
@@ -422,6 +442,7 @@ const fourGates: BookScene = {
 // W10 · 4v4 festival – four games: passes = points, everyone in the attacking half, one-touch finish, free play
 const festival: BookScene = {
   steps: 4, speed: 1.2,
+  notes: { 0: ["To'rt xil o'yin: golgacha paslar soni ochko; gol faqat hamma hujum yarmida bo'lsa; faqat bir teginishda zarba; erkin o'yin", "Четыре игры: число передач до гола — очки; гол, только если все в атакующей половине; удар только в одно касание; свободная игра"] },
   field: [['area', 30, 6, 140, 98, 'mo'], ['goal', 100, 6, 'd', 14], ['goal', 100, 104, 'u', 14], ['line', 30, 55, 170, 55, true]],
   players: [
     { id: 'r1', t: 'r', p: [[140, 18], [140, 18], [138, 22]] },

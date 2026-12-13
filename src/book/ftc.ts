@@ -313,10 +313,72 @@ const gft7: BookScene = {
   balls: [['co', 'b1', 'b1', 'b2', [149, 59, 1]]],
 }
 
+
+// continuations for the drills that had none
+// 2 — two more pairs swap balls; the others dribble on
+const mft2: More = {
+  n: 4,
+  p: {
+    a3: [[83, 52], [84, 60], [[92, 72], [98, 80]], [108, 86]],
+    b2: [[92, 76], [90, 68], [[82, 58], [74, 50]], [68, 42]],
+    a1: [[104, 58], [106, 52], [[114, 50], [126, 56]], [134, 50]],
+    b3: [[110, 38], [110, 44], [[100, 46], [92, 40]], [84, 34]],
+    b1: [[94, 24], [102, 20], [112, 20], [114, 18]],
+    a2: [[130, 62], [134, 54], [132, 44], [126, 38]],
+  },
+  b: [
+    ['b1', 'b1', 'b1', 'b1'],
+    ['a1', [107, 50], 'b3', 'b3'],
+    ['b2', [88, 66], 'a3', 'a3'],
+    ['a2', 'a2', 'a2', 'a2'],
+    ['a3', [86, 62], 'b2', 'b2'],
+    ['b3', [109, 46], 'a1', 'a1'],
+  ],
+}
+// 4 — the same two passes with the next outside player
+const mft4: More = {
+  n: 6,
+  p: {
+    o1: [[96, 26], [96, 26], [98, 27], [102, 28], [106, 30], [[104, 40], [90, 50]]],
+    w1: [ring(90), ring(90), [[108, 8], ring(70)], ring(70), ring(70), ring(70)],
+  },
+  b: [['o1', 'w1', 'o1', 'w1', 'o1', 'o1']],
+}
+// 6 — the keeper rolls the ball out and the oranges attack the other goal 2v2
+const mft6: More = {
+  n: 5,
+  p: {
+    gr: [[141, 52], [140, 54], [141, 55], [141, 55], [141, 55]],
+    gl: [[59, 55], [59, 55], [59, 55], [60, 52], [59, 58]],
+    oq: [[124, 38], [[110, 34], [98, 34]], [86, 38], [76, 44], [72, 46]],
+    ok: [[122, 74], [118, 72], [[106, 74], [94, 70]], [84, 66], [82, 64]],
+    bk: [[108, 52], [104, 48], [94, 48], [86, 46], [82, 48]],
+    bq: [[116, 58], [112, 64], [100, 70], [90, 66], [86, 62]],
+  },
+  b: [[], [], ['gr', 'ok', 'ok', 'oq', [56, 60, 1]]],
+}
+// 7 — the keeper starts the next attack: three oranges against two blues towards the other goal
+const mft7: More = {
+  n: 5,
+  p: {
+    gr: [[146, 56], [146, 55], [146, 55], [146, 55], [146, 55]],
+    gl: [[54, 55], [54, 55], [54, 55], [54, 55], [55, 58]],
+    o3: [[132, 40], [128, 38], [[118, 36], [106, 36]], [96, 36], [92, 38]],
+    o1: [[118, 62], [112, 72], [100, 70], [88, 68], [80, 66]],
+    o2: [[130, 76], [124, 82], [112, 82], [96, 80], [90, 78]],
+    b1: [[96, 50], [92, 46], [98, 40], [90, 44], [86, 48]],
+    b2: [[112, 58], [108, 52], [96, 58], [90, 62], [84, 62]],
+  },
+  b: [['gr', 'o3', 'o3', 'o1', [51, 58, 1]]],
+}
+
 export const FTC_FT: Record<string, BookScene> = { 'ftcft-1': settle(gft1), 'ftcft-2': settle(gft2), 'ftcft-3': settle(gft3), 'ftcft-4': settle(gft4), 'ftcft-5': settle(gft5), 'ftcft-6': settle(gft6), 'ftcft-7': settle(gft7) }
 // the passers have taken the cones: the next two from the lines play the same move
 const mft5: More = replay(gft5, { bc: 'bl1', oc: 'ol1', bl1: 'bl2', ol1: 'ol2' }, {}, { bc: [[66, 84], [56, 102]], oc: [[134, 18], [146, 2]] })
-export const MORE_FTC_FT: Record<string, More> = { 'ftcft-1': settleMore(mft1, gft1), 'ftcft-3': settleMore(mft3, gft3), 'ftcft-5': settleMore(mft5, gft5) }
+export const MORE_FTC_FT: Record<string, More> = {
+  'ftcft-1': settleMore(mft1, gft1), 'ftcft-2': settleMore(mft2, gft2), 'ftcft-3': settleMore(mft3, gft3), 'ftcft-4': settleMore(mft4, gft4),
+  'ftcft-5': settleMore(mft5, gft5), 'ftcft-6': settleMore(mft6, gft6), 'ftcft-7': settleMore(mft7, gft7),
+}
 
 export const FTC: Record<string, BookScene> = { ...FTC_FT, ...FTC_812, 'ftc94-1': settle(g94a), 'ftc94-2': settle(g94b), 'ftc94-3': settle(g94c) }
 export const MORE_FTC: Record<string, More> = { ...MORE_FTC_FT, ...MORE_FTC_812, 'ftc94-1': settleMore(m94a, g94a), 'ftc94-2': settleMore(m94b, g94b), 'ftc94-3': settleMore(m94c, g94c) }

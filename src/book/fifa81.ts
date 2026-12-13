@@ -143,6 +143,7 @@ const ringsLong = fifa({
 // Coordination: finishing while the opponent chases and pushes (1v1)
 const pushFinish = fifa({
   steps: 4, speed: 1.15,
+  notes: { 0: ["Hujumchi muvozanatni saqlab, darvozaga aniq urishi kerak.", "Нападающий должен сохранить равновесие и точно ударить."] },
   field: [HALF, GOAL_R, ['ball', 150, 10], ['ball', 154, 10]],
   players: [
     P('S', 'y', [[156, 16]], 'S'),

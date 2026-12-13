@@ -1,4 +1,4 @@
-import { extend, posAt, type BookScene, type More } from './scene'
+import { ballAt, extend, posAt, tracks, type BookScene, type More, type Step } from './scene'
 import { MORE_U6 } from './more-u6'
 import { MORE_U8 } from './more-u8'
 import { MORE_U10 } from './more-u10'
@@ -60,9 +60,12 @@ function numberPlayers(sc: BookScene): BookScene {
   for (const p of field) teams.set(p.t, [...(teams.get(p.t) ?? []), p])
   const label = new Map<string, string>()
   for (const [, ps] of teams) {
-    if (ps.length < 2 || ps.some((p) => p.l)) continue
+    // role letters / numbers from the book stay; their unlabelled team-mates (the queue) continue the numbering
+    const free = ps.filter((p) => !p.l)
+    if (ps.length < 2 || !free.length) continue
+    const top = Math.max(0, ...ps.map((p) => (p.l && /^\d+$/.test(p.l) ? Number(p.l) : 0)))
     const st = (p: (typeof ps)[number]): Pt => { const s = p.p[0]; return (Array.isArray(s[0]) ? (s as Pt[])[(s as Pt[]).length - 1] : s) as Pt }
-    ;[...ps].sort((a, b) => st(a)[0] - st(b)[0] || st(a)[1] - st(b)[1]).forEach((p, i) => label.set(p.id, String(i + 1)))
+    ;[...free].sort((a, b) => st(a)[0] - st(b)[0] || st(a)[1] - st(b)[1]).forEach((p, i) => label.set(p.id, String(top + i + 1)))
   }
   return label.size ? { ...sc, players: sc.players.map((p) => (label.has(p.id) ? { ...p, l: label.get(p.id) } : p)) } : sc
 }
@@ -94,6 +97,44 @@ function placeLabels(sc: BookScene): BookScene {
   return changed ? { ...sc, field } : sc
 }
 
+/**
+ * Orderly pressing in the continuation: when the ball moves, only the two nearest opponents close it down;
+ * the rest of their team shifts a little and keeps its shape (no swarm around the ball).
+ * Players who touch the ball in the next steps are left alone, so tackles and interceptions still happen.
+ */
+function calm(sc: BookScene): BookScene {
+  const book = sc.book
+  const trs = tracks(sc)
+  if (book === undefined || trs.length !== 1) return sc
+  const tr = trs[0]
+  const gk = findGk(sc)
+  const pos = sc.players.map((p) => Array.from({ length: sc.steps }, (_, k) => posAt(sc, p, k)))
+  const changed = new Set<number>()
+  const d = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1])
+  for (let k = book; k < sc.steps; k++) {
+    const h = tr[k]
+    const holder = typeof h === 'string' ? sc.players.find((p) => p.id === h) : undefined
+    const ball = ballAt(sc, tr, k)
+    if (!holder || !ball) continue
+    const touches = (id: string) => [k - 1, k, k + 1, k + 2].some((j) => tr[j] === id)
+    const press = sc.players.map((p, i) => ({ p, i })).filter(({ p, i }) => p.t !== holder.t && p.t !== 'c' && !p.quiet && !p.ball && !gk.has(p.id) && !touches(p.id)
+      && d(pos[i][k], pos[i][k - 1]) > 4 && d(pos[i][k], ball) < d(pos[i][k - 1], ball) - 2)
+    if (press.length < 3) continue
+    press.sort((a, b) => d(pos[a.i][k], ball) - d(pos[b.i][k], ball))
+    for (const { i } of press.slice(2)) {
+      const a = pos[i][k - 1], b = pos[i][k]
+      const q: Pt = [a[0] + (b[0] - a[0]) * 0.3, a[1] + (b[1] - a[1]) * 0.3]
+      // the rest of his continuation keeps the same offset, so later runs start from where he now stands
+      const off: Pt = [q[0] - b[0], q[1] - b[1]]
+      for (let j = k; j < sc.steps; j++) { if (touches2(tr, sc.players[i].id, j)) break; pos[i][j] = [pos[i][j][0] + off[0], pos[i][j][1] + off[1]] }
+      changed.add(i)
+    }
+  }
+  if (!changed.size) return sc
+  return { ...sc, players: sc.players.map((p, i) => (changed.has(i) ? { ...p, p: [...Array.from({ length: book }, (_, k) => (p.p[Math.min(k, p.p.length - 1)])), ...pos[i].slice(book)] as Step[] } : p)) }
+}
+const touches2 = (tr: unknown[], id: string, j: number) => [j, j + 1].some((x) => tr[x] === id)
+
 export const BOOK_SCENES: Record<string, BookScene> = Object.fromEntries(
-  Object.entries(RAW).map(([id, sc]) => [id, placeLabels(numberPlayers(MORE[id] ? extend(sc, MORE[id]) : id.startsWith('bc-') ? extend(sc, keepBall(sc, 4, ...(KEEP[id] ?? []))) : sc))]),
+  Object.entries(RAW).map(([id, sc]) => [id, placeLabels(numberPlayers(calm(MORE[id] ? extend(sc, MORE[id]) : id.startsWith('bc-') ? extend(sc, keepBall(sc, 4, ...(KEEP[id] ?? []))) : sc)))]),
 )

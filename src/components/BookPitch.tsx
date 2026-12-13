@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { memo, useId, type ReactNode } from 'react'
 import { spread, GAP, arcCtl, bookSteps, frameAt, marks, posAt, smooth, tracks, ballAt, type BookScene, type ConeColor, type Dir, type Item, type Mark, type Pt, type Team } from '../book/scene'
 
 export const TEAM: Record<Team, { fill: string; stroke: string; text: string }> = {
@@ -31,7 +31,9 @@ const FIFA_STYLE: Record<Kind, Style> = {
   shot: { stroke: '#0E1C15', width: 1.3, marker: 'k' },
   lob: { stroke: '#0E1C15', width: 1, marker: 'k' },
 }
-export const styleOf = (scene: BookScene) => (scene.key === 'fifa' ? FIFA_STYLE : EPYSA_STYLE)
+/** Every drill uses the same clean "pro" line key (as in the Phase of Play pictures), whatever the source book drew. */
+export const styleOf = (_scene: BookScene) => FIFA_STYLE
+void EPYSA_STYLE
 
 /** A football: white ball with a black centre panel and five edge panels, a seam ring and a soft shadow. */
 export function soccerBall(x: number, y: number, r: number, k: string, shadow = true): ReactNode {
@@ -289,6 +291,21 @@ export function item(it: Item, i: number, net: string): ReactNode {
   }
 }
 
+/** Douglas–Peucker: keep only the corners of a path, so a run reads as a few clean strokes instead of a scribble. */
+function tidy(pts: Pt[], tol = 3.2): Pt[] {
+  if (pts.length < 3) return pts
+  const [a, b] = [pts[0], pts[pts.length - 1]]
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1])
+  let best = -1, at = 0
+  for (let i = 1; i < pts.length - 1; i++) {
+    const q = pts[i]
+    const d = L < 0.01 ? Math.hypot(q[0] - a[0], q[1] - a[1]) : Math.abs((b[0] - a[0]) * (a[1] - q[1]) - (a[0] - q[0]) * (b[1] - a[1])) / L
+    if (d > best) { best = d; at = i }
+  }
+  if (best <= tol) return [a, b]
+  return [...tidy(pts.slice(0, at + 1), tol).slice(0, -1), ...tidy(pts.slice(at), tol)]
+}
+
 const toD = (pts: Pt[]) => 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')
 
 /** A wavy line along a path (the book's "dribbling" arrow). */
@@ -303,7 +320,7 @@ function wavy(pts: Pt[]): Pt[] {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
     const nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len
     const tail = total - s < 4 ? (total - s) / 4 : 1 // straight end so the arrowhead points right
-    const w = Math.sin(s * 0.95) * 1.35 * tail
+    const w = Math.sin(s * 0.85) * 0.95 * tail
     out.push([d[i][0] + nx * w, d[i][1] + ny * w])
   }
   return out
@@ -378,7 +395,7 @@ export function MarkPaths({ scene, ms, id, opacity = 1 }: { scene: BookScene; ms
           const e = trim([c, b], 2.5)[1]
           return <path key={'m' + i} d={`M${a[0]} ${a[1]}Q${c[0]} ${c[1]} ${e[0]} ${e[1]}`} fill="none" stroke={st.lob.stroke} strokeWidth={st.lob.width} markerEnd={`url(#${id}${st.lob.marker})`} strokeLinecap="round" />
         }
-        const pts = m.kind === 'drib' ? wavy(trim(m.pts, 3.5)) : m.kind === 'run' ? smooth(trim(m.pts, 4.5)) : trim(m.pts, m.kind === 'shot' ? 1 : 2.5)
+        const pts = m.kind === 'drib' ? wavy(trim(tidy(m.pts, 5), 3.5)) : m.kind === 'run' ? smooth(trim(tidy(m.pts), 4.5)) : trim(m.pts, m.kind === 'shot' ? 1 : 2.5)
         const y = st[m.kind]
         return <path key={'m' + i} d={toD(pts)} fill="none" stroke={y.stroke} strokeWidth={y.width} strokeDasharray={y.dash} markerEnd={`url(#${id}${y.marker})`} strokeLinecap="round" strokeLinejoin="round" />
       })}
@@ -387,6 +404,35 @@ export function MarkPaths({ scene, ms, id, opacity = 1 }: { scene: BookScene; ms
 }
 
 const spreadAt = (scene: BookScene, k: number) => { const l = scene.players.map((p) => ({ p, at: posAt(scene, p, k) })); spread(l, GAP * (scene.ps ?? 1)); return l }
+
+const pathLen = (pts: Pt[]) => pts.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0)
+/** The drawing keeps the moves that matter: small shuffles of players who only hold their place are left out. */
+const drawn = (ms: Mark[]) => {
+  const out = ms.filter((m) => m.kind !== 'run' || pathLen(m.pts) >= 7)
+  // a drill of short runs only (no ball moves, no long runs): the short runs are the drill, keep them
+  return out.length ? out : ms
+}
+
+/**
+ * Arrows of the drawing: as many of the book's steps as fit in a tidy picture (at most MAX_ARROWS arrows).
+ * A busy first step keeps the ball's path and the longest runs. The animation still plays every step.
+ */
+const MAX_ARROWS = 9
+function staticMarks(scene: BookScene): Mark[] {
+  const n = bookSteps(scene) - 1
+  // a coach's own drawing from the tactics board shows everything he drew
+  if (scene.book === undefined) return marks(scene, 0, n)
+  for (let to = n; to >= 1; to--) {
+    const ms = drawn(marks(scene, 0, to))
+    if (ms.length <= MAX_ARROWS) return ms
+    if (to === 1) {
+      const ball = ms.filter((m) => m.kind !== 'run')
+      const runs = ms.filter((m) => m.kind === 'run').sort((a, b) => pathLen(b.pts) - pathLen(a.pts))
+      return [...ball.slice(0, MAX_ARROWS), ...runs.slice(0, Math.max(0, MAX_ARROWS - ball.length))]
+    }
+  }
+  return []
+}
 
 /** The drill as in the book: start positions and every movement as arrows. */
 export function BookStatic({ scene, maxHeight }: { scene: BookScene; maxHeight?: number }) {
@@ -397,7 +443,7 @@ export function BookStatic({ scene, maxHeight }: { scene: BookScene; maxHeight?:
   return (
     <Frame id={id} maxHeight={maxHeight} view={viewOf(scene)}>
       {scene.field.map((it, i) => fieldItem(it, i, id + 'net', scene.fs?.[i]))}
-      <MarkPaths scene={scene} ms={marks(scene, 0, bookSteps(scene) - 1)} id={id} />
+      <MarkPaths scene={scene} ms={staticMarks(scene)} id={id} />
       {spreadAt(scene, 0).map(({ p, at }) => playerDot(p.t, at, p.l, 'p' + p.id, scene.ps))}
       {start.map((b, i) => ballDot(b, 'b' + i, scene.bs))}
     </Frame>
@@ -409,9 +455,14 @@ export function BookStatic({ scene, maxHeight }: { scene: BookScene; maxHeight?:
  * step: the step whose arrows are drawn ahead of / during the movement (shown at stepOpacity);
  * the steps before it stay as faint traces, so the coach sees what has happened so far.
  */
-export function BookFrame({ scene, t, maxHeight, step, stepOpacity = 1, clean }: { scene: BookScene; t: number; maxHeight?: number; step?: number; stepOpacity?: number; clean?: boolean }) {
+/** The pitch and its equipment do not move: drawn once, not on every animation frame. */
+const FieldLayer = memo(function FieldLayer({ scene, id }: { scene: BookScene; id: string }) {
+  return <>{scene.field.map((it, i) => fieldItem(it, i, id + 'net', scene.fs?.[i]))}</>
+})
+
+export function BookFrame({ scene, t, maxHeight, step, stepOpacity = 1, clean, flow }: { scene: BookScene; t: number; maxHeight?: number; step?: number; stepOpacity?: number; clean?: boolean; flow?: number[] }) {
   const id = 'bf' + useId().replace(/:/g, '')
-  const f = frameAt(scene, t)
+  const f = frameAt(scene, t, flow)
   const movers = new Set<string>()
   // a small shuffle to keep an angle open is not a move worth a ring
   if (step !== undefined && step < scene.steps - 1) {
@@ -420,16 +471,16 @@ export function BookFrame({ scene, t, maxHeight, step, stepOpacity = 1, clean }:
   // clean view: only the players and the ball move, as on a real pitch (no arrows, rings or ball trails)
   if (clean) return (
     <Frame id={id} maxHeight={maxHeight} view={viewOf(scene)}>
-      {scene.field.map((it, i) => fieldItem(it, i, id + 'net', scene.fs?.[i]))}
+      <FieldLayer scene={scene} id={id} />
       {f.players.map(({ p, at }) => playerDot(p.t, at, p.l, 'p' + p.id, scene.ps))}
       {f.balls.map((b, i) => ballDot(b, 'b' + i, scene.bs))}
     </Frame>
   )
   return (
     <Frame id={id} maxHeight={maxHeight} view={viewOf(scene)}>
-      {scene.field.map((it, i) => fieldItem(it, i, id + 'net', scene.fs?.[i]))}
-      {step !== undefined && step > 0 && <MarkPaths scene={scene} ms={marks(scene, step - 1, Math.min(step, scene.steps - 1))} id={id} opacity={0.2} />}
-      {step !== undefined && step < scene.steps - 1 && stepOpacity > 0 && <MarkPaths scene={scene} ms={marks(scene, step, step + 1)} id={id} opacity={stepOpacity} />}
+      <FieldLayer scene={scene} id={id} />
+      {step !== undefined && step > 0 && <MarkPaths scene={scene} ms={drawn(marks(scene, step - 1, Math.min(step, scene.steps - 1)))} id={id} opacity={0.2} />}
+      {step !== undefined && step < scene.steps - 1 && stepOpacity > 0 && <MarkPaths scene={scene} ms={drawn(marks(scene, step, step + 1))} id={id} opacity={stepOpacity} />}
       {f.trails.map(([a, b, shot], i) => { const y = styleOf(scene)[shot ? 'shot' : 'pass']; return <line key={'t' + i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={y.stroke} strokeOpacity={0.75} strokeWidth={y.width} strokeDasharray={y.dash} strokeLinecap="round" /> })}
       {f.players.filter(({ p }) => movers.has(p.id)).map(({ p, at }) => <circle key={'h' + p.id} cx={at[0]} cy={at[1]} r={6.6 * (scene.ps ?? 1)} fill="none" stroke="#FFE45C" strokeWidth={0.9} strokeOpacity={0.9} />)}
       {f.players.map(({ p, at }) => playerDot(p.t, at, p.l, 'p' + p.id, scene.ps))}
