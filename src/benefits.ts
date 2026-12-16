@@ -10,8 +10,9 @@ import { BENEFITS_H } from './benefits-h'
 import { BENEFITS_I } from './benefits-i'
 import { BENEFITS_J } from './benefits-j'
 import { BENEFITS_FTC } from './library-ftc'
+import { BENEFITS_RONDO } from './library-rondos'
 
 /** "Why useful" + developed qualities for every book drill, keyed by drill id. */
 export const BENEFITS: Record<string, Benefit> = {
-  ...BENEFITS_A, ...BENEFITS_B, ...BENEFITS_C, ...BENEFITS_D, ...BENEFITS_E, ...BENEFITS_F, ...BENEFITS_G, ...BENEFITS_H, ...BENEFITS_I, ...BENEFITS_J, ...BENEFITS_FTC,
+  ...BENEFITS_A, ...BENEFITS_B, ...BENEFITS_C, ...BENEFITS_D, ...BENEFITS_E, ...BENEFITS_F, ...BENEFITS_G, ...BENEFITS_H, ...BENEFITS_I, ...BENEFITS_J, ...BENEFITS_FTC, ...BENEFITS_RONDO,
 }

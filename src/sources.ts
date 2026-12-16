@@ -16,6 +16,7 @@ export const SOURCES: Record<string, { title: string; author: string }> = {
   adidas1014: { title: 'Программа подготовки 10–14 лет (adidas, РФС, DFB)', author: 'adidas / РФС / DFB' },
   noi1217: { title: 'Программа подготовки футболистов 12–17 лет (проект «NOI»)', author: 'Федерация футбола Молдовы' },
   fcb: { title: 'Основы нашей игры. Модули 1–2 (методология)', author: 'ФК «Барселона»' },
+  alonRondos: { title: 'Ebook Rondos', author: 'Jesús Alfaro (Alonbalon)' },
   ssg100: { title: '100 игр малыми составами', author: 'Д. Райт (адаптация А. Горохова, 2021)' },
   adidas1517: { title: 'Программа подготовки 15–17 лет (adidas, РФС, DFB)', author: 'adidas / РФС / DFB' },
   epysa6: { title: 'U6 Training Program (6 haftalik reja)', author: 'G. Stephenson, M. Barr (EPYSA)' },
