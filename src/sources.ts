@@ -34,6 +34,7 @@ export const SOURCES: Record<string, { title: string; author: string }> = {
   barcaAcad: { title: 'Barça Academy Coaching U7–U12', author: 'SoccerTutor / FC Barcelona' },
   deZerbi: { title: 'Roberto De Zerbi: The Master of Timing', author: 'Phase of Play' },
   artDef: { title: 'The Art of Defending (himoya san\'ati)', author: 'Phase of Play' },
+  faFG: { title: "The Future Game: 8–12 yoshli futbolchilar uchun mashg'ulotlar", author: 'The FA (Angliya futbol assotsiatsiyasi)' },
   ftcFt: { title: 'Directing the ball with the first touch (J. Dünker)', author: 'FIFA Training Centre' },
   ftc94: { title: '#94 Give and go (8–12 yosh)', author: 'FIFA Training Centre' },
   ftc51: { title: '#51 Training technique (8–12 yosh)', author: 'FIFA Training Centre' },
