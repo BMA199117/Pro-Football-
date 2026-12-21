@@ -1,0 +1,52 @@
+{
+ "pop-19": [
+  {
+   "uz": "<em>Yuqoriga: 6 → 9.</em> 9 raqam himoyachilar orasiga tushib keladi, 6 unga oldinga pas beradi",
+   "ru": "Вверх: 9 опускается между линиями, 6 отдаёт ему вперёд"
+  },
+  {
+   "uz": "<em>Orqaga: 9 → 10.</em> 9 bir teginishda yuzi oldinga turgan 10 ga qaytaradi",
+   "ru": "Назад: 9 в одно касание скидывает развёрнутому 10"
+  },
+  {
+   "uz": "<em>Oldinga: 10 → 8.</em> 8 himoyachi orqasiga yuguradi, 10 chiziq ortiga pas beradi",
+   "ru": "Вперёд: 8 уходит за спину защитнику, 10 отдаёт за линию"
+  },
+  {
+   "uz": "<em>Zarba:</em> 8 kichik darvozaga uradi",
+   "ru": "Удар: 8 бьёт в малые ворота"
+  },
+  {
+   "n": "!",
+   "uz": "Oddiy gol = 1 ochko, shu kombinatsiyadan keyin gol = 3 ochko",
+   "ru": "Обычный гол = 1 очко, гол после этой комбинации = 3 очка"
+  }
+ ],
+ "vp-14": [
+  {
+   "uz": "<em>GK → CB.</em> Darvozabon himoyachiga beradi, bosimni chaqiradi",
+   "ru": "Вратарь → ЦЗ: вызывает прессинг на себя"
+  },
+  {
+   "uz": "<em>CB → DM.</em> Himoyachi to'pni tayanchga chiqaradi",
+   "ru": "ЦЗ выводит мяч на опорного"
+  },
+  {
+   "uz": "<em>DM → AM.</em> Chiziqlar orasidagi AM ni topadi",
+   "ru": "Опорный находит AM между линиями"
+  },
+  {
+   "uz": "<em>AM → DM.</em> Bir teginishda yugurib kelgan 2-tayanchga",
+   "ru": "AM в одно касание — набегающему второму опорному"
+  },
+  {
+   "uz": "<em>Zarba</em> kichik darvozalardan biriga",
+   "ru": "Удар в одни из малых ворот"
+  },
+  {
+   "n": "!",
+   "uz": "Qora (4) bosadi; to'pni olsa — katta darvozaga uradi",
+   "ru": "Чёрные (4) прессингуют; после отбора бьют в большие ворота"
+  }
+ ]
+}

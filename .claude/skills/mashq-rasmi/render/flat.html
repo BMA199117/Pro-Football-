@@ -1,0 +1,109 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:D;font-weight:800;src:url(node_modules/@fontsource/fira-sans-extra-condensed/files/fira-sans-extra-condensed-latin-800-normal.woff2)}
+@font-face{font-family:D;font-weight:800;unicode-range:U+0400-04FF;src:url(node_modules/@fontsource/fira-sans-extra-condensed/files/fira-sans-extra-condensed-cyrillic-800-normal.woff2)}
+@font-face{font-family:D;font-weight:800;unicode-range:U+0100-024F,U+02B0-02FF,U+1E00-1EFF,U+2018-2019;src:url(node_modules/@fontsource/fira-sans-extra-condensed/files/fira-sans-extra-condensed-latin-ext-800-normal.woff2)}
+@font-face{font-family:B;font-weight:400;src:url(node_modules/@fontsource/golos-text/files/golos-text-latin-400-normal.woff2)}
+@font-face{font-family:B;font-weight:400;unicode-range:U+0400-04FF;src:url(node_modules/@fontsource/golos-text/files/golos-text-cyrillic-400-normal.woff2)}
+@font-face{font-family:B;font-weight:400;unicode-range:U+0100-024F,U+02B0-02FF,U+2018-2019;src:url(node_modules/@fontsource/golos-text/files/golos-text-latin-ext-400-normal.woff2)}
+@font-face{font-family:B;font-weight:700;src:url(node_modules/@fontsource/golos-text/files/golos-text-latin-700-normal.woff2)}
+@font-face{font-family:B;font-weight:700;unicode-range:U+0400-04FF;src:url(node_modules/@fontsource/golos-text/files/golos-text-cyrillic-700-normal.woff2)}
+@font-face{font-family:B;font-weight:700;unicode-range:U+0100-024F,U+02B0-02FF,U+2018-2019;src:url(node_modules/@fontsource/golos-text/files/golos-text-latin-ext-700-normal.woff2)}
+html,body{margin:0;width:1080px;height:1350px;overflow:hidden;background:#0d1712;color:#eef4ef;font-family:B,sans-serif}
+#top{position:absolute;left:0;right:0;top:0;height:290px;padding:60px 60px 0;box-sizing:border-box}
+h1{font:800 76px/1 D,sans-serif;margin:0;letter-spacing:-.01em}
+.sub{font-size:34px;color:#9fc9ab;margin-top:10px}
+.chip{display:inline-block;margin-top:18px;background:#e5383b;color:#fff;font:700 28px/1.15 B;padding:12px 20px;border-radius:14px;text-align:center}
+.chip small{display:inline;margin-left:12px;font-weight:400;font-size:22px;opacity:.9}
+#gl{position:absolute;left:0;top:290px;width:1080px;height:910px}
+#txt{position:absolute;left:60px;right:60px;top:1250px;bottom:150px;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;overflow:hidden}
+.ln{opacity:0;transform:translateY(16px)}
+.ln b{color:#ffcf3f}
+.uz{font-size:37px;line-height:1.25;font-weight:400}
+.ru{font-size:25px;line-height:1.3;color:#9fb5a6;margin-top:4px}
+.cur::after{content:"";display:inline-block;width:4px;height:36px;background:#ffcf3f;margin-left:4px;vertical-align:-6px}
+#foot{position:absolute;left:60px;right:60px;bottom:22px;padding-top:14px!important;display:flex;justify-content:space-between;align-items:center;font-size:26px;color:#9fb5a6;border-top:1px solid #24352b;padding-top:24px}
+#foot b{color:#fff;font:800 36px D}
+#out{position:absolute;inset:0;background:#0f4a30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;opacity:0}
+#out .b{font:800 120px/1 D;color:#fff}
+#out .u{font:700 44px B;color:#fff;background:#f26b1d;padding:18px 34px;border-radius:18px}
+#out .t{font-size:36px;color:#cfe5d6}
+
+.lbl{font:800 26px B;color:#ffcf3f;letter-spacing:.02em}
+h1{font-size:68px}
+.ln.old{opacity:.45!important}
+#leg{position:absolute;left:60px;right:60px;top:1214px;display:flex;gap:8px 24px;flex-wrap:wrap;font-size:22px;color:#cfe0d4;align-items:center}
+#leg span{display:flex;align-items:center;gap:10px}#leg i{display:inline-block;width:46px;height:6px;border-radius:3px}
+#foot{border-top:0!important}
+#n{position:absolute;right:60px;top:30px;font-size:24px;color:#7f9a88}
+#top h1{white-space:nowrap}#top .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top .row{display:flex;align-items:center;gap:18px;margin-top:18px}#top .row .chip{margin-top:0;flex:none}
+#seq{display:flex;flex-wrap:wrap;gap:8px 16px;font:700 25px B;color:#eef4ef}#seq span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#seq b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffcf3f;color:#16231C;font:800 21px B}
+#seq em{font-style:normal;display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 4px;box-sizing:border-box;border-radius:50%;font:800 19px B;border:2px solid #fff}
+#top{height:230px!important;padding-top:44px!important}#top .row{margin-top:12px!important}#gl{position:absolute;left:0;top:230px;width:1080px;height:600px}#seq{display:none}
+#steps{position:absolute;left:60px;right:60px;top:852px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+#steps li{display:flex;gap:16px;align-items:flex-start}#steps li>b{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffcf3f;color:#16231C;font:800 24px B;margin-top:2px}
+#steps .u{font-size:27px;line-height:1.25}#steps .u em{font-style:normal;font-weight:700;color:#ffcf3f}#steps .r{font-size:20px;line-height:1.3;color:#9fb5a6}
+#steps li:last-child>b{background:#e5383b;color:#fff}
+#leg{top:auto!important;bottom:92px}
+</style></head><body>
+<div id="top"><h1 id="ttl"></h1><div class="sub" id="sub"></div><div class="row"><div class="chip" id="chip"></div><div id="seq"></div></div></div>
+<svg id="gl" viewBox="0 0 1080 600"></svg>
+<ol id="steps"></ol><div id="leg"></div>
+<div id="foot"><span id="src"></span><b>PR⚽ Football</b></div><div id="n"></div>
+<script src="pf.js"></script><script src="scenes.js"></script>
+<script type="module">
+const Q=new URLSearchParams(location.search),ID=Q.get('id'),sc=PF.BOOK_SCENES[ID],D=PF.LIBRARY.find(x=>x.id===ID)
+const STEPS=await (await fetch('steps.json')).json()
+const CAT={tech:['Texnika','Техника'],tact:['Taktika','Тактика'],phys:['Jismoniy','Физподготовка'],gk:['Darvozabon','Вратарь']}[D.cat]||['Mashq','Упражнение']
+const SRC={pop433:'Phase of Play: 4-3-3 In Possession',vert4231:'Vertical play 4-2-3-1 (Pro)',adidas1517:'Adidas: U15–U17',ssg100:'100 Small-Sided Games'}
+ttl.textContent=D.name.uz;sub.textContent=`${D.name.ru} · ${D.age} · ${D.players} o‘yinchi`;chip.innerHTML=`${CAT[0]}<small>${CAT[1]}</small>`;src.textContent='Manba: '+(SRC[D.source]||D.source)
+await document.fonts.ready;{let fs=68;while(fs>40&&ttl.scrollWidth>960){fs-=2;ttl.style.fontSize=fs+'px'}}
+// fit: field items + players + marks
+const B=PF.bookSteps(sc),MK=PF.marks(sc,0,B-1),pts=[]
+for(const it of sc.field){if(it[0]==='area'){pts.push([it[1],it[2]],[it[1]+it[3],it[2]+it[4]])}else if(it[0]==='mini'||it[0]==='goal')pts.push([it[1],it[2]])}
+sc.players.forEach(p=>pts.push(PF.posAt(sc,p,0)))
+const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs)-6,x1=Math.max(...xs)+6,y0=Math.min(...ys)-6,y1=Math.max(...ys)+6
+const k=Math.min(1000/(x1-x0),560/(y1-y0)),ox=540-(x0+x1)/2*k,oy=300-(y0+y1)/2*k,P=p=>[p[0]*k+ox,p[1]*k+oy]
+let g=`<defs><pattern id="st" width="90" height="600" patternUnits="userSpaceOnUse"><rect width="45" height="600" fill="#3f9a4d"/><rect x="45" width="45" height="600" fill="#46a555"/></pattern>
+<marker id="aw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff4a3d"/></marker>
+<marker id="ay" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd23f"/></marker></defs>
+<rect width="1080" height="600" fill="url(#st)"/>`
+const L='stroke="#fff" stroke-width="4" fill="none" stroke-opacity=".9"'
+for(const it of sc.field){const t=it[0]
+ if(t==='area'){const[a,b]=[P([it[1],it[2]]),P([it[1]+it[3],it[2]+it[4]])];g+=`<rect x="${a[0]}" y="${a[1]}" width="${b[0]-a[0]}" height="${b[1]-a[1]}" ${L}/>`}
+ if(t==='line'){const a=P([it[1],it[2]]),b=P([it[3],it[4]]);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" ${L} ${it[5]?'stroke-dasharray="14 10"':''}/>`}
+ if(t==='mini'||t==='goal'){const c=P([it[1],it[2]]),w=(it[4]??(t==='mini'?9:22))*k*(t==='mini'?1:1.25),d=t==='mini'?22:34,dir=it[3],s=dir==='l'?1:dir==='r'?-1:0
+  if(dir==='l'||dir==='r')g+=`<path d="M${c[0]-s*2} ${c[1]-w/2}h${s*d}v${w}h${-s*d}" stroke="#fff" stroke-width="6" fill="rgba(255,255,255,.18)"/>`
+  else{const s2=dir==='u'?1:-1;g+=`<path d="M${c[0]-w/2} ${c[1]}v${s2*d}h${w}v${-s2*d}" stroke="#fff" stroke-width="6" fill="rgba(255,255,255,.18)"/>`}}}
+const path=(pts)=>{const q=PF.smooth(pts,10).map(P);return 'M'+q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}
+const trim=(pts,r0,r1)=>{let q=PF.smooth(pts,10).map(P);const cut=(q,r)=>{let left=r;while(q.length>2){const a=q[q.length-2],b=q[q.length-1],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d>left){q[q.length-1]=[b[0]-(b[0]-a[0])*left/d,b[1]-(b[1]-a[1])*left/d];return q}q.pop();left-=d}return q};q=cut(q,r1);q=cut(q.reverse(),r0).reverse();return 'M'+q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}
+const plen=P2=>{let l=0;for(let i=1;i<P2.length;i++)l+=Math.hypot(P2[i][0]-P2[i-1][0],P2[i][1]-P2[i-1][1]);return l}
+const R=30
+const KIT0={o:['#F26B1D','#fff'],c:['#141414','#fff'],r:['#D9342B','#fff'],b:['#2F63C4','#fff'],w:['#F2F2F2','#16231C'],y:['#F4C51C','#16231C'],k:['#7E4FB3','#fff'],g:['#1FB38A','#fff']}
+g+='<!--G-->'
+for(const m of MK){if((m.kind==='run'||m.kind==='drib')&&plen(m.pts)<7)continue
+ if(m.kind==='run')g+=`<path d="${trim(m.pts,R+4,R+8)}" stroke="#ff4a3d" stroke-width="6" fill="none" stroke-linecap="round" marker-end="url(#ar)"/>`
+ else if(m.kind==='drib')g+=`<path d="${trim(m.pts,R+4,R+8)}" stroke="#ffd23f" stroke-width="6" fill="none" stroke-dasharray="3 9" stroke-linecap="round" marker-end="url(#ay)"/>`
+ else if(m.kind==='shot')g+=`<path d="${trim(m.pts,8,4)}" stroke="#ffd23f" stroke-width="7" fill="none" stroke-dasharray="4 10" stroke-linecap="round" marker-end="url(#ay)"/>`
+ else g+=`<path d="${trim(m.pts,8,R+6)}" stroke="#fff" stroke-width="6" fill="none" stroke-dasharray="18 10" marker-end="url(#aw)"/>`}
+// players
+const OCC=[]
+for(const p of sc.players){const a=P(PF.posAt(sc,p,0)),e=P(PF.posAt(sc,p,B-1));if(Math.hypot(e[0]-a[0],e[1]-a[1])>14*k){const[bg,fg]=(KIT0[p.t]||['#888','#fff']);g=g.replace('<!--G-->',`<g opacity=".45"><circle cx="${e[0]}" cy="${e[1]}" r="${R}" fill="${bg}" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/><text x="${e[0]}" y="${e[1]+11}" text-anchor="middle" font-family="D" font-weight="800" font-size="30" fill="${fg}">${p.l||''}</text></g><!--G-->`);OCC.push([e[0],e[1],R])}OCC.push([a[0],a[1],R])}
+const KIT={o:['#F26B1D','#fff'],c:['#141414','#fff'],r:['#D9342B','#fff'],b:['#2F63C4','#fff'],w:['#F2F2F2','#16231C'],y:['#F4C51C','#16231C'],k:['#7E4FB3','#fff'],g:['#1FB38A','#fff']}
+for(const p of sc.players){const c=P(PF.posAt(sc,p,0)),[bg,fg]=KIT[p.t]||['#888','#fff'];g+=`<circle cx="${c[0]}" cy="${c[1]+4}" r="${R}" fill="rgba(0,0,0,.25)"/><circle cx="${c[0]}" cy="${c[1]}" r="${R}" fill="${bg}" stroke="#fff" stroke-width="4"/><text x="${c[0]}" y="${c[1]+11}" text-anchor="middle" font-family="D" font-weight="800" font-size="${(p.l||'').length>1?30:34}" fill="${fg}">${p.l||''}</text>`}
+// ball at start
+{const tr=PF.tracks(sc)[0],b=PF.ballAt(sc,tr,0);if(b){const c=P(b);g+=`<circle cx="${c[0]}" cy="${c[1]}" r="11" fill="#fff" stroke="#16231C" stroke-width="3"/>`}}
+// order badges on ball actions
+let n=0;for(const tr of PF.tracks(sc))for(let s=0;s<B-1;s++){const a=tr[s],b=tr[s+1];if(a===b||!a||!b)continue;const A=PF.ballAt(sc,tr,s),Bp=PF.ballAt(sc,tr,s+1);if(!A||!Bp)continue;n++;let c;for(const f of [.5,.42,.58,.34,.66,.27,.73]){c=P([A[0]+(Bp[0]-A[0])*f,A[1]+(Bp[1]-A[1])*f]);if(!OCC.some(o=>Math.hypot(o[0]-c[0],o[1]-c[1])<o[2]+26))break}OCC.push([c[0],c[1],26]);g+=`<circle cx="${c[0]}" cy="${c[1]}" r="24" fill="#ffcf3f" stroke="#16231C" stroke-width="4"/><text x="${c[0]}" y="${c[1]+9}" text-anchor="middle" font-family="B" font-weight="700" font-size="27" fill="#16231C">${n}</text>`}
+gl.innerHTML=g
+const used=new Set(MK.map(m=>m.kind)),LN={run:['Yugurish','бег','#ff4a3d',''],drib:['Olib yurish','ведение','#ffd23f',''],pass:['Pas','передача','#fff','d'],shot:['Zarba','удар','#ffd23f','d']}
+for(const k2 of ['run','drib','pass','shot'])if(used.has(k2)){const[u,r,c,d]=LN[k2];leg.insertAdjacentHTML('beforeend',`<span><i style="background:${d?'repeating-linear-gradient(90deg,'+c+' 0 9px,transparent 9px 15px)':c}"></i>${u} / ${r}</span>`)}
+leg.insertAdjacentHTML('beforeend','<span><b style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffcf3f;color:#16231C;font:800 19px B">1</b>Tartib / порядок</span>')
+steps.innerHTML=STEPS[ID].map((x,i)=>`<li><b>${x.n??i+1}</b><div><div class="u">${x.uz}</div><div class="r">${x.ru}</div></div></li>`).join('')
+{const lim=leg.getBoundingClientRect().top-14;let u=27,r=20;while(steps.getBoundingClientRect().bottom>lim&&u>19){u--;r=Math.max(16,r-.6);steps.querySelectorAll('.u').forEach(e=>e.style.fontSize=u+'px');steps.querySelectorAll('.r').forEach(e=>e.style.fontSize=r+'px')}}
+window.ready=true;window.render=()=>{}
+</script></body></html>
