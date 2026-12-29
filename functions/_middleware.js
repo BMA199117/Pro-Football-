@@ -1,6 +1,7 @@
 // Cloudflare Pages middleware: for now the site opens only in Uzbekistan.
 // - Visitors whose request comes from Uzbekistan (request.cf.country === 'UZ') see the site.
-// - Search engine crawlers are let through so the site can still be found on Google/Yandex/Bing.
+// - Search engine crawlers are let through so they can read the noindex tag in index.html, which keeps this
+//   old address out of search results (the public site is https://profootball.uz).
 // - The owner can open it from anywhere with ?ruxsat=<code> once (a cookie remembers it for a year).
 //   The code comes from the GEO_BYPASS environment variable in Cloudflare only: the repository is
 //   public, so a code written here would be readable by anyone. Without the variable there is no bypass.
@@ -9,7 +10,7 @@
 // Only "/", "/index.html" and "/api/*" run through here (see public/_routes.json); hash routes (#admin) are all "/".
 // /api/* (the Telegram bot) is never blocked: Telegram's servers are not in Uzbekistan.
 
-const BOTS = /googlebot|google-inspectiontool|googleother|adsbot-google|mediapartners-google|bingbot|yandex|duckduckbot|applebot|facebookexternalhit|telegrambot|twitterbot|whatsapp/i
+const BOTS = /googlebot|google-inspectiontool|google-site-verification|googleother|adsbot-google|mediapartners-google|bingbot|yandex|duckduckbot|applebot|facebookexternalhit|telegrambot|twitterbot|whatsapp/i
 const COOKIE = 'pf_pass'
 
 export async function onRequest(context) {
