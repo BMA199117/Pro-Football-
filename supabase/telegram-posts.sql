@@ -53,7 +53,7 @@ alter table public.tg_config enable row level security;
 
 insert into public.tg_config (key, value)
 values ('cron', jsonb_build_object('secret', replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', ''),
-                                   'url', 'https://pro-football.pages.dev'))
+                                   'url', 'https://profootball.uz'))
 on conflict (key) do nothing;
 
 -- Take the posts that are due, so two runs never send the same post twice.
