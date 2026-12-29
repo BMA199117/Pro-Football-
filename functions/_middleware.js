@@ -1,35 +1,21 @@
 // Cloudflare Pages middleware: for now the site opens only in Uzbekistan.
 // - Visitors whose request comes from Uzbekistan (request.cf.country === 'UZ') see the site.
-// - Search engine crawlers are let through so the site can still be found on Google/Yandex/Bing.
+// - Search engine crawlers are let through so they can read the noindex tag in index.html, which keeps this
+//   old address out of search results (the public site is https://profootball.uz).
 // - The owner can open it from anywhere with ?ruxsat=<code> once (a cookie remembers it for a year).
 //   The code comes from the GEO_BYPASS environment variable in Cloudflare only: the repository is
 //   public, so a code written here would be readable by anyone. Without the variable there is no bypass.
 // - ALLOWED_COUNTRIES (comma separated, e.g. "UZ,KZ") changes the list without a code change;
 //   ALLOWED_COUNTRIES="*" turns the restriction off.
-// The site moved to https://profootball.uz (2026-12-29). Pages on the old production address
-// pro-football.pages.dev answer 301 to the new one, so Google replaces the old result. Do not block the
-// old address in robots.txt: Google has to see the redirect. /api/* keeps working on both addresses
-// (Telegram webhook, cron). Google's ownership check is not redirected: it reads the meta tag in index.html
-// and Search Console needs it on the old address too.
 // Only "/", "/index.html" and "/api/*" run through here (see public/_routes.json); hash routes (#admin) are all "/".
 // /api/* (the Telegram bot) is never blocked: Telegram's servers are not in Uzbekistan.
 
-const BOTS = /googlebot|google-inspectiontool|googleother|adsbot-google|mediapartners-google|bingbot|yandex|duckduckbot|applebot|facebookexternalhit|telegrambot|twitterbot|whatsapp/i
+const BOTS = /googlebot|google-inspectiontool|google-site-verification|googleother|adsbot-google|mediapartners-google|bingbot|yandex|duckduckbot|applebot|facebookexternalhit|telegrambot|twitterbot|whatsapp/i
 const COOKIE = 'pf_pass'
-const OLD_HOST = 'pro-football.pages.dev'
-const NEW_ORIGIN = 'https://profootball.uz'
-const VERIFIER = /google-site-verification/i
 
 export async function onRequest(context) {
   const { request, env, next } = context
-  const here = new URL(request.url)
-  if (here.pathname.startsWith('/api/')) return next()
-  if (VERIFIER.test(request.headers.get('User-Agent') || '')) return next()
-  // exact host only: preview deployments (<branch>.pro-football.pages.dev) stay open for testing
-  if (here.hostname === OLD_HOST) {
-    const path = here.pathname === '/index.html' ? '/' : here.pathname
-    return new Response(null, { status: 301, headers: { Location: NEW_ORIGIN + path + here.search, 'Cache-Control': 'public, max-age=3600' } })
-  }
+  if (new URL(request.url).pathname.startsWith('/api/')) return next()
   const allowed = String(env.ALLOWED_COUNTRIES || 'UZ').toUpperCase().split(',').map((s) => s.trim()).filter(Boolean)
   if (allowed.includes('*')) return next()
 

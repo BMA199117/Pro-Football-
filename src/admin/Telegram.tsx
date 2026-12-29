@@ -81,7 +81,7 @@ export function Telegram() {
   if (!st) return <>{head}<p className="muted">Yuklanmoqda…</p></>
 
   if (st.error === 'no_function' || st.error === 'bad_response') {
-    return <>{head}<p className="note err">Bot serveri topilmadi. Sayt Cloudflare'da yangilanganini tekshiring (bu bo'lim faqat profootball.uz manzilida ishlaydi).</p></>
+    return <>{head}<p className="note err">Bot serveri topilmadi. Sayt Cloudflare'da yangilanganini tekshiring (bu bo'lim faqat pro-football.pages.dev manzilida ishlaydi).</p></>
   }
   if (st.error === 'not_configured') {
     return (

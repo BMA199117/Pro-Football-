@@ -9,7 +9,7 @@
 **One-liner:** Futbol murabbiylari uchun mashqlar, tayyor mashg'ulot rejalari va jamoa boshqaruvi bitta ilovada (o'zbek va rus tilida).
 **What it does:** Murabbiy kitoblardan olingan 300+ mashqni (chizma va animatsiya bilan) topadi, ulardan mashg'ulot yig'adi va maydonda taymer bilan o'tkazadi. Tayyor mashg'ulot va mavsum rejalari, taktik doska, guruhlar va davomat bor. Telefonda ilova kabi o'rnatiladi, internetsiz ishlaydi, Telegram ichida ham ochiladi.
 **Product category:** Futbol murabbiyi uchun ilova / mashqlar bazasi ("futbol mashqlari", "mashg'ulot rejasi", "упражнения для тренировок по футболу").
-**Product type:** Obunali veb-ilova (PWA) + Telegram Mini App. Sayt: https://profootball.uz (faqat O'zbekistondan ochiladi).
+**Product type:** Obunali veb-ilova (PWA) + Telegram Mini App. Sayt: https://pro-football.pages.dev (faqat O'zbekistondan ochiladi).
 **Business model:** Freemium.
 - Bepul: har yosh toifasida 5 ta mashq, har yosh guruhida 1 ta tayyor reja, mashg'ulot rejalashtirish, davomat, taktik doska.
 - 7 kunlik bepul sinov (bir marta).

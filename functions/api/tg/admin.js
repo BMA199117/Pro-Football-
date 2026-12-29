@@ -61,7 +61,7 @@ export async function onRequestPost({ request, env }) {
     }
     const want = new URL('/api/tg/webhook', url).href
     // first open of the admin page on the live site: connect the bot by itself (no button needed)
-    const live = url === (env.APP_URL ? env.APP_URL + '/' : 'https://profootball.uz/')
+    const live = url === (env.APP_URL ? env.APP_URL + '/' : 'https://pro-football.pages.dev/')
     const hookOk = hook.ok && hook.result.url === want && (hook.result.allowed_updates || []).includes('callback_query')
     if (live && !hookOk) {
       const r = await runSetup(cfg, url)
