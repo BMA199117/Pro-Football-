@@ -1,8 +1,9 @@
 // Admin panel → "Telegram bot". Only for admins (checked with the same is_admin() as the rest of the app).
-// POST { action: 'status' | 'setup' | 'broadcast' | 'posts_status' | 'channel_set' | 'posts_run' | 'review_link' | 'review_off' | 'review_send', ... } with Authorization: Bearer <admin's access token>.
+// POST { action: 'status' | 'setup' | 'broadcast' | 'posts_status' | 'channel_set' | 'posts_run' | 'review_link' | 'review_off' | 'review_send' | 'ig_status' | 'ig_link' | 'ig_off', ... } with Authorization: Bearer <admin's access token>.
 import { config, json, tg, sb, isAdmin, bearer, webhookSecret } from './_lib.js'
 import { appUrl, openButton } from './webhook.js'
 import { getConfig, setConfig, processDue, sendReview } from './cron.js'
+import { igApp, callbackUrl, SCOPES, account } from '../ig/_ig.js'
 
 const BATCH = 30 // Cloudflare's free plan allows 50 outgoing requests per call
 
@@ -154,6 +155,33 @@ export async function onRequestPost({ request, env }) {
     if (!post) return json({ error: 'not_found' })
     const res = await sendReview(cfg, reviewer.chat_id, post)
     return json(res.ok ? { ok: true } : { error: 'send_failed', detail: res.description })
+  }
+
+  /* ---------- Instagram (functions/api/ig): posts that reach the channel also go to Instagram ---------- */
+  if (body.action === 'ig_status') {
+    const app = igApp(env)
+    const acc = await account(cfg)
+    return json({
+      missing: app.missing,
+      redirect: callbackUrl(new URL(request.url).origin),
+      account: acc ? { username: acc.username, expires_at: acc.expires_at, error: acc.error || null } : null,
+    })
+  }
+
+  if (body.action === 'ig_link') {
+    const app = igApp(env)
+    if (app.missing.length) return json({ error: 'not_configured', missing: app.missing })
+    const bytes = crypto.getRandomValues(new Uint8Array(16))
+    const state = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('')
+    const saved = await setConfig(cfg, 'ig_state', { state, exp: new Date(Date.now() + 15 * 60e3).toISOString() })
+    if (!saved.ok) return json({ error: 'save_failed', detail: saved.data })
+    const q = new URLSearchParams({ client_id: app.id, redirect_uri: callbackUrl(new URL(request.url).origin), response_type: 'code', scope: SCOPES, state, force_reauth: 'true' })
+    return json({ url: `https://www.instagram.com/oauth/authorize?${q}` })
+  }
+
+  if (body.action === 'ig_off') {
+    await setConfig(cfg, 'instagram', { token: null })
+    return json({ ok: true })
   }
 
   return json({ error: 'bad_action' }, 400)
